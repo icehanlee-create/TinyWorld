@@ -180,7 +180,64 @@ const compound=o=>{const {cx,by,fw,fh,dep,bw,bh}=o,ft=by-fh,bb=by-dep,btop=bb-bh
  return s};
 
  return ()=>`<g transform="scale(1.35)">${compound({cx:0,by:0,fw:125,fh:92,dep:128,bw:106,bh:74,ft:{w:62,h:172},bt:{w:46,h:132},froof:'#c4572f',broof:'#c4572f',keep:{base:-60,w:78,h:190,roof:'#6f7f9a'},door:24})}</g>`})();
+
+/* ================= 2026-12-01 冒險者公會塔樓（隱藏測試中：只在測試模式出現；H.guildOn 決定） =================
+   位置：東邊小路轉角、羊圈前（使用者選 B），腳底中心 (1560,860)，造型 1B 石造塔樓，scale 1.25。
+   點塔樓 → 載入 guild.js → H.GUILD.open()。公會畫面、委託都在 guild.js。 */
+const GT1={x:1560,y:860,k:1.25};
+H.guildOn=H.guildOn||(()=>{try{if(H.testOn&&H.testOn())return true;for(let n=1;n<=20;n++)if(!(H.bestOf(n)>0))return false;return true}catch(_){return false}}); /* 2026-12-01i 正式開放：第 1～20 關都過關過才有公會（測試模式一直有） */
+const guildTower=()=>{const st='#d9d1c1',st2='#c3baa8',rf='#5d7fb5',rf2='#46659a',wd='#8a5a34';
+ let s=`<ellipse cx="0" cy="2" rx="96" ry="10" fill="#000" opacity=".12" stroke="none"/>`;
+ /* 小翼樓（左） */
+ s+=`<path d="M-92,0 V-62 H-26 V0Z" fill="${st2}"/><path d="M-100,-60 L-59,-92 L-20,-60Z" fill="${rf}"/><path d="M-59,-92 L-20,-60 H-34 Z" fill="${rf2}" stroke="none" opacity=".7"/>`;
+ [[-76,-44],[-56,-44]].forEach(([x,y])=>s+=`<path d="M${x-6},${y+14} V${y} a6,6 0 0 1 12,0 V${y+14}Z" fill="#40506e"/>`);
+ s+=`<path d="M-90,-18 H-28 M-90,-36 H-28 M-70,-18 V0 M-48,-36 V-18 M-80,-62 V-36" fill="none" stroke="#a79e8c" stroke-width="1.2"/>`;
+ /* 主塔（圓柱） */
+ s+=`<path d="M-34,0 V-150 H34 V0Z" fill="${st}"/><path d="M14,0 V-150 H34 V0Z" fill="#000" opacity=".08" stroke="none"/>`;
+ for(let y=-16,i=0;y>-150;y-=17,i++){s+=`<path d="M-34,${y} Q0,${y+5} 34,${y}" fill="none" stroke="#b3aa97" stroke-width="1.2"/>`;
+  for(let x=(i%2?-22:-12);x<30;x+=20)s+=`<path d="M${x},${y+1.5} v-14" fill="none" stroke="#b3aa97" stroke-width="1.1"/>`}
+ /* 塔頂：一圈石垛＋藍色圓頂＋紅旗 */
+ s+=`<path d="M-40,-150 H40 V-160 H-40Z" fill="${st2}"/>`;
+ for(let x=-40;x<40;x+=16)s+=`<path d="M${x},-160 v-8 h9 v8" fill="${st2}"/>`;
+ s+=`<path d="M-32,-166 Q-32,-206 0,-212 Q32,-206 32,-166Z" fill="${rf}"/><path d="M8,-210 Q30,-202 32,-166 H18 Q20,-196 8,-210Z" fill="${rf2}" stroke="none" opacity=".75"/>`;
+ s+=`<path d="M-22,-178 Q-18,-196 -6,-203" fill="none" stroke="#9cb4dc" stroke-width="2.4" opacity=".8"/>`;
+ s+=`<path d="M0,-212 V-246" fill="none" stroke-width="2.4"/><circle cx="0" cy="-247" r="2.6" fill="#e0b44a"/>`;
+ s+=`<path d="M0,-244 Q12,-249 24,-243 Q14,-236 24,-230 Q12,-232 0,-234Z" fill="#c9483a"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M0,-244 Q12,-249 24,-243 Q14,-236 24,-230 Q12,-232 0,-234Z;M0,-244 Q12,-240 24,-245 Q16,-237 24,-232 Q12,-228 0,-234Z;M0,-244 Q12,-249 24,-243 Q14,-236 24,-230 Q12,-232 0,-234Z"/></path>`;
+ /* 窗、羅盤徽章 */
+ s+=`<path d="M-7,-128 V-140 a7,7 0 0 1 14,0 V-128Z" fill="#40506e"/><path d="M-7,-62 V-74 a7,7 0 0 1 14,0 V-62Z" fill="#40506e"/>`;
+ s+=`<circle cx="0" cy="-100" r="15" fill="#8aa0c8"/><circle cx="0" cy="-100" r="10.5" fill="#eef2f8" stroke-width="1.4"/><path d="M0,-110 L3,-100 L0,-90 L-3,-100Z" fill="#c9483a" stroke-width="1"/><path d="M-10,-100 L0,-97 L10,-100 L0,-103Z" fill="#33415e" stroke-width="1"/>`;
+ /* 大門＋台階 */
+ s+=`<path d="M-17,0 V-30 a17,17 0 0 1 34,0 V0Z" fill="${wd}"/><path d="M0,-47 V0 M-9,-40 V0 M9,-40 V0" fill="none" stroke="#6e4426" stroke-width="1.2"/><circle cx="6" cy="-18" r="1.8" fill="#e0b44a" stroke="none"/>`;
+ s+=`<path d="M-24,0 H24 V5 H-24Z" fill="#bdb4a2"/>`;
+ /* 門口小告示板（不寫字，貼幾張紙條） */
+ s+=`<path d="M44,2 V-36 M70,2 V-36" fill="none" stroke-width="3"/><path d="M40,-52 H74 V-28 H40Z" fill="#a87a4a"/><path d="M45,-48 h10 v11 h-10Z" fill="#fbf3e0" stroke-width="1"/><path d="M59,-49 h10 v9 h-10Z" fill="#fdebb3" stroke-width="1"/><path d="M52,-38 h11 v8 h-11Z" fill="#fbf3e0" stroke-width="1"/><circle cx="50" cy="-48" r="1.4" fill="#d77b6e" stroke="none"/><circle cx="64" cy="-49" r="1.4" fill="#d77b6e" stroke="none"/>`;
+ return `<g transform="scale(${GT1.k})">${s}</g>`};
+H.guildTowerArt=guildTower;
+/* 2026-12-01b 使用者：塔樓整棟可以點，範圍太大（點旁邊的東西也會進公會）→ 改成門口站一位「公會接待姊姊」（選項圖 B），點她才問要不要進去。
+   她用 fq 方向、披肩長髮（側面補一片後面的長髮，使用者：側邊長髮不見）。 */
+const GG1={x:GT1.x-34,y:GT1.y+22};
+const greeter=()=>{const o={skin:'#f6d3b3',hair:'#b5603a',shirt:'#7d95c0',pants:'#33415e',hs:2,hat:-1,top:'long',bottom:'skirt',plain:1};
+ const back=`<path d="M-14,-38 Q-18,-22 -11,-15 L-3,-16 Q-6,-26 -3,-36Z" fill="${o.hair}"/><path d="M13,-36 Q16,-24 11,-16 L5,-17 Q8,-26 6,-34Z" fill="${o.hair}"/>`;
+ const scroll=`<g transform="translate(13,-18)"><rect x="-3" y="-9" width="6" height="16" rx="2" fill="#fbf3e0" stroke-width="1.3"/><path d="M-3.5,-1 h7" stroke="#d77b6e" stroke-width="1.6"/></g>`;
+ return wrapAn('nod',back+H.kid({...o,view:'fq',pose:'hold',extra:scroll}),true)};
+H.TAPHOOKS[1]=(x,y)=>{if(!H.guildOn()||!GT1.on)return false;
+ if(Math.abs(x-GG1.x)<20&&y<GG1.y+6&&y>GG1.y-66){H.burst(GG1.x,GG1.y-40);askGuild();return true}return false};
+function askGuild(){let ov=document.getElementById('guildAsk');if(!ov){ov=document.createElement('div');ov.id='guildAsk';ov.className='overlay hide';document.body.appendChild(ov)}
+ ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center"><div style="width:90px;margin:0 auto 4px"><svg viewBox="-24 -66 48 70"><g stroke="${H.OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${greeter()}</g></svg></div><b style="font-size:21px;display:block;margin-bottom:6px">要進去冒險者公會嗎？</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">接待姊姊：「歡迎！今天的委託板已經貼好了，進來看看吧！」</p><button class="pbtn" id="gaGo">進去公會</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="gaNo">等一下再來</button></div></div>`;
+ ov.classList.remove('hide');try{H.tone(660,.08,'triangle',.05)}catch(_){}
+ ov.querySelector('#gaGo').onclick=()=>{ov.classList.add('hide');H.openGuild()};ov.querySelector('#gaNo').onclick=()=>ov.classList.add('hide')}
+/* guild.js 只有公會開放時才載入：開機後背景先載（委託模式的 GHOOK、「委託中」小牌子要先在），點接待姊姊時沒載完就等它 */
+H.loadGuild=H.loadGuild||(cb=>{if(H.GUILD){cb&&cb();return}(H._gCb=H._gCb||[]).push(cb);if(H._gLoad)return;H._gLoad=1;
+ const sc=document.createElement('script');sc.src=window.vsrc?window.vsrc('guild.js'):'guild.js';
+ sc.onload=()=>{H._gLoad=0;const L=H._gCb||[];H._gCb=[];L.forEach(f=>f&&f())};sc.onerror=()=>{H._gLoad=0;H._gCb=[];H.toast('公會的門好像卡住了，等一下再試試',1800)};document.head.appendChild(sc)});
+H.openGuild=H.openGuild||(()=>{if(!H.GUILD)H.toast('🏰 推開公會的大門⋯',1200);H.loadGuild(()=>H.GUILD&&H.GUILD.open())});
+if(H.RESETKEYS&&!H.RESETKEYS.includes('townhunt-guild'))H.RESETKEYS.push('townhunt-guild');
+setTimeout(()=>{try{if(H.guildOn())H.loadGuild()}catch(_){}},1500);
+H.NGHOOKS.push(()=>{try{if(!H.GUILD&&H.guildOn())H.loadGuild()}catch(_){}}); /* 這次才剛破完第 20 關：下一局開始時載入公會（路人會開始提公會） */
+
 function structures1(){skyBirds(1);
+ GT1.on=H.guildOn();if(GT1.on){mark0(GT1.x-118,GT1.y-70,GT1.x+118,GT1.y+6);mark0(GT1.x-30,GT1.y,GT1.x+30,GT1.y+40); /* 塔樓和門口 */
+  add(GT1.x,GT1.y,240,300,'guildTower',guildTower(),{mark:false});mark0(GG1.x-16,GG1.y-20,GG1.x+16,GG1.y+4);add(GG1.x,GG1.y,30,62,'guildGreeter',greeter(),{mark:false})}
  add(300,230,60,110,'balloon',balloon('#c4572f','#e0b44a'),{mark:false});
  add(1500,290,60,110,'balloon',balloon('#6fa8a0','#fbf6ea'),{mark:false,s:.75});
  add(900,545,330,300,'castle',castleL1(),{sh:.95});
@@ -192,9 +249,9 @@ function structures1(){skyBirds(1);
  for(let y=880;y<1700;y+=sr(40,70)){const x=westEdge(y)-sr(5,40);add(x,y,50,98,'pine',pine(),{sh:.6})}
  mark0(846,540,954,1005);
  TERR.forEach(([yy,x0,x1])=>{mark0(x0,yy+2,x1,yy+24);let x=x0;while(x<x1){const w=sr(78,125);if(x+w>x1)break;if(x+w>846&&x<954){x=956;continue}
-  const cx=x+w/2;if(isWater(cx,yy+14)||isWater(cx-w/2,yy+14)||isWater(cx+w/2,yy+14)||isWater(cx,yy-60)){x+=40;continue}
+  const cx=x+w/2;if(GT1.on&&cx+w/2>GT1.x-125&&cx-w/2<GT1.x+125&&yy>GT1.y-150&&yy<GT1.y+40){x+=w+20;continue} /* 公會塔樓讓開 */if(isWater(cx,yy+14)||isWater(cx-w/2,yy+14)||isWater(cx+w/2,yy+14)||isWater(cx,yy-60)){x+=40;continue}
   add(cx,yy,w+16,sr(58,90)+w*.7,'house',house(w,sr(58,90),{sign:r()<.25}),{sh:.92});x+=w+sr(30,70)}});
- add(1640,760,120,120,'house',house(110,70,{roof:'#a85640',wall:'#dcb894'}),{sh:.9});
+ if(!GT1.on)add(1640,760,120,120,'house',house(110,70,{roof:'#a85640',wall:'#dcb894'}),{sh:.9}); /* 公會塔樓出現時讓開 */
  // river life
  add(520,1062,80,40,'boat',kayak('#c4572f'),{mark:false});
  add(1330,1345,80,40,'boat',kayak('#e0b44a'),{mark:false});
@@ -317,5 +374,6 @@ H.mapHook(3,({U,P,ink,FN,f})=>{let g='';const on=U>=2;
 /* ===== 物件的合理位置（2026-11-12）：SPOTS 合理的地方（佔 55～65%）、BLEND 顏色相近的東西（其餘的至少一半）。說明在 core.js 的 placeItems ===== */
 (function(){const H=window.TH;if(!H||!H.SPOTS)return;
 H.SPOTS[1]={"hat":[["crate",0.9],["barrel",0.95],["fence",0.8,0.35],["stall",0.4,0.3],["sign",0.3,0.6]],"key":[["house",0.03,0.25],["crate",0.9],["well",0.05,0.6],["stall",0.4,0.3],["pot",0.05,0.6]],"potion":[["stall",0.4,0.35],["crate",0.9],["barrel",0.95],["house",0.03,0.3],["tent",0.05,0.6]],"mushroom":[["pine",0.03,0.6],["round",0.03,0.6],["bush",0.05,0.6],["rock",0.05,0.6]],"cat":[["fence",0.85,0.3],["barrel",0.95],["crate",0.9],["house",0.03,0.3],["well",0.05,0.6]],"pumpkin":[["house",0.03,0.3],["fence",0.05,0.6],["hay",0.05,0.6],["stall",0.05,0.6],["crate",0.05,0.6]],"star":[["round",0.6,0.25],["pine",0.5,0.2],["house",0.75,0.15],["balloon",0.3,0.2]],"letter":[["house",0.03,0.3],["crate",0.9],["well",0.05,0.6],["benchPair",0.4,0.2],["sign",0.05,0.6]],"snail":[["rock",0.7,0.2],["bush",0.05,0.6],["pot",0.6,0.15],["mushTan",0.05,0.6],["fence",0.05,0.6]],"cake":[["stall",0.4,0.35],["crate",0.9],["tent",0.05,0.6],["benchPair",0.05,0.6],["barrel",0.95]],"umbrella":[["house",0.03,0.4],["fence",0.05,0.6],["round",0.03,0.6],["stall",0.05,0.6],["lamp",0.05,0.6]]};
+['house','stall','mush','sign'].forEach(k=>H.OCCK.add(k)); /* 2026-12-02b 露一角 75%：第 1 關遮擋物不夠，加房子、攤位、蘑菇屋、看板 */
 H.BLEND[1]={"hat":["hatBrown","hatGreen","flowersY"],"key":["keyGrey","pebbles"],"potion":["bottleG","bottleB","flowersY"],"mushroom":["mushTan","mushBrown","flowersY"],"cat":["rock","cat"],"pumpkin":["pumpkinPlain","flowersY"],"star":["flowersY","lily"],"letter":["note","pebbles"],"snail":["rock","pebbles"],"cake":["cupcake","flowersY"],"umbrella":["umbYellow","bush","grassClump"]};
 })();

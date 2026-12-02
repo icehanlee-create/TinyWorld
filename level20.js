@@ -286,6 +286,7 @@ Object.assign(KIND,{
  hglass17:KIND.hglass17||dk('hglass17',24,36,-6),gourd17:KIND.gourd17||dk('gourd17',26,40,-6)});
 ['sweet18','cask18','ktable18','ptable18','oven18','cloak18','armor18','sack18','basket18','firewood18','plant18'].forEach(k=>H.OCCK.add(k));
 H.OCCK.add('chests20');H.OCCK.add('armor20');
+['pillar20','tbl18','jar18'].forEach(k=>H.OCCK.add(k)); /* 2026-12-02b 露一角 75%：加石柱、長桌、陶罐 */
 
 /* ================= 4. 12 種 × 4 個（10 種新東西＋2 種第 17 關的老朋友） ================= */
 const OLD={goblet17:{id:'goblet17',name:'高腳金杯',short:'金杯',r:15,rot:8},lute17:{id:'lute17',name:'魯特琴',short:'魯特琴',r:16,rot:12}};

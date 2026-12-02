@@ -274,11 +274,18 @@ function scatterAll(){
  scatter('duneN11',POOL.duneN11,2600,40);scatter('bazaarN11',POOL.bazaarN11,3400,50);scatter('shore11',POOL.shore11,2600,40);
  scatter('camp11',POOL.camp11,2600,44);scatter('roadE11',POOL.roadE11,3000,46);scatter('bazaarS11',POOL.bazaarS11,3400,50);scatter('southD11',POOL.southD11,3400,50);
  scatter('restE11',POOL.restE11,2400,30);scatter('plazaW11',POOL.plazaW11,1800,12);scatter('westD11',POOL.sideD11,3000,28);scatter('eastD11',POOL.sideD11,3000,28);
- scatter('all11',POOL.decor11,6000,55);
+ scatter('all11',POOL.decor11,6000,Math.round(55*AC11));
 }
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 Object.assign(VPLAN,{duneN11:{walker:2,chat:2},bazaarN11:{chat:6,walker:6,carryBox:4,handInHand:2},shore11:{chat:4,reading:2,stretch:2,handInHand:2,flute:2},
  camp11:{chat:4,sleeping:2,stretch:2,carryBox:2},plazaW11:{walker:2,chat:2},restE11:{walker:3,chat:2,carryBox:3},roadE11:{walker:6,chat:4},bazaarS11:{chat:6,walker:6,carryBox:4,flute:2,benchPair:2},southD11:{walker:4,chat:2}});
+/* 2026-12-01 兩側加人：使用者說加寬後兩側佈景和人太稀疏 → 人數約 1.3 倍（主要加在兩側）；
+   同時減少靠邊和全場的小裝飾（乾草叢、小石頭）抵銷 sprite。FK11＝靠邊佈景密度、AC11＝全場小裝飾上限倍數 */
+const FK11=.35,AC11=.5;
+Object.assign(REG,{pplW11:{x:375,y:620,w:240,h:1320},pplE11:{x:1890,y:620,w:235,h:1320}});
+H.SCREG[N].push('pplW11','pplE11');
+Object.assign(VPLAN,{plazaW11:{walker:4,chat:5,flute:1,handInHand:1},restE11:{walker:5,chat:4,carryBox:4,handInHand:1},pplW11:{walker:7,chat:5,stretch:1,carryBox:1},pplE11:{walker:7,chat:5,stretch:1,carryBox:1}});
+H.FRINGE[N].k=FK11;
 HOSTK.add('palm11');HOSTK.add('stall11');HOSTK.add('carpetStack11');HOSTK.add('jar11');
 HOSTN.palm11='棕櫚樹';HOSTN.stall11='市集攤位';HOSTN.carpetStack11='地毯堆';HOSTN.jar11='水罐';
 /* 物件的合理位置：SPOTS 放在那個東西上或旁邊；BLEND 是顏色相近的東西 */

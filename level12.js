@@ -296,11 +296,18 @@ function scatterAll(){
  scatter('pyr12',POOL.pyr12,2600,40);scatter('slopeU12',POOL.slopeU12,3400,50);scatter('slopeL12',POOL.slopeL12,3400,50);
  scatter('track12',POOL.track12,3400,50);scatter('ride12',POOL.ride12,3400,50);
  scatter('sculptW12',POOL.sculptW12,1800,14);scatter('sportE12',POOL.sportE12,1800,12);scatter('westD12',POOL.sideD12,3000,26);scatter('eastD12',POOL.sideD12,3000,26);
- scatter('all12',POOL.decor12,6000,55);
+ scatter('all12',POOL.decor12,6000,Math.round(55*AC12));
 }
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 Object.assign(VPLAN,{slopeU12:{chat:4,walker:4,stretch:2,carryBox:2},slopeL12:{walker:6,chat:4,handInHand:2,flute:1},
  track12:{chat:6,walker:6,benchPair:2,flute:2,carryBox:2,handInHand:2},sculptW12:{walker:2,chat:2},sportE12:{walker:2,chat:2,carryBox:1},ride12:{chat:4,walker:4,sleeping:2,stretch:2,carryBox:2,benchPair:1}});
+/* 2026-12-01 兩側加人：使用者說加寬後兩側佈景和人太稀疏 → 人數約 1.8 倍（兩側為主、中間也補一些）；
+   同時減少靠邊和全場的小裝飾（乾草叢、小石頭）抵銷 sprite。FK12＝靠邊佈景密度、AC12＝全場小裝飾上限倍數 */
+const FK12=.35,AC12=.5;
+Object.assign(REG,{pplW12:{x:375,y:700,w:235,h:1380},pplE12:{x:1895,y:700,w:235,h:1380}});
+H.SCREG[N].push('pplW12','pplE12');
+Object.assign(VPLAN,{sculptW12:{walker:8,chat:7,handInHand:2,flute:1,carryBox:2},sportE12:{walker:8,chat:7,carryBox:3,handInHand:2,benchPair:1},pplW12:{walker:11,chat:9,stretch:2,carryBox:2,handInHand:1},pplE12:{walker:11,chat:9,stretch:2,carryBox:2,handInHand:1},slopeU12:{chat:8,walker:8,stretch:2,carryBox:2},slopeL12:{walker:10,chat:8,handInHand:3,flute:1},track12:{chat:11,walker:11,benchPair:3,flute:2,carryBox:2,handInHand:2},ride12:{chat:9,walker:9,sleeping:2,stretch:2,carryBox:3,benchPair:1,handInHand:1}});
+H.FRINGE[N].k=FK12;
 HOSTK.add('palm12');HOSTK.add('hut12');HOSTK.add('stand12');HOSTK.add('jar12');HOSTK.add('tent12');
 HOSTK.add('sculpt12');HOSTK.add('stall12');HOSTN.sculpt12='沙雕';HOSTN.stall12='涼飲小攤';HOSTN.palm12='棕櫚樹';HOSTN.hut12='滑沙板租借小屋';HOSTN.stand12='觀眾台';HOSTN.jar12='水罐';HOSTN.tent12='帳篷';
 /* 物件的合理位置：SPOTS 放在那個東西上或旁邊；BLEND 是顏色相近的東西 */

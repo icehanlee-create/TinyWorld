@@ -360,7 +360,7 @@ function scatterAll(){
  scatter('pyr13',POOL.avenue13,900,14);
  scatter('avenue13',POOL.avenue13,3000,44);scatter('dig13',POOL.dig13,3600,56);scatter('camp13',POOL.camp13,3400,50);scatter('rest13',POOL.rest13,3400,50);
  scatter('liftW13',POOL.liftW13,1800,14);scatter('sortE13',POOL.sortE13,1800,14);scatter('westD13',POOL.sideD13,3000,26);scatter('eastD13',POOL.sideD13,3000,26);
- scatter('all13',POOL.decor13,6000,55);
+ scatter('all13',POOL.decor13,6000,Math.round(55*AC13));
 }
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 /* 2026-11-27 修正：玩家回報有物件「用了提示也看不到」（圖書館發現，這關同樣有）。
@@ -373,6 +373,13 @@ SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 Object.assign(VPLAN,{avenue13:{chat:4,walker:4,reading:2,carryBox:2,stretch:1},dig13:{chat:6,walker:4,carryBox:4,reading:2,stretch:2},
  camp13:{chat:6,walker:6,reading:2,benchPair:2,carryBox:2,sleeping:1,handInHand:1},rest13:{chat:4,walker:4,sleeping:2,stretch:2,carryBox:2,benchPair:1},
  liftW13:{walker:2,chat:2,carryBox:1},sortE13:{walker:2,chat:2,reading:1}});
+/* 2026-12-01 兩側加人：使用者說加寬後兩側佈景和人太稀疏 → 人數約 1.8 倍（兩側為主、中間也補一些）；
+   同時減少靠邊和全場的小裝飾（乾草叢、小石頭）抵銷 sprite。FK13＝靠邊佈景密度、AC13＝全場小裝飾上限倍數 */
+const FK13=.35,AC13=.5;
+Object.assign(REG,{pplW13:{x:270,y:760,w:320,h:1330},pplE13:{x:1910,y:760,w:320,h:1330}});
+H.SCREG[N].push('pplW13','pplE13');
+Object.assign(VPLAN,{liftW13:{walker:5,chat:5,carryBox:3,handInHand:1},sortE13:{walker:5,chat:5,reading:2,carryBox:2,handInHand:1},pplW13:{walker:6,chat:4,carryBox:2,stretch:1,handInHand:1},pplE13:{walker:6,chat:4,carryBox:2,stretch:1,handInHand:1},avenue13:{chat:7,walker:6,reading:2,carryBox:2,stretch:1},dig13:{chat:7,walker:6,carryBox:4,reading:2,stretch:2},camp13:{chat:8,walker:10,reading:2,benchPair:2,carryBox:2,sleeping:1,handInHand:1},rest13:{chat:6,walker:8,sleeping:2,stretch:2,carryBox:2,benchPair:1}});
+H.FRINGE[N].k=FK13;H.DECOYSKIP[N]=.45;/* 小裝飾少了，干擾物會變多，略過比例調高 */
 HOSTK.add('palm13');HOSTK.add('tent13');HOSTK.add('table13');HOSTK.add('jar13');HOSTK.add('sieve13');HOSTK.add('column13');HOSTK.add('pack13');
 HOSTN.palm13='棕櫚樹';HOSTN.tent13='帳篷';HOSTN.table13='野外桌子';HOSTN.jar13='水罐';HOSTN.sieve13='篩沙架';HOSTN.column13='斷柱';HOSTN.pack13='打包木箱';
 /* 物件的合理位置：SPOTS 放在那個東西上或旁邊；BLEND 是顏色相近的東西 */
@@ -391,6 +398,7 @@ H.SPOTS[N]={
  amphora:[['jar13',.1,.7],['tent13',.06,-.58],['column13',.05,-.6],['rollers13',0.2,0.5],['shed13',0.06,0.55],['pack13',0.3,0.4],['rock13',.1,.5]]};
 /* 2026-11-26 難度調整：遮擋物（每種 1 個露一角藏在這些東西後面） */
 ['tent13','sieve13','column13','table13','statue13','camelS13','camelR13','rubble13','cart13','pack13','rollers13'].forEach(k=>H.OCCK.add(k));
+['cactus13','palm13','shed13','tripod13'].forEach(k=>H.OCCK.add(k)); /* 2026-12-02b 露一角 75%：兩側的仙人掌、棕櫚、工具棚也能躲，物件才不會全擠在中間 */
 H.BLEND[N]={brush13:['paintbrush13','rubble13'],lens13:['handmirror13','jar13'],papyrus13:['paperscroll13','rubble13'],mask13:['goldplate13','jar13'],
  eye13:['stonebrick13','rubble13'],catstat13:['catbank13','statue13'],ankh13:['keyring13','rock13'],collar13:['beads13','jar13'],
  mummy13:['ragdoll13','rubble13'],shard13:['cookie13','rock13'],compass:['goldplate13','rock13'],amphora:['jar13','jar13']};

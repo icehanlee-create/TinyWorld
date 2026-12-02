@@ -401,6 +401,7 @@ Object.assign(KIND,{ghouse18c:{w:112,h:130,fn:X18.greenhouse[2]},
  oak18c:{w:150,h:170,fn:()=>X18.oak()+`<path d="M10,-84 Q40,-96 66,-92" fill="none" stroke="#8a5a3a" stroke-width="6" stroke-linecap="round"/>`+X18.ropeSwing(52,-92,64,false,T(0,6,.8,kid({view:'side',pose:'sit',hat:-1,mood:1})))+T(-40,16,1,X18.picnic('#d8413a'))},
  chess18c:{w:224,h:120,fn:X18.chess[1]},carr18c:{w:150,h:110,fn:()=>T(-24,0,1,X18.carriage[3]())},avi18c:{w:120,h:150,fn:X18.aviary[0]}});
 ['ghouse18c','carr18c'].forEach(k=>H.OCCK.add(k));
+['pcock18c','fern18c','mush18c'].forEach(k=>H.OCCK.add(k)); /* 2026-12-02b 露一角 75%：遮擋物不夠，加孔雀樹雕、蕨類、蘑菇 */
 
 /* ================= 4. 12 種 × 4 個（11 種新東西＋1 種第 17 關的老朋友） ================= */
 /* 2026-11-21 使用者：老朋友只留捲軸信，盾牌改成蝸牛 */

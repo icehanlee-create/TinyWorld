@@ -1,0 +1,458 @@
+/* 奇幻小鎮大搜查．冒險者公會（2026-12-01c 正式版）
+   入口：第 1 關東邊小路轉角的石造塔樓，點門口的「公會接待姊姊」→ 問要不要進去 → 載入這個檔案 → H.GUILD.open()。
+   開放條件：H.guildOn()（level1.js；現在＝測試模式才出現，正式開放＝前 20 關完成後再改那裡）。
+   設計：《未來構想-新玩法》〈二〉；台詞：《公會委託人台詞》。
+   ── 玩法 ──
+   委託板每天補滿 3 張、每天可換 1 張；國王的金色委託每週 1 張（不能換，完成算 2 張）；老騎士的升階委託（3 種各 7 個）。
+   一張委託＝同一類的 2 種東西各 5～7 個，只出玩家收集冊裡已經有的東西（第 1～23 關），約 7 成是委託人家鄉的東西。
+   收下委託 →「🧭 出發做委託」打開委託模式 → 自己挑地圖上的關卡進去（不提示在哪一關）。
+   委託模式（core.js GHOOK）：那一關有委託要的東西，每種放 2～4 個，物件列只列這些、顯示合計；不算星星；小故事、幸運草、干擾物照舊；找齊可以留下來繼續逛。
+   回公會按「回報完成」→ 委託人道謝、集點卡蓋章、累計張數（階級）、地區／專長／委託人好感。
+   ── 存檔 townhunt-guild ──（townhunt- 開頭，雲端存檔會一起上傳）
+   {v,day,wk,vis,board,gold,exam,swap,mode,seq,done,stamps,cards,reg[7],cat[8],req{},title,pass} */
+(function(){
+const H=window.TH;if(!H||H.GUILD)return;
+const OL=H.OL||'#2b2420';
+
+/* ================= 資料 ================= */
+const CAT=['糧食','工具','衣物飾品','花草自然','小動物','寶物','文具書本','樂器玩具'];
+const REGIONS=[['奇幻小鎮',[1,17,18,19,20],['小鎮跑腿','城堡信差','王室心腹']],['農莊與森林',[2,4],['農莊幫手','森林嚮導','遺跡守護者']],['雪山',[3,10,15],['雪地旅人','雪嶺嚮導','雪山之星']],
+ ['海島',[5,14,16],['港口水手','海島船長','海洋傳說']],['櫻花山城',[6,7,8,9],['參道旅人','山城武士','天守閣貴客']],['沙漠',[11,12,13],['駝隊學徒','沙漠行者','綠洲之主']],['北國雪嶺',[21,22,23],['雪橇助手','馴犬師','極光守望者']]];
+const REGOF=n=>REGIONS.findIndex(R=>R[1].includes(n));
+const WHY=[['暴風雪要來了，存糧不夠。','客人一下子來太多，全吃光了。','要辦慶祝會，材料還差好多。'],['工具又被借光了。','東西壞了要換新的。','徒弟弄丟了一整箱。'],['天氣突然變冷了。','要參加舞會，卻沒東西可以穿戴。','晾著的被風吹走了。'],
+ ['想送一份驚喜禮物。','花園要重新整理。','做果醬的季節到了。'],['小傢伙們想要新玩伴。','收藏櫃空了一格。','孩子們吵著要。'],['寶箱被打翻，散落一地。','要辦一場展覽。','傳說裡的寶物好像出現了。'],
+ ['要寫好多好多信。','書房被小動物翻亂了。','學生們的東西不夠用。'],['慶典要開始了，樂隊還缺東西。','孩子們吵著要玩。','表演前一天全弄丟了。']];
+const GOLDWHY=['王國慶典要開始了，什麼都要最好的！','外國使節要來訪，得準備像樣的禮物。','本王突然想到一個好主意（每次都是突然）。'];
+const RANKS=['見習','正式','資深','菁英','傳奇'],SUB=['Ⅰ','Ⅱ','Ⅲ'];
+const RANKN=[[0,5,10],[15,22,30],[45,60,75],[95,120,145],[175,210,255]];
+const EXAMLINE=['想升正式？先證明你分得清松果和石頭！','資深冒險者要有耐心，這次的東西藏得比較深。','菁英的眼睛要像老鷹⋯⋯不是像貓，我怕貓。','最後一題了。完成它，你的名字就會刻在公會的牆上——在我旁邊，字要比我小一點。'];
+const HEARTN=[2,5,10];
+/* 物件：id → [名稱, 類別, [第幾關…]]（第 1～23 關的 12 種；12-01 從各關 types 整理） */
+const ITEMS={"hat":["紫色魔法帽",2,[1,17]],"key":["金鑰匙",5,[1,2,3,4,5,6]],"potion":["粉紅藥水",5,[1,17]],"fish":["藍色小魚",4,[1]],"mushroom":["紅點蘑菇",3,[1]],"cat":["黑貓",4,[1,2,3]],"pumpkin":["南瓜燈",7,[1,17]],"star":["笑臉星星",7,[1,2]],"letter":["愛心信封",6,[1,2,3]],"snail":["蝸牛",4,[1,2]],"cake":["草莓蛋糕",0,[1,17]],"umbrella":["綠雨傘",2,[1,2]],"carrot":["紅蘿蔔",0,[2]],"egg":["雞蛋",0,[2,3,15]],"corn":["玉米",0,[2]],"milk":["牛奶罐",0,[2]],"sunflower":["向日葵",3,[2]],"apple":["紅蘋果",0,[2]],"scarf":["紅圍巾",2,[3]],"mitten":["愛心毛線手套",2,[3,21]],"cocoa":["熱可可",0,[3,10,22]],"tub":["溫泉木桶",1,[3,15]],"skis":["紅色滑雪板",7,[3]],"pinecone":["松果",0,[3,4,10]],"beanie":["橘色毛線帽",2,[3]],"snowman":["戴帽小雪人",4,[3,21]],"coin":["古代金幣",5,[4]],"scarab":["金色聖甲蟲",4,[4]],"mask":["翡翠古代面具",5,[4]],"scroll":["藏寶圖卷軸",6,[4]],"magnifier":["放大鏡",1,[4]],"ruby":["紅寶石",5,[4]],"brush":["考古毛刷",1,[4]],"compass":["黃銅羅盤",1,[4,5,6,11,12,13]],"amphora":["古陶罐",5,[4,11,12,13]],"parrot":["藍色鸚鵡",4,[4]],"starfish":["橘色海星",3,[5,14]],"hermit":["寄居蟹",4,[5]],"bottle":["瓶中信",6,[5,16]],"anchor":["船錨",1,[5,16]],"pearl":["珍珠貝",3,[5,14]],"sailorhat":["水手帽",2,[5]],"spyglass":["單筒望遠鏡",1,[5]],"sk_dango":["三色糰子",0,[6,7]],"sk_wagasa":["油紙傘",2,[6,7]],"sk_kanzashi":["櫻花髮簪",2,[6]],"sk_jubako":["重箱便當",0,[6]],"sk_kitsune":["狐狸面具",2,[6]],"sk_chochin":["紙燈籠",7,[6]],"sk_sakuramochi":["櫻餅",0,[6]],"sk_matcha":["抹茶碗",1,[6]],"sk_temari":["手鞠球",7,[6]],"sk_orizuru":["紙鶴",7,[6]],"sk_maneki":["招財貓",4,[7,8]],"sk_furin":["風鈴",7,[7,8]],"sk_geta":["木屐",2,[7]],"sk_daruma":["達摩",5,[7]],"sk_manju":["溫泉饅頭",0,[7]],"sk_sensu":["折扇",2,[7]],"sk_towel":["溫泉手巾",2,[7]],"sk_kazaguruma":["紙風車",7,[7]],"sk_milk":["玻璃瓶牛奶",0,[7]],"sk_kingyo":["金魚水袋",4,[7]],"sk_omamori":["御守",5,[8,9]],"sk_ema":["繪馬",5,[8,9]],"sk_kagura":["神樂鈴",7,[8]],"sk_omikuji":["御神籤筒",6,[8]],"sk_hishaku":["手水勺",1,[8]],"sk_komainu":["狛犬小像",4,[8]],"sk_takekopter":["竹蜻蜓",7,[8]],"sk_shimenawa":["注連繩",5,[8]],"sk_shishi":["鹿威",7,[8]],"sk_goshuin":["御朱印帳",6,[8]],"sk_kabuto":["武士頭盔",2,[9]],"sk_shachi":["金鯱",5,[9]],"sk_kakejiku":["掛軸",6,[9]],"sk_shogi":["將棋棋子",7,[9]],"sk_kamonflag":["家紋旗",5,[9]],"sk_chagama":["鐵茶釜",1,[9]],"sk_tenshumodel":["天守閣模型",5,[9]],"sk_inkan":["印章",6,[9]],"sk_taiko":["陣太鼓",7,[9]],"sk_onigawara":["鬼瓦",5,[9]],"board902":["單板滑雪板",7,[10]],"brooch902":["雪花胸針",2,[10]],"goggles902":["滑雪護目鏡",2,[10]],"helmet902":["滑雪安全帽",2,[10]],"pass902":["滑雪票",1,[10]],"warmer902":["暖暖包",1,[10,23]],"fondue902":["起司火鍋",0,[10]],"antler902":["鹿角裝飾",3,[10]],"icicle902":["冰柱",3,[10]],"marsh902":["烤棉花糖",0,[10,22]],"teapot11":["銅茶壺",1,[11]],"lamp11":["魔法神燈",5,[11]],"dates11":["椰棗串",0,[11]],"pomegranate11":["石榴",0,[11]],"fennec11":["耳廓狐玩偶",4,[11]],"drum11":["手鼓",7,[11]],"nazar11":["藍眼護符",5,[11]],"sandbottle11":["彩沙瓶",7,[11]],"cactus11":["小仙人掌盆栽",3,[11]],"carpet11":["條紋地毯捲",2,[11]],"sandboard12":["滑沙板",7,[12]],"goggles12":["防沙護目鏡",2,[12]],"saddleblanket12":["駱駝織鞍毯",2,[12]],"waterskin12":["皮水袋",1,[12]],"bell12":["駱駝銅鈴",7,[12]],"flags12":["賽跑彩旗串",7,[12]],"hourglass12":["沙漏",1,[12]],"scarab12":["金色聖甲蟲",4,[12]],"palmfan12":["棕櫚葉扇",2,[12]],"telescope12":["黃銅望遠鏡",1,[12]],"brush13":["考古小刷子",1,[13]],"lens13":["放大鏡",1,[13]],"papyrus13":["莎草紙卷",6,[13]],"mask13":["法老黃金面具",5,[13]],"eye13":["荷魯斯之眼石板",5,[13]],"catstat13":["貓神小雕像",4,[13]],"ankh13":["安卡符號",5,[13]],"collar13":["青金石項圈",2,[13]],"mummy13":["小木乃伊玩偶",4,[13]],"shard13":["象形文字陶片",5,[13]],"mask14":["浮潛面鏡",1,[14]],"buoy14":["紅白浮球",7,[14]],"deer14":["梅花鹿玩偶",4,[14]],"towel14":["條紋浴巾捲",2,[14]],"turtle14":["海龜吊飾",4,[14]],"coral14":["大香菇珊瑚模型",7,[14]],"chime14":["貝殼風鈴",7,[14]],"flip14":["夾腳拖",2,[14]],"lhmodel14":["燈塔模型",7,[14]],"sun14":["防曬乳",1,[14]],"headlamp15":["礦工頭燈",1,[15]],"sulfur15":["硫磺結晶",3,[15]],"geode15":["紫水晶晶洞",3,[15]],"thermo15":["溫度計",1,[15]],"bat15":["倒掛小蝙蝠玩偶",4,[15]],"cart15":["小礦車模型",7,[15]],"pick15":["十字鎬",1,[15]],"shroom15":["發光藍蘑菇",3,[15]],"salamander15":["白色小蠑螈玩偶",4,[15]],"map15":["洞窟探險地圖",1,[15]],"coin16":["海盜金幣",5,[16]],"chest16":["小寶箱",5,[16]],"helm16":["船舵",1,[16]],"tmap16":["藏寶圖",6,[16]],"oillamp16":["船用油燈",1,[16]],"conch16":["海螺號角",7,[16]],"nautilus16":["鸚鵡螺殼",3,[16]],"puffer16":["河豚玩偶",4,[16]],"seahorse16":["海馬吊飾",4,[16]],"crown16":["小金皇冠",5,[16]],"helmet17":["騎士頭盔",2,[17]],"shield17":["紋章盾牌",5,[17]],"gkey17":["城門大鑰匙",5,[17,19]],"scroll17":["封蠟捲軸信",6,[17,18]],"horn17":["號角",7,[17]],"lute17":["魯特琴",7,[17,20]],"goblet17":["高腳金杯",5,[17,20]],"gaunt17":["鐵手套",2,[17]],"shears18c":["修枝大剪刀",1,[18]],"can18c":["銅澆花壺",1,[18]],"pearl18c":["珍珠項鍊",2,[18]],"mallet18c":["槌球木槌",7,[18]],"cage18c":["金色鳥籠",5,[18]],"rose18c":["玫瑰花束",3,[18]],"cup18c":["骨瓷茶杯組",5,[18]],"sundial18c":["日晷",5,[18]],"feather18c":["孔雀羽毛",3,[18]],"parasol18c":["蕾絲陽傘",2,[18]],"snail18c":["花園蝸牛",4,[18]],"tome19":["紫色扣鎖古書",6,[19]],"quill19":["羽毛筆",6,[19]],"ink19":["墨水瓶",6,[19]],"glass19":["圓框眼鏡",2,[19]],"lens19":["放大鏡",1,[19]],"globe19":["桌上地球儀",6,[19]],"bmark19":["流蘇書籤",6,[19]],"wax19":["封蠟印章",6,[19]],"owl19":["小貓頭鷹",4,[19]],"abc19":["字母積木",7,[19]],"watch19":["懷錶",5,[19]],"drum18":["烤雞腿",0,[20]],"cdl18":["三叉銀燭台",1,[20]],"honey18":["蜂蜜罐",0,[20]],"cheese18":["起司輪",0,[20]],"jelly18":["搖晃的果凍",0,[20]],"bell18":["金色餐鈴",7,[20]],"pep18":["胡椒研磨罐",1,[20]],"cloche18":["銀色圓頂餐蓋",1,[20]],"invit18":["蠟封邀請函",6,[20]],"wreath18":["編織麵包環",0,[20]],"snowshoe21":["雪鞋",2,[21]],"bells21":["雪橇鈴",7,[21]],"lantern21":["煤油提燈",1,[21,23]],"furhat21":["灰色護耳毛帽",2,[21]],"bone21":["狗狗骨頭玩具",7,[21]],"deertoy21":["木雕小馴鹿",4,[21]],"socks21":["北歐花紋毛線襪",2,[21]],"axe21":["伐木小斧",1,[21]],"basket21":["樺樹皮籃",1,[21]],"sausage21":["烤香腸串",0,[21]],"swan22":["冰雕小天鵝",4,[22]],"globe22":["雪花玻璃球",7,[22]],"skate22":["花式溜冰鞋",2,[22]],"sbclip22":["雪球夾",7,[22]],"cookie22":["雪花糖霜餅乾",0,[22]],"muffs22":["毛茸茸耳罩",2,[22]],"curl22":["冰壺",7,[22]],"chisel22":["雕冰鑿子",1,[22]],"chest22":["烤栗子紙袋",0,[22]],"cone22":["冰淇淋甜筒",0,[22]],"scope23":["天文望遠鏡",1,[23]],"plani23":["星座盤",6,[23]],"axe23":["冰斧",1,[23]],"rope23":["登山繩",1,[23]],"feather23":["雪鴞羽毛",3,[23]],"therm23":["保溫瓶",1,[23]],"anemo23":["風速計",1,[23]],"meteor23":["發光隕石",3,[23]],"cramp23":["冰爪",1,[23]],"mug23":["琺瑯露營杯",1,[23]],"ring":["紅白救生圈",1,[5]],"coconut":["椰子",0,[5]],"duck":["黃色小鴨",7,[5]]};
+/* 委託人：n＝家鄉那一關（決定地區、要先過關才會來）；o＝頭像；say＝口頭禪；h＝好感三句話 */
+const W='#fbf6ea';
+const P={
+ girl:{name:'小女孩',n:1,o:{skin:'#f6d3b3',hair:'#6b4a2e',shirt:'#e98aa0',hs:2},say:'等一下等一下！我話還沒說完！',h:['小白貓今天睡在我的作業簿上，所以我沒寫作業。','我長大要當魔法師，現在只會讓襪子消失。','你是我的第二好朋友！第一名是小白貓，牠不能讓。']},
+ post:{name:'小信差',n:17,o:{skin:'#efc29e',hair:'#4a3424',shirt:'#c9483a',hs:0,hat:4},say:'急件！急件！⋯⋯咦，這封是我自己的。',h:['信鴿送信比我快，牠還不用午休。','我送過最遠的一封信，結果是寄給隔壁的。','以後你的信我第一個送！不收郵資，收一塊餅乾。']},
+ princess:{name:'小公主',n:18,o:{skin:'#f8dcc4',hair:'#e8c060',shirt:'#e9a0c8',hs:2},tiara:1,say:'本公主命令你⋯⋯呃，拜託你啦！',h:['小白兔今天又把我的緞帶當早餐了。','其實我槌球打很爛，上次一桿把球打進噴水池。','我決定封你為「本公主的好朋友」，這是公主命令，不能拒絕喔！']},
+ pupil:{name:'小學徒',n:19,o:{skin:'#f1c9a5',hair:'#3b2a22',shirt:'#6f7fa8',hs:0},say:'噓——圖書館要安靜！⋯⋯是我太大聲了嗎？',h:['逗點今天睡在《貓的歷史》上面，好像在查自己的祖先。','我讀了好多書，最喜歡的是⋯⋯有圖的那幾本。','我幫你辦了一張借書證，背面畫了逗點，雖然看起來像一顆馬鈴薯。']},
+ chef:{name:'主廚',n:20,o:{skin:'#efc29e',hair:'#5a3b26',shirt:W,hs:0},toque:1,say:'火候！火候最重要！⋯⋯咦，什麼東西焦了？',h:['小幫手偷吃果凍，被果凍黏住整整一個下午。','我做菜從不試吃，因為一試就停不下來。','國王的宴會，我偷偷幫你留一隻最大的雞腿。噓！']},
+ farmer:{name:'農夫',n:2,o:{skin:'#e3b088',hair:'#6b4a2e',shirt:'#6f9a5a',hs:0},straw:1,say:'哎呀，忙到連雞都在幫忙了！',h:['小豬學會自己開柵欄，現在換我被關在外面。','今年的玉米長得比我還高，害我在田裡迷路。','我把一隻小豬取了你的名字！牠很胖⋯⋯這是讚美喔。']},
+ captain:{name:'探險隊長',n:4,o:{skin:'#e8b98f',hair:'#5a3b26',shirt:'#8a9a5b',hs:0,hat:6},say:'出發！⋯⋯等等，地圖拿反了。',h:['我的貓比我先找到三個遺跡入口。','我探險二十年，最怕的是⋯⋯蝴蝶，不要說出去。','以後我的探險日記，你的名字寫在第一頁！貓寫在封面。']},
+ monkey:{name:'猴子媽媽',n:3,ani:'monkey',say:'吱吱⋯⋯啊，我是說，你好！',h:['寶寶又把紅圍巾當成香蕉皮在剝。','泡溫泉是我的興趣，泡到睡著是我的專長。','下次泡溫泉，我把最暖的位子讓給你——只讓五分鐘喔。']},
+ lodge:{name:'山屋老闆娘',n:10,o:{skin:'#f1cfae',hair:'#8a5a34',shirt:'#c9483a',hs:2},say:'哎呀呀～冷到骨頭都在發抖！',h:['小松鼠又藏起護目鏡，還戴著我的老花眼鏡跑掉了。','我年輕時可是滑雪冠軍喔⋯⋯兒童組的。','山屋永遠留你一杯熱可可，棉花糖放三顆，平常只給兩顆！']},
+ geo:{name:'地質學家姊姊',n:15,o:{skin:'#f3cfb0',hair:'#2e2420',shirt:'#c79a4a',hs:2},say:'看！這塊石頭⋯⋯好普通喔。',h:['小鼴鼠的頭燈比我的還亮，我很不服氣。','我的口袋裡隨時有十顆石頭，每次過門口的檢查都很麻煩。','送你一顆我最喜歡的石頭！別嫌棄，它很有個性。']},
+ granny:{name:'燈塔奶奶',n:5,o:{skin:'#f1cfae',hair:'#d9d4cc',shirt:'#6f93c4',hs:2},say:'乖孩子，來來來，先吃顆糖。',h:['小海豹游出港口，結果叼了一條魚回來送我。','這座燈塔我顧了五十年，燈泡只換過⋯⋯好啦，我忘了。','起霧的晚上，我會為你多點一盞燈。反正電費是鎮長付的。']},
+ inn:{name:'民宿阿姨',n:14,o:{skin:'#e7b994',hair:'#3b2a22',shirt:'#5fae9c',hs:2},say:'來喔來喔，先吃再說！',h:['小梅花鹿把我編的花圈吃掉一半，剩下一半還戴著。','我民宿的招牌菜是炒飯，因為我只會炒飯。','你的房間我永遠留著。晚上有怪聲別怕，那是小梅花鹿在打呼。']},
+ diver:{name:'潛水隊長阿姨',n:16,o:{skin:'#d9a57a',hair:'#2e2420',shirt:'#3e7fb0',hs:0},say:'深呼吸！⋯⋯好，可以吐氣了。',h:['小海豚把泳圈當呼拉圈在轉。','我潛水三十年，還是會被河豚嚇到。','下次潛水你跟在我後面——河豚出現的話，換你在前面。']},
+ hanami:{name:'賞花阿嬤',n:6,o:{skin:'#f1cfae',hair:'#d9d4cc',shirt:'#9b7bb0',hs:0,top:'kimono'},say:'慢慢來，不要急，阿嬤走得比你還慢。',h:['小柴犬每次都把便當背錯邊，然後追著便當轉圈圈。','我每年都說今年是最後一次賞花，已經說了三十年。','明年賞花幫你留個好位子，就在我旁邊，離便當最近。']},
+ okami:{name:'旅館女將',n:7,o:{skin:'#f6d6bb',hair:'#2b2226',shirt:'#c97a8a',hs:0,top:'kimono'},say:'歡迎光臨～啊，又是你，太好了！',h:['小水獺把溫泉手巾頂在頭上，客人都以為牠是員工。','我泡的茶很好喝，只是常常忘記放茶葉。','你來住的話，永遠是靠窗那間。床鋪我親自鋪，有點歪是正常的。']},
+ miko:{name:'小巫女',n:8,o:{skin:'#f6d6bb',hair:'#2b2226',shirt:'#d8544a',hs:2},say:'嗯～我感應到了！⋯⋯感應到我肚子餓。',h:['小狸貓變成我的樣子去偷吃糰子，被罵的是我。','我的占卜很準，準到預測自己會遲到，然後真的遲到。','我幫你求了一個好運御守！保證有效⋯⋯大概七成。']},
+ guard:{name:'守城隊長',n:9,o:{skin:'#e8b98f',hair:'#2b2226',shirt:'#4a5a7a',hs:0},say:'全員注意！⋯⋯啊，全員只有我。',h:['小刺蝟戴頭盔巡邏，比我還認真。','我每天爬天守閣三次，說是訓練，其實是看風景。','授予你本城榮譽隊員！福利是⋯⋯可以跟刺蝟一起巡邏。']},
+ caravan:{name:'商隊少年',n:11,o:{skin:'#c98d5e',hair:'#2e2420',shirt:'#d9a04a',hs:0},say:'沙漠的風跟我說⋯⋯咳咳，吃到沙了。',h:['小駱駝的鈴鐺是爺爺給的，現在牠一聽到鈴聲就以為要開飯。','我想有一天自己帶一支商隊。現在只有一隻駱駝，牠還不聽我的。','等我當上隊長，你就是第一個隊員！第二個是駱駝。']},
+ slider:{name:'滑沙小孩',n:12,o:{skin:'#c98d5e',hair:'#3b2a22',shirt:'#e0b44a',hs:1},say:'咻——！啊，我停不下來！',h:['小跳鼠跳得比我滑得還遠。','我的鞋子裡永遠有沙，已經放棄倒了。','下次滑沙比賽，我讓你先出發三秒！只有三秒喔。']},
+ digger:{name:'考古隊員',n:13,o:{skin:'#e3b088',hair:'#6b4a2e',shirt:'#c7b07a',hs:0,hat:6},say:'這個很重要！⋯⋯不對，這是石頭。',h:['小貓在金字塔裡迷路，結果帶我找到新的密室。','我挖了十年，挖到最珍貴的是⋯⋯上一任隊員忘記的午餐盒。','如果我發現新的遺跡，就用你的名字命名！「你的⋯⋯小房間」。']},
+ fisher:{name:'釣魚老爺爺',n:1,o:{skin:'#efc8a6',hair:'#e6e2da',shirt:'#5a7a5a',hs:0,beard:1},straw:1,say:'噓，魚要上鉤了⋯⋯啊，又是靴子。',h:['今天釣到三隻靴子，湊不成兩雙。','我釣了六十年魚，最大的一條是在夢裡。','下次釣到大魚分你一半！小的那一半。']},
+ gate:{name:'城門衛兵',n:17,o:{skin:'#efc29e',hair:'#4a3424',shirt:'#b8402e',hs:0},helm:1,say:'站住！⋯⋯好啦，你可以過了。',h:['站崗站太久，鴿子以為我是雕像。','我其實很怕黑，所以都搶白天的班。','以後你進城不用排隊！⋯⋯但還是要跟我打招呼。']},
+ shep:{name:'牧童',n:2,o:{skin:'#f1c9a5',hair:'#8a5a34',shirt:'#7fa0c8',hs:1},say:'咩咩～⋯⋯啊不是，我在叫羊。',h:['今天數羊數到一半睡著了，羊也睡著了。','我想當大明星，現在觀眾都是羊。','我教羊叫你的名字了！雖然聽起來還是「咩」。']},
+ member:{name:'探險隊員',n:4,o:{skin:'#d9a57a',hair:'#2e2420',shirt:'#9aa86a',hs:0,hat:6},say:'隊長等等我——！',h:['隊長的貓又把地圖咬走了。','我加入探險隊三年，負責的是⋯⋯背便當。','我推薦你當副隊長！這樣背便當的就是你了。']},
+ cable:{name:'纜車維修員',n:10,o:{skin:'#e8b98f',hair:'#3b2a22',shirt:'#e07a3a',hs:0,hat:4},say:'沒問題！⋯⋯大概沒問題。',h:['今天修纜車時，一隻松鼠一直在旁邊指導我。','我其實有點怕高，修的時候都閉著眼睛。','下次搭纜車，我幫你挑最不會晃的那一台。']},
+ miner:{name:'礦工伯伯',n:15,o:{skin:'#e3b088',hair:'#6b6b6b',shirt:'#8a6a4a',hs:0,beard:1},say:'挖呀挖呀挖～',h:['今天挖到一顆很像我太太的石頭，不敢帶回家。','在洞窟待太久，出來看到太陽還會打噴嚏。','我那頂最亮的頭燈送你！⋯⋯電池你自己買。']},
+ fisherman:{name:'漁夫',n:5,o:{skin:'#c98d5e',hair:'#2e2420',shirt:'#3e7fb0',hs:0},say:'今天的海很聽話！⋯⋯昨天不太聽。',h:['海鷗偷了我的午餐，還回來叫我再給一份。','我的船叫「必大漁號」，到現在還沒大漁過。','船上永遠留一個位子給你，在不會暈船的那一邊。']},
+ moto:{name:'機車阿伯',n:14,o:{skin:'#d9a57a',hair:'#d9d4cc',shirt:'#e9c95a',hs:0},say:'上車上車，環島一圈三分鐘！',h:['我的機車比我老，但跑得比我快。','我每天環島三次，梅花鹿都認得我的喇叭聲。','下次載你環島，不收錢——不過上坡要幫我推。']},
+ salvage:{name:'打撈船船長',n:16,o:{skin:'#e3b088',hair:'#e6e2da',shirt:'#33415e',hs:0,beard:1},say:'起錨——！咦，錨呢？',h:['今天撈到一個寶箱，打開裡面是另一個小寶箱。','我其實不會游泳，所以才當船長。','撈到的下一個寶藏分你！⋯⋯如果裡面不是另一個寶箱的話。']},
+ tako:{name:'章魚燒老闆',n:6,o:{skin:'#efc29e',hair:'#2b2226',shirt:'#e07a3a',hs:0},band:1,say:'熱騰騰的喔～小心燙舌頭！',h:['今天翻太快，一顆章魚燒飛進賞花客的便當裡。','我的祕方是⋯⋯不能說，說了就不是祕方了。','以後你來，章魚燒多加一顆！章魚還是一樣小喔。']},
+ gardener:{name:'老園丁',n:8,o:{skin:'#efc8a6',hair:'#d9d4cc',shirt:'#5a7a5a',hs:0,top:'kimono'},say:'這棵樹啊，比我還老。',h:['我修樹枝時，小狸貓一直把剪下來的葉子頂回去。','我種了一輩子樹，最得意的是一棵⋯⋯長歪的。','我在神社後面種了一棵小樹，名牌上寫你的名字。']},
+ leader:{name:'商隊領隊',n:11,o:{skin:'#b97a4e',hair:'#2e2420',shirt:'#a8461f',hs:0,beard:1},say:'穩住！駱駝也是有脾氣的。',h:['今天有隻駱駝不走，原來是在等我道歉。','我走沙漠二十年，還是分不清哪座沙丘是哪座。','下一趟商隊，最舒服的駱駝讓你騎——牠只會吐我口水。']},
+ juggler:{name:'雜耍師傅',n:11,o:{skin:'#c98d5e',hair:'#3b2a22',shirt:'#8a4ab0',hs:1},say:'看好了！⋯⋯剛剛那個不算。',h:['今天丟了五顆球，接住三顆，還有一顆砸到駱駝。','我練了十年，最拿手的是撿球。','下次表演請你當助手！不用擔心，球很軟。']},
+ dog21:{name:'馴犬師阿伯',n:21,o:{skin:'#f0c8a0',hair:'#bdb8b0',shirt:'#b8433a',hs:0,beard:1},say:'坐下！⋯⋯不是你，是狗。',h:['小哈士奇追雪兔追了一早上，現在牠們變成好朋友了。','我養了十二隻雪橇犬，每一隻都比我會看路。','下次比賽你坐雪橇最前面！狗狗們說好了，只是你要負責喊「出發」。']},
+ keeper22:{name:'飼育員姊姊',n:22,o:{skin:'#f0c8a0',hair:'#3d3833',shirt:'#4f8a7a',hs:2},say:'企鵝寶寶！不要再假裝是冰雕了！',h:['小企鵝站在冰雕旁邊一動也不動，還有遊客排隊跟牠合照。','我每天數企鵝，數到一半牠們就偷偷換位置。','我幫你蓋了一張企鵝腳印卡，蓋歪了，很有藝術感。']},
+ star23:{name:'天文台觀測員',n:23,o:{skin:'#f0c8a0',hair:'#5a4a3a',shirt:'#3f4a6a',hs:1},say:'看那邊——喔，那是雲。',h:['小雪鴞每天晚上都比我早發現流星。','我在山上觀測二十年，看最多次的是⋯⋯自己的哈欠。','下一顆新發現的小星星，我偷偷用你的名字當暱稱。正式名字是一串數字。']},
+ carver22:{name:'冰雕師傅',n:22,o:{skin:'#e7b994',hair:'#4a3424',shirt:'#6f93c4',hs:0},say:'別動！⋯⋯我說冰塊，不是說你。',h:['我雕了一隻天鵝，大家都說是鴨子。','天氣太冷，雕刻刀常常黏在我手上。','送你一座小冰雕，是你的樣子！放冰箱可以保存到明年。']},
+ club22:{name:'天文社大姊',n:22,o:{skin:'#f3cfb0',hair:'#2e2420',shirt:'#3e6fa8',hs:2},say:'提燈跟好！⋯⋯欸，提燈的人是我。',h:['我帶人上山一百次，迷路兩次，都是被流星分心。','社團正在招新，目前社員：我，還有一盞燈。','下次極光最亮的晚上，我第一個通知你——用敲門的，比較浪漫。']},
+ king:{name:'國王',n:20,o:{skin:'#f0c9a4',hair:'#e9e3d6',shirt:'#9b3b4a',hs:0,beard:1},crown:1,say:'咳咳！本王宣布——⋯⋯呃，宣布什麼來著？',h:['王冠太重了，本王常偷偷拿下來放在蛋糕旁邊，然後就找不到了。','其實本王小時候也想當冒險者，但王后說國王不能爬樹。','本王封你為「王國大好人」！這個稱號是本王剛剛才想到的。']},
+ knight:{name:'老騎士公會長',n:1,o:{skin:'#efc8a6',hair:'#e6e2da',shirt:'#8c9099',hs:0,beard:1},say:'年輕人，想當年我⋯⋯喵？！哪來的貓！'}
+};
+const NOTVISIT=new Set(['king','knight']);
+const OWLSAY=[['咕咕','今天的委託新鮮出爐！'],['咕咕','金色那張是國王的，不要弄皺喔！'],['嚕嚕','回報完成？讓我看看⋯⋯（頭轉了一整圈）沒問題！'],['咕咕','咕咕！歡迎光臨！⋯⋯咦，你什麼時候站在那裡的？'],['嚕嚕','核對完畢。⋯⋯等等，我眼鏡呢？——喔，在頭上。']];
+
+/* ================= 存檔 ================= */
+const KEY='townhunt-guild';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const weekOf=()=>{const d=new Date();d.setHours(0,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}; /* 這週一的日期 */
+const fresh=()=>({v:1,day:'',wk:'',vis:[],board:[],gold:null,exam:null,swap:'',mode:0,seq:0,done:0,stamps:0,cards:0,reg:[0,0,0,0,0,0,0],cat:[0,0,0,0,0,0,0,0],req:{},title:'',pass:0});
+let G=fresh();try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.v)G={...fresh(),...v}}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(_){}};
+
+/* ================= 委託產生 ================= */
+const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const open_=n=>{try{return H.isOpen?H.isOpen(n):true}catch(_){return true}};
+/* 能出的東西：收集冊裡有、而且它在的關卡至少一關是開放的 */
+const TM=()=>{try{return !!(H.testOn&&H.testOn())}catch(_){return false}};
+const avail=()=>{const A=Object.keys(ITEMS).filter(id=>H.colHas(id)&&ITEMS[id][2].some(n=>H.LEVELS[n]&&open_(n)));return A.length>=6||!TM()?A:Object.keys(ITEMS).filter(id=>ITEMS[id][2].some(n=>H.LEVELS[n]))}; /* 測試模式（?test 會清掉進度）東西太少時，全部都能出 */
+const cleared=n=>{try{return H.bestOf(n)>0}catch(_){return false}};
+const eligible=()=>{const E=Object.keys(P).filter(k=>!NOTVISIT.has(k)&&cleared(P[k].n));return E.length>=3||!TM()?E:Object.keys(P).filter(k=>!NOTVISIT.has(k))};
+const inReg=(id,r)=>ITEMS[id][2].some(n=>REGIONS[r][1].includes(n));
+const onBoard=()=>[...G.board,G.gold,G.exam].filter(Boolean);
+const busy=()=>new Set(onBoard().flatMap(c=>c.its.map(x=>x[0]))); /* 同一種東西不要同時出現在兩張委託 */
+function makeC(k,opt={}){const r=REGOF(P[k].n),A=avail().filter(id=>!busy().has(id)),nT=opt.n||2;
+ const byCat=(ids)=>{const m={};ids.forEach(id=>{(m[ITEMS[id][1]]=m[ITEMS[id][1]]||[]).push(id)});return m};
+ const home=byCat(A.filter(id=>inReg(id,r))),away=byCat(A.filter(id=>!inReg(id,r))),all=byCat(A);
+ const ok=m=>Object.keys(m).filter(c=>m[c].length>=nT);
+ let cat,pool;
+ if(!opt.any&&ok(home).length&&R()<.7){cat=+pick(ok(home));pool=home[cat]}
+ else if(ok(away).length){cat=+pick(ok(away));pool=away[cat]}
+ else if(ok(all).length){cat=+pick(ok(all));pool=all[cat]}
+ else if(opt.mix&&A.length>=nT){cat=-1;pool=A}
+ else return null;
+ /* 2026-12-01d 使用者選：同一張委託的東西盡量在不同關卡（要跑好幾個地方），只在一關的東西進去一次就放滿 */
+ const sh=shuf(pool),ch=[];for(const id of sh){if(ch.length>=nT)break;const lv=ITEMS[id][2];if(!ch.some(c=>ITEMS[c][2].some(n=>lv.includes(n))))ch.push(id)}
+ for(const id of sh){if(ch.length>=nT)break;if(!ch.includes(id))ch.push(id)}
+ const its=ch.map(id=>[id,opt.q||(5+Math.floor(R()*3)),0]);
+ return {id:++G.seq,k,c:cat,w:Math.floor(R()*3),its,t:0}}
+function newVisitors(){const E=shuf(eligible());G.vis=E.slice(0,6)}
+function refill(){
+ const d=today(),w=weekOf();
+ if(G.wk!==w){G.wk=w;newVisitors();if(!G.gold||!G.gold.t){G.gold=null;const c=makeC('king',{q:7,any:1});if(c){c.g=1;G.gold=c}}}
+ const newDay=G.day!==d;if(newDay)G.day=d; /* 2026-12-01f 使用者：每天限定次數 → 委託板只在換日時補滿 3 張，當天做完就沒有新的 */
+ if(!G.gold&&G.goldDone!==w){const c=makeC('king',{q:7,any:1});if(c){c.g=1;G.gold=c}}
+ const used=new Set(G.board.map(c=>c.k).concat(G.last?[G.last]:[]));let tries=0; /* 剛回報完的委託人這次先不要再來 */
+ while(newDay&&G.board.length<3&&tries++<20){let cand=G.vis.filter(k=>!used.has(k)&&P[k]);if(!cand.length)cand=eligible().filter(k=>!used.has(k));if(!cand.length)break;
+  const k=pick(cand),c=makeC(k);if(!c){used.add(k);continue}G.board.push(c);used.add(k)}
+ examCheck();save()}
+/* 升階：累計張數到這一大階的第Ⅲ小階門檻、而且還沒考過 → 老騎士出題（3 種各 7 個，不能換） */
+function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<3;j++){if(G.done>=RANKN[i][j]&&i<=G.pass){r=i;s=j}}return{r,s}}
+/* 升大階：累計張數到下一大階的第Ⅰ小階門檻（15／45／95／175）、而且還沒考過 → 老騎士出題；考過才升上去 */
+function examCheck(){if(G.exam||G.pass>=4)return;if(G.done>=RANKN[G.pass+1][0]){const c=makeExam(G.pass);if(c)G.exam=c}}
+/* 2026-12-01i 使用者選：升階考試隨階段變難（種類和條件一起加）
+   見習→正式 3 種×6；正式→資深 3 種×7、都是只在一關的東西；資深→菁英 4 種×7、來自 4 個不同關卡；菁英→傳奇 5 種×8、來自不同地區。湊不到條件時放寬。 */
+const EXAMSET=[{n:3,q:6},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1}];
+function makeExam(p){const E=EXAMSET[p],B=busy(),opn=id=>{const L=ITEMS[id][2].filter(n=>H.LEVELS[n]&&open_(n));return L.length?L:ITEMS[id][2]};
+ let A=avail().filter(id=>!B.has(id));if(E.one){const A1=A.filter(id=>ITEMS[id][2].length===1);if(A1.length>=E.n)A=A1}
+ if(A.length<E.n)return null;const sh=shuf(A),ch=[];
+ const key=id=>E.rg?[REGOF(ITEMS[id][2][0])]:opn(id);
+ for(const id of sh){if(ch.length>=E.n)break;if(E.lv||E.rg){const k=key(id);if(ch.some(c=>key(c).some(x=>k.includes(x))))continue}ch.push(id)}
+ for(const id of sh){if(ch.length>=E.n)break;if(!ch.includes(id))ch.push(id)}
+ return {id:++G.seq,k:'knight',c:-1,w:0,its:ch.map(id=>[id,E.q,0]),t:0,x:1}}
+
+/* ================= 委託模式（core.js GHOOK） ================= */
+const taken=()=>onBoard().filter(c=>c.t);
+const fullC=c=>c.its.every(x=>x[2]>=x[1]);
+const need=()=>{const m={};taken().forEach(c=>c.its.forEach(([id,q,h])=>{if(h<q)m[id]=1}));return m};
+const tally=id=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{if(x[0]===id){h+=Math.min(x[2],x[1]);q+=x[1]}}));return[h,q]};
+H.GHOOK.types=n=>{if(!G.mode||n<1||n>23||!H.guildOn())return null;const L=H.LEVELS[n];if(!L||!L.types)return null;const nd=need();
+ const ts=Object.keys(nd).map(id=>{const own=L.types.find(t=>t.id===id);if(own)return own;const T_=H.typeOf&&H.typeOf(id);return {...(T_||{id,name:ITEMS[id][0],short:ITEMS[id][0],r:15,rot:10}),regions:[],_none:1}}).map(t=>{if(t._none)return {...t,_n:0};const [h,q]=tally(t.id),rem=Math.max(1,q-h),nl=ITEMS[t.id]?ITEMS[t.id][2].filter(m=>H.LEVELS[m]&&open_(m)).length:1;
+  return {...t,_n:nl<=1?Math.min(rem,8):Math.min(rem,2+Math.floor(R()*3))}}); /* 只在這一關有的：一次放滿還差的數量；好幾關都有的：2～4 個 */return ts.length?ts:null}; /* 2026-12-01e 使用者：委託模式下每一關都直接找，物件列列出全部委託要的東西（這一關沒有的放 0 個），不透露在不在這一關 */
+/* 路人會提公會（還沒進過公會時）：和秘境、新地方的提示放在同一個籤筒 */
+H.GHOOK.hints=()=>G.found||!H.guildOn()?[]:['聽說小鎮東邊小路轉角那座藍屋頂的石頭塔樓，開了一間冒險者公會！','冒險者公會的接待姊姊說，鎮上好多人都有事情想拜託冒險者呢。','你去過冒險者公會了嗎？就在小鎮東邊、羊圈前面那座塔樓。'];
+H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.max(0,q-h)};H.GHOOK.counts=()=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{h+=Math.min(x[2],x[1]);q+=x[1]}));return[h,q]};H.GHOOK.allDone=()=>taken().length>0&&taken().every(fullC);
+H.GHOOK.found=id=>{const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
+ if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
+H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};
+H.GHOOK.tip=t=>{const [h,q]=tally(t.id);return h>=q?`${t.name}：委託要的都湊齊了 ✓`:`${t.name}：委託找到 ${h} / ${q}`};
+H.GHOOK.startNote=(n,on)=>{if(!G.mode||!H.guildOn()||n<1||n>23)return '';return on?'📜 <b>委託中</b>：找到的東西會交給委託人，這一局不算星星。':'📜 <b>委託中</b>：這裡好像沒有委託要的東西，照平常探險吧。'};
+H.GHOOK.done=()=>{const all=taken().length&&taken().every(fullC);pill();
+ setTimeout(()=>{const d=document.createElement('div');d.className='overlay';d.id='gDoneOv';
+  d.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center"><div style="font-size:44px">📜</div><b style="font-size:21px;display:block;margin:4px 0 6px">${all?'委託的東西都湊齊了！':'這裡的委託東西都找到了'}</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${all?'回公會回報吧！委託人在等你喔。':'還差一些，去別的地方找找看吧。'}</p><button class="pbtn" id="gdGo">${all?(G.found?'回公會回報':'回小鎮的公會'):'打開冒險地圖'}</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="gdStay">留下來逛逛</button></div></div>`;
+  document.body.appendChild(d);d.querySelector('#gdStay').onclick=()=>d.remove();
+  d.querySelector('#gdGo').onclick=()=>{d.remove();if(all){G.mode=0;save();pill();if(G.found)H.GUILD.open('map');else if(H.level()===1){H.toast('📜 公會在東邊小路轉角，找門口的接待姊姊',2600)}else H.goLevel(1)}else H.openMap()}},900)};
+
+/* 委託中的小牌子（地圖、關卡上都看得到；點了可以結束委託模式） */
+const PILL=document.createElement('button');PILL.id='gPill';PILL.innerHTML='📜<small>委託中</small>';PILL.setAttribute('aria-label','委託中（點了可以結束委託模式）');
+function pill(){PILL.style.display=G.mode&&H.guildOn()?'':'none';MAPB.style.display=G.found&&H.guildOn()?'':'none'}
+/* 2026-12-01d 使用者：每次都要進第 1 關走到公會太麻煩 → 找到過公會（點過接待姊姊進去一次）以後，冒險地圖表頭出現「🏰 公會」按鈕，看、收、回報都能直接做 */
+const MAPB=document.createElement('button');MAPB.id='mapToGuild';MAPB.className='mswap';MAPB.type='button';MAPB.innerHTML='🏰<small>公會</small>';MAPB.setAttribute('aria-label','打開冒險者公會');
+{const mt=document.getElementById('mapToCol')||document.getElementById('mapClose');if(mt)mt.parentNode.insertBefore(MAPB,mt)}
+MAPB.onclick=()=>H.GUILD.open('map');
+PILL.onclick=()=>{const d=document.createElement('div');d.className='overlay';d.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center"><b style="font-size:20px;display:block;margin-bottom:6px">要先結束委託模式嗎？</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">收下的委託還留著，找到的數量也記得。之後在公會按「出發做委託」就能繼續。<br><small>（下一次進關卡才會變回平常的探險）</small></p><button class="pbtn" id="gpEnd">結束委託模式</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="gpKeep">繼續委託</button></div></div>`;
+ document.body.appendChild(d);d.querySelector('#gpKeep').onclick=()=>d.remove();d.querySelector('#gpEnd').onclick=()=>{d.remove();G.mode=0;save();pill();H.toast('委託模式結束了，下一次進關卡就是平常的探險',2400)}};
+
+/* ================= 小圖 ================= */
+const extra=p=>(p.crown?`<path d="M-11,-47 L-12,-58 L-6,-52 L0,-60 L6,-52 L12,-58 L11,-47Z" fill="#f5c842" stroke-width="1.4"/><circle cx="0" cy="-55" r="1.6" fill="#c9483a" stroke="none"/>`:'')
+ +(p.tiara?`<path d="M-8,-47 L-6,-53 L-3,-49 L0,-55 L3,-49 L6,-53 L8,-47Z" fill="#f5c842" stroke-width="1.2"/>`:'')
+ +(p.toque?`<path d="M-11,-44 Q-16,-58 -6,-58 Q0,-66 6,-58 Q16,-58 11,-44Z" fill="${W}" stroke-width="1.5"/>`:'')
+ +(p.straw?`<ellipse cx="0" cy="-45" rx="19" ry="4" fill="#e9c46a" stroke-width="1.4"/><path d="M-10,-45 Q-10,-56 0,-56 Q10,-56 10,-45Z" fill="#e9c46a" stroke-width="1.4"/><path d="M-10,-47 H10" stroke="#c9483a" stroke-width="2"/>`:'')
+ +(p.helm?`<path d="M-14,-40 Q-14,-56 0,-56 Q14,-56 14,-40Z" fill="#c9ced6" stroke-width="1.5"/><path d="M0,-56 V-41" stroke-width="1.2"/>`:'')
+ +(p.band?`<path d="M-13,-42 Q0,-46 13,-42" fill="none" stroke="${W}" stroke-width="4"/>`:'');
+const monkey=()=>`<circle cy="-36" r="14" fill="#9a6a44"/><circle cx="-14" cy="-37" r="5" fill="#9a6a44"/><circle cx="14" cy="-37" r="5" fill="#9a6a44"/><circle cx="-14" cy="-37" r="2.6" fill="#e8c4a0" stroke="none"/><circle cx="14" cy="-37" r="2.6" fill="#e8c4a0" stroke="none"/><path d="M-9,-34 Q-10,-24 0,-23 Q10,-24 9,-34 Q5,-40 0,-36 Q-5,-40 -9,-34Z" fill="#e8c4a0" stroke-width="1.4"/><circle cx="-4" cy="-36" r="1.6" fill="${OL}" stroke="none"/><circle cx="4" cy="-36" r="1.6" fill="${OL}" stroke="none"/><path d="M-3,-28 Q0,-26 3,-28" fill="none" stroke-width="1.3"/><path d="M-9,-22 Q0,-14 9,-22 L10,-18 Q0,-10 -10,-18Z" fill="#c9483a" stroke-width="1.3"/>`;
+const av=(k,sz=44)=>{const p=P[k];let g='';if(p.ani==='monkey')g=monkey();else{try{g=H.kid({view:'front',mood:1,hat:-1,...p.o,plain:1})}catch(_){g=''}g+=extra(p)}
+ return `<svg class="gAv" width="${sz}" height="${sz}" viewBox="-21 -63 42 46"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${g}</g></svg>`};
+const owl=(glasses)=>{let g='';try{g=H.KIND.owl.fn()}catch(_){}
+ if(glasses)g+=`<circle cx="-4" cy="-15" r="4.6" fill="none" stroke="#33415e" stroke-width="1.4"/><circle cx="4" cy="-15" r="4.6" fill="none" stroke="#33415e" stroke-width="1.4"/><path d="M-0.5,-15 h1" stroke="#33415e" stroke-width="1.4"/>`;
+ return `<svg width="46" height="52" viewBox="-14 -30 28 32"><g stroke="${OL}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${g}</g></svg>`};
+const ico=id=>{try{if(H.ART&&H.ART[id])return H.icon(id)}catch(_){}return `<svg viewBox="-20 -20 40 40"><circle r="14" fill="#efe0bd" stroke="#c8b48a" stroke-width="2"/><text y="6" text-anchor="middle" font-size="16" fill="#9a8560">?</text></svg>`};
+const seal=(gold,cls='gSeal')=>`<svg class="${cls}" width="40" height="40" viewBox="-20 -20 40 40"><path d="M0,-17 C8,-18 12,-12 16,-8 C19,-2 17,6 14,10 C10,16 3,18 -3,17 C-10,16 -15,11 -17,4 C-18,-3 -15,-10 -10,-14 C-6,-17 -3,-17 0,-17Z" fill="${gold?'#e0a93a':'#d77b6e'}" stroke="${gold?'#a8781e':'#b45a4e'}" stroke-width="1.5"/><circle r="10.5" fill="none" stroke="${gold?'#fbe3a0':'#f0b2a8'}" stroke-width="1.4" opacity=".8"/>${gold?'<path d="M-7,4 L-8,-5 L-4,-1 L0,-7 L4,-1 L8,-5 L7,4Z" fill="#fbe3a0" stroke="none"/>':'<path d="M0,-6 L2,-1 L7,0 L3,3 L4,8 L0,5 L-4,8 L-3,3 L-7,0 L-2,-1Z" fill="#f0b2a8" stroke="none"/>'}</svg>`;
+const compass=s=>`<svg width="${s}" height="${s}" viewBox="-20 -20 40 40"><circle r="18" fill="#8aa0c8" stroke="#33415e" stroke-width="2"/><circle r="12.5" fill="#eef2f8" stroke="#33415e" stroke-width="1.5"/><path d="M0,-11 L3,0 L0,11 L-3,0Z" fill="#c9483a" stroke="#33415e" stroke-width="1"/><path d="M-11,0 L0,3 L11,0 L0,-3Z" fill="#33415e"/></svg>`;
+/* 石牆背景：石塊大小不一、圓角、稍微歪（使用者：色調柔和、格子不要太整齊） */
+const wall=(()=>{let s='',y=0,seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const C=['#c6ccd6','#bcc3ce','#cdd2db','#c0c6d1','#b6bdc9'];
+ while(y<420){const h=26+rn()*22;let x=-10;while(x<400){const w=34+rn()*46;s+=`<rect x="${(x+2).toFixed(1)}" y="${(y+2).toFixed(1)}" width="${(w-4).toFixed(1)}" height="${(h-4).toFixed(1)}" rx="${(5+rn()*6).toFixed(1)}" fill="${C[Math.floor(rn()*5)]}" transform="rotate(${(rn()*3-1.5).toFixed(2)} ${(x+w/2).toFixed(0)} ${(y+h/2).toFixed(0)})"/>`;x+=w}y+=h}
+ return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="390" height="400"><rect width="390" height="400" fill="#a9b0bd"/>${s}</svg>`)}")`})();
+
+/* ================= 樣式 ================= */
+const css=document.createElement('style');css.textContent=`
+#guildOv{position:fixed;inset:0;z-index:13;display:flex;justify-content:center;background:#2f3a4a}
+#guildOv.hide{display:none}
+body.gcol #guildOv{z-index:11}
+#guildOv .gw{position:relative;width:100%;max-width:600px;height:100%;background:#b2b9c5 ${wall};background-size:390px 400px;display:flex;flex-direction:column;font-family:var(--ui);color:#33415e;overflow:hidden}
+#guildOv .gHd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px}
+#guildOv .gHd h2{margin:0;font-size:22px;letter-spacing:2px;color:#33415e;text-shadow:0 1px 0 #e4e8ee}
+#guildOv .gHd small{display:block;font-size:12px;color:#55617c;margin-top:1px}
+#guildOv .gX{margin-left:auto;width:38px;height:38px;border-radius:50%;border:2px solid #33415e;background:#fbf3e0;font-size:18px;color:#33415e;flex:none}
+#guildOv .gTabs{display:flex;gap:6px;padding:4px 12px 0}
+#guildOv .gTab{flex:1;border:2px solid #6b5536;border-bottom:none;border-radius:10px 10px 0 0;background:#ead7b0;color:#5b4528;font-size:15px;padding:8px 0 7px;font-family:var(--ui);box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}
+#guildOv .gTab.on{background:#7d95c0;color:#fff;border-color:#4d6390}
+#guildOv .gBody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 40px;border-top:3px solid #4d6390}
+#guildOv .gBody.pad{padding-bottom:170px}
+#guildOv .gScroll{position:relative;background:#fbf3e0;border-radius:6px;margin:6px 4px 18px;padding:14px 14px 12px;box-shadow:0 3px 0 rgba(51,65,94,.18);border-left:1.5px solid #e6d3a8;border-right:1.5px solid #e6d3a8}
+#guildOv .gScroll:before,#guildOv .gScroll:after{content:'';position:absolute;left:-8px;right:-8px;height:12px;background:#efe0bd;border:1.5px solid #cdb586;border-radius:7px}
+#guildOv .gScroll:before{top:-8px}#guildOv .gScroll:after{bottom:-8px}
+#guildOv .gScroll.gold{background:#fdebb3}#guildOv .gScroll.gold:before,#guildOv .gScroll.gold:after{background:#f3d27a;border-color:#c99b34}
+#guildOv .gScroll.exam{background:#eef1f6}#guildOv .gScroll.exam:before,#guildOv .gScroll.exam:after{background:#d5dcea;border-color:#8f9db8}
+#guildOv .gTag{position:absolute;top:6px;right:10px;font-size:11px;padding:2px 8px;border-radius:10px;background:#c9483a;color:#fff}
+#guildOv .gScroll.gold .gTag{background:#b8862a}#guildOv .gScroll.exam .gTag{background:#4d6390}
+#guildOv .gReq{display:flex;align-items:center;gap:8px}
+#guildOv .gAv{flex:none;background:#efe4cc;border-radius:50%;border:2px solid #c8b48a}
+#guildOv .gReq b{font-size:16px;color:#3b2f22}#guildOv .gReq small{display:block;font-size:12px;color:#8a7454}
+#guildOv .gSay{margin:8px 0 8px;font-size:14.5px;line-height:1.55;color:#4a3a28}
+#guildOv .gSay em{font-style:normal;color:#8a3d2f}
+#guildOv .gItems{display:flex;gap:8px;flex-wrap:wrap}
+#guildOv .gIt{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.55);border:1.5px dashed #cdb586;border-radius:10px;padding:3px 9px 3px 4px;font-size:14px;color:#3b2f22}
+#guildOv .gIt svg{width:30px;height:30px}#guildOv .gIt b{font-size:15px}
+#guildOv .gIt .gp{font-size:12px;color:#4d6390;margin-left:2px}
+#guildOv .gIt.ok{border-style:solid;border-color:#7d95c0;background:#eef2f8}
+#guildOv .gAct{display:flex;align-items:center;gap:8px;margin-top:10px;padding-right:44px;flex-wrap:wrap}
+#guildOv .gBtn{border:2px solid #6b5536;background:#ead7b0;color:#4a3720;border-radius:18px;padding:7px 14px;font-size:14.5px;font-family:var(--ui)}
+#guildOv .gBtn.pri{background:#7d95c0;border-color:#4d6390;color:#fff}
+#guildOv .gBtn.go{background:#c9483a;border-color:#8a2f25;color:#fff}
+#guildOv .gBtn:disabled{opacity:.45}
+#guildOv .gBtn.tiny{padding:4px 10px;font-size:12px}
+#guildOv .gSeal{position:absolute;right:10px;bottom:10px}
+#guildOv .gNote{font-size:12px;color:#8a7454}
+#guildOv .gEmpty{background:#fbf3e0;border-radius:8px;padding:18px;text-align:center;font-size:14.5px;line-height:1.6;color:#4a3a28;margin:8px 4px}
+#guildOv .gFoot{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;align-items:flex-end;gap:8px;background:linear-gradient(rgba(178,185,197,0),rgba(150,158,173,.95) 30%)}
+#guildOv .gFoot .gBtns{display:flex;flex-direction:column;gap:6px}
+#guildOv .gOwls{margin-left:auto;display:flex;align-items:flex-end;gap:2px;position:relative}
+#guildOv .gBub{position:absolute;right:4px;bottom:58px;width:190px;background:#fbf3e0;border:2px solid #33415e;border-radius:12px;padding:6px 9px;font-size:12.5px;line-height:1.45;color:#3b2f22}
+#guildOv .gBub b{color:#4d6390}
+#guildOv .gBub:after{content:'';position:absolute;right:26px;bottom:-8px;border:7px solid transparent;border-top-color:#33415e;border-bottom:none}
+#guildOv .gCard{background:#fbf3e0;border-radius:8px;padding:16px;margin:8px 4px 16px;box-shadow:0 3px 0 rgba(51,65,94,.18);position:relative}
+#guildOv .gId{display:flex;gap:12px;align-items:center}
+#guildOv .gFrame{width:76px;height:76px;border-radius:12px;border:3px solid #8aa0c8;background:#e8edf5;display:flex;align-items:center;justify-content:center;flex:none}
+#guildOv .gName{font-size:20px;color:#3b2f22}
+#guildOv .gRank{font-size:15px;color:#4d6390;margin-top:2px}
+#guildOv .gCap{display:inline-flex;align-items:center;gap:4px;margin-top:6px;background:#7d95c0;color:#fff;border:none;border-radius:14px;padding:4px 12px;font-size:13px;font-family:var(--ui)}
+#guildOv .gBarRow{display:flex;align-items:center;gap:8px}#guildOv .gBarRow .gBar{flex:1}#guildOv .gBarRow b{font-size:15px;color:#4d6390;min-width:44px;text-align:right}
+#guildOv .gBar{height:12px;border-radius:7px;background:#e4dccb;border:1.5px solid #cdb586;overflow:hidden;margin:6px 0 3px}
+#guildOv .gBar i{display:block;height:100%;background:#7d95c0}
+#guildOv .gH3{font-size:15px;margin:14px 0 6px;color:#4a3a28}
+#guildOv .gStamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#guildOv .gStamp{aspect-ratio:1;border-radius:50%;border:2px dashed #cdb586;display:flex;align-items:center;justify-content:center;background:#fffaf0}
+#guildOv .gStamp svg{width:84%;height:84%}
+#guildOv .gStamp.pop svg{animation:gPop .5s ease-out}
+@keyframes gPop{0%{transform:scale(2.2) rotate(-20deg);opacity:0}70%{transform:scale(.9)}100%{transform:scale(1)}}
+#guildOv .gBadges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center}
+#guildOv .gBadge{font-size:11.5px;color:#4a3a28;line-height:1.3}
+#guildOv .gBadge .gB{width:52px;height:52px;margin:0 auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:3px solid #9aa3b2;background:#d9dde4;color:#8f97a6}
+#guildOv .gBadge .gB.t1{background:#f3d2b2;border-color:#e3ad80;color:#8a5a34}
+#guildOv .gBadge .gB.t2{background:#e8ecf1;border-color:#b9c0ca;color:#5c6470}
+#guildOv .gBadge .gB.t3{background:#fbe3a0;border-color:#e0b44a;color:#8a6420}
+#guildOv .gBadge small{color:#8a7454}
+#guildOv .gHeart{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e0cfa8}
+#guildOv .gHeart:last-child{border-bottom:none}
+#guildOv .gHeart .hs{margin-left:auto;font-size:17px;letter-spacing:1px;color:#d77b6e}
+#guildOv .gHeart .hs i{font-style:normal;color:#d9cdb5}
+#guildOv .gPop{position:absolute;inset:0;background:rgba(40,48,64,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:3}
+#guildOv .gPop .gCard{width:100%;max-width:360px;margin:0;max-height:80vh;overflow:auto}
+#guildOv .gTitle{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid #e0cfa8;background:#fffaf0;border-radius:10px;padding:8px 10px;margin:6px 0;font-family:var(--ui);font-size:14.5px;color:#3b2f22}
+#guildOv .gTitle.on{border-color:#7d95c0;background:#eef2f8}
+#guildOv .gTitle:disabled{color:#a99c86}
+#guildOv .gTitle small{margin-left:auto;font-size:11.5px;color:#8a7454}
+#mapToGuild{padding:2px 8px!important;display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:18px}#mapToGuild small{font-size:10.5px}
+#guildOv .gAvWrap{position:relative;flex:none}
+#guildOv .gHeartUp{position:absolute;left:50%;top:6px;font-size:26px;color:#e8574a;transform:translateX(-50%);animation:gHeartUp 1.4s ease-out forwards;pointer-events:none}
+@keyframes gHeartUp{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+#guildOv .gHs .hnew{display:inline-block;animation:gHnew .9s .6s both}
+@keyframes gHnew{0%{transform:scale(0);color:#e8574a}60%{transform:scale(1.8)}100%{transform:scale(1)}}
+#guildOv .gFx{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(30,36,52,.72);overflow:hidden;animation:gFxIn .35s both}
+#guildOv .gFx.out{animation:gFxOut .35s both}
+@keyframes gFxIn{from{opacity:0}to{opacity:1}}@keyframes gFxOut{to{opacity:0}}
+#guildOv .gFx.fxRank{background:radial-gradient(circle at 50% 42%,rgba(60,56,40,.85),rgba(14,16,26,.94))}
+#guildOv .gFxTap{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 26px);color:#e9e3d6;font-size:13px;opacity:0;animation:gFxIn .4s 1.6s forwards}
+#guildOv .gConf{position:absolute;inset:0;pointer-events:none}
+#guildOv .gConf i{position:absolute;top:-20px;border-radius:2px;animation:gConf linear both}
+@keyframes gConf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(var(--rt))}}
+#guildOv .gFxCard{position:relative;width:240px;background:#fbf3e0;border-radius:14px;border:3px solid #8aa0c8;padding:20px 16px 18px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:gCardFly .55s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes gCardFly{0%{transform:translateY(60vh) rotate(-12deg) scale(.6)}100%{transform:none}}
+#guildOv .gFxCompass{display:flex;justify-content:center}
+#guildOv .gFxRank{font-size:22px;color:#33415e;margin-top:6px}
+#guildOv .gFxNum{font-size:40px;color:#d7d0c0;line-height:1.2}
+#guildOv .gFxStamp{position:relative;display:inline-block;margin-top:10px;width:74px;height:74px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;border-radius:50%;border:4px solid #c9483a;color:#c9483a;font-size:38px;line-height:66px;background:rgba(251,243,224,.92);transform:rotate(-12deg);animation:gStampIn .35s .5s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes gStampIn{0%{opacity:0;transform:scale(3) rotate(-30deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+#guildOv .gFxSub{color:#c9483a;font-size:20px;margin-top:14px;animation:gFxIn .4s .9s both}
+#guildOv .gFx .gFxSub{color:#fbe3a0}
+#guildOv .gFxCard .gFxSub{color:#c9483a}
+#guildOv .gRays{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,226,140,.15) 0 10deg,rgba(255,226,140,0) 10deg 20deg);border-radius:50%;animation:gRay 14s linear infinite,gFxIn 1s both}
+@keyframes gRay{to{transform:rotate(360deg)}}
+#guildOv .gFxBig{position:relative;animation:gDrop .9s .3s cubic-bezier(.3,1.4,.5,1) both;filter:drop-shadow(0 0 18px rgba(255,220,120,.7))}
+@keyframes gDrop{0%{transform:translateY(-70vh) scale(.6);opacity:0}60%{opacity:1}100%{transform:none}}
+#guildOv .gFxTitle{position:relative;margin-top:8px;font-size:28px;letter-spacing:3px;color:#fbe3a0;text-shadow:0 2px 0 #6b4a20;animation:gFxPop .5s 1.2s both}
+@keyframes gFxPop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.15)}100%{opacity:1;transform:none}}
+#guildOv .gFxKnight{position:relative;display:flex;align-items:center;gap:8px;margin:16px 24px 0;background:#fbf3e0;border-radius:12px;padding:8px 12px;animation:gFxIn .5s 1.8s both}
+#guildOv .gFxKnight p{margin:0;font-size:14px;line-height:1.5;color:#8a3d2f}
+#guildOv .gFxBadge{display:flex;flex-direction:column;align-items:center;color:#e9e3d6}
+#guildOv .gFxBadge .gB{width:110px!important;height:110px!important;font-size:46px!important;border-width:5px!important;animation:gFxPop .6s both,gGlow 1.6s .6s ease-in-out infinite}
+@keyframes gGlow{50%{box-shadow:0 0 28px 8px rgba(255,226,140,.65)}}
+#guildOv .gFxStampCard{width:250px;background:#fbf3e0;border-radius:12px;padding:14px;animation:gFxPop .5s both,gPocket .7s 1.6s ease-in forwards}
+@keyframes gPocket{to{transform:translateY(60vh) scale(.3) rotate(18deg);opacity:0}}
+#guildOv .gFxCardTxt{text-align:center}
+#gPill{position:absolute;right:10px;top:calc(50% - 130px);z-index:6;width:50px;height:54px;border:2.5px solid #8a2f25;background:#fbf3e0;color:#8a2f25;border-radius:14px;padding:2px 0 0;font-size:20px;line-height:1.1;font-family:var(--ui);box-shadow:0 3px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center}#gPill small{font-size:10.5px} /* 2026-12-01i 使用者：左下的「委託中」會擋到點物件跳出的名稱 → 移到右邊中間偏上、在地圖和各種視窗底下 */
+#hud .fstat span{white-space:nowrap}
+#chips .chip .dots.many{gap:1.5px;flex-wrap:wrap;justify-content:center;max-width:56px}#chips .chip .dots.many i{width:5.5px;height:5.5px;border-width:1.2px}
+#chips .chip .gsum{display:block;font-size:10.5px;line-height:1;color:#8a2f25;margin-top:2px}
+`;document.head.appendChild(css);
+
+/* ================= 畫面 ================= */
+const ov=document.createElement('div');ov.id='guildOv';ov.className='hide';
+(document.getElementById('app')||document.body).appendChild(ov);(document.getElementById('app')||document.body).appendChild(PILL);pill();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pname=()=>{try{const c=JSON.parse(localStorage.getItem('thcloud')||'{}');if(c.name)return c.name}catch(_){}return '冒險者'};
+let tab=0,owlI=0,popStamp=0;
+const kindOf=c=>c.x?'exam':c.g?'gold':'b';
+const findC=id=>onBoard().find(c=>c.id===+id);
+
+function scroll(c){const p=P[c.k],kd=kindOf(c),full=c.t&&fullC(c);
+ const why=kd==='exam'?EXAMLINE[G.pass]:kd==='gold'?GOLDWHY[c.w]:WHY[c.c][c.w];
+ const tag=kd==='gold'?'<span class="gTag">金色委託．本週</span>':kd==='exam'?'<span class="gTag">升階委託</span>':'';
+ const sub=kd==='exam'?'公會長．不能換掉':`${REGIONS[REGOF(p.n)][0]}${c.c>=0?'．'+CAT[c.c]:''}`;
+ return `<div class="gScroll ${kd==='b'?'':kd}">${tag}
+ <div class="gReq">${av(c.k)}<div><b>${esc(p.name)}</b><small>${sub}</small></div></div>
+ <p class="gSay"><em>「${esc(p.say)}」</em>${esc(why)}</p>
+ <div class="gItems">${c.its.map(([id,q,h])=>`<span class="gIt${c.t&&h>=q?' ok':''}">${ico(id)}${esc(ITEMS[id][0])} <b>×${q}</b>${c.t?`<span class="gp">${Math.min(h,q)}/${q}</span>`:''}</span>`).join('')}</div>
+ <div class="gAct">${!c.t?`<button class="gBtn pri" data-take="${c.id}">收下委託單</button>`:full?`<button class="gBtn pri" data-done="${c.id}">回報完成</button>`:`<span class="gNote">已收下．翻翻收集冊，想想哪裡找得到</span>`}
+ ${c.t&&!full&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-fake="${c.id}">🧪 直接找齊</button>`:''}</div>
+ ${seal(kd==='gold')}</div>`}
+
+function tabBoard(){const L=[G.exam,...G.board,G.gold].filter(Boolean);
+ const TB=TM()?`<div style="text-align:center;margin:4px 0 10px"><button class="gBtn tiny" data-tomorrow="1">🧪 跳到明天（補委託）</button></div>`:'';
+ if(!L.length)return TB+`<div class="gEmpty">${G.done?'今天的委託都完成了！<br>委託人明天還會再來，好好休息一下吧。':'今天的委託板還空空的⋯<br>委託人只會找你收集冊裡已經有的東西，多去各地探險、把東西收進收集冊，委託就會上門了。'}</div>`;
+ const anyT=taken().some(c=>!fullC(c));
+ return TB+(anyT?`<div style="text-align:center;margin:2px 0 12px"><button class="gBtn go" data-depart="1">🧭 ${G.mode?'繼續做委託（打開冒險地圖）':'出發做委託'}</button><div class="gNote" style="margin-top:4px">委託模式下，進到有委託東西的地方，只會找委託要的東西（不算星星）</div></div>`:'')
+  +L.map(scroll).join('')+`<p class="gNote" style="text-align:center;margin-top:-4px">${G.board.length<3?'今天完成的委託不會再補，明天會補滿 3 張．':'委託板每天補滿 3 張．'}每天可以換掉 1 張</p>`}
+
+function titles(){const o=[];REGIONS.forEach((R_,i)=>[5,15,30].forEach((t,j)=>{if(G.reg[i]>=t)o.push(R_[2][j])}));
+ CAT.forEach((c,i)=>[5,15,30].forEach((t,j)=>{if(G.cat[i]>=t)o.push(c+['新手','達人','大師'][j])}));
+ Object.keys(G.req).forEach(k=>{if(G.req[k]>=HEARTN[2]&&P[k])o.push(P[k].name+'的好朋友')});return o}
+
+function tabCard(){const {r,s}=rankOf(),top=r===4&&s===2;
+ const tgt=top?null:s<2?RANKN[r][s+1]:RANKN[r+1][0],prev=RANKN[r][s],exam=!top&&s===2&&G.done>=tgt;
+ const pc=top||exam?100:Math.max(0,Math.min(100,Math.round((G.done-prev)/Math.max(1,tgt-prev)*100)));
+ /* 2026-12-01g 使用者：不寫累積幾張、還差幾張，進度條旁邊只顯示「已完成／升階目標」 */
+ const num=top?`${G.done}`:`${Math.min(G.done,tgt)}/${tgt}`;
+ return `<div class="gCard"><div class="gId"><div class="gFrame">${compass(56)}</div><div>
+  <div class="gName">${esc(pname())}</div><div class="gRank">${RANKS[r]}冒險者 ${SUB[s]}</div>
+  <button class="gCap" data-titles="1">${esc(G.title||'還沒有掛稱號')} ▾</button></div></div>
+  <div class="gH3">升階進度</div>
+  <div class="gBarRow"><div class="gBar"><i style="width:${pc}%"></i></div><b>${num}</b></div>
+  <div class="gH3">集點卡</div><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i===G.stamps-1&&popStamp?' pop':''}">${i<G.stamps?seal(0,''):''}</div>`).join('')}</div>
+  <div class="gNote" style="margin-top:6px">完成一張委託蓋一格（金色委託蓋兩格）．漏掉幾天也不會歸零</div></div>
+  ${G.exam?'':`<div class="gCard"><div class="gReq">${av('knight')}<div><b>老騎士公會長</b><small>公會長</small></div></div><p class="gSay"><em>「${esc(G.pass>=4?'傳說冒險者！⋯⋯你的名字比我的還大了，我不服氣。':KNIGHTSAY[(G.done+new Date().getDate())%KNIGHTSAY.length])}」</em></p></div>`}`}
+/* 老騎士平常只說勉勵的話（使用者：不透露還差幾張才出升階委託） */
+const KNIGHTSAY=['慢慢來，好的冒險者都是一張一張委託磨出來的。','多幫幫鎮上的人，時候到了，我自然會來找你。','眼睛放亮一點！⋯⋯我是說找東西，不是說我的頭髮。','我年輕時一天跑十個地方，現在跑一個就要喝三杯茶。','遇到貓記得繞路。這是公會長給你最重要的忠告。'];
+
+function tabBadges(){const tier=n=>n>=30?3:n>=15?2:n>=5?1:0;
+ const nxt=n=>[5,15,30].find(t=>n<t);const badge=(nm,names,n,icon)=>{const t=tier(n),x=nxt(n);return `<div class="gBadge"><div class="gB ${t?'t'+t:''}">${t?icon:'?'}</div>${t?names[t-1]:esc(nm)}<br><small>${x?`${n}/${x}`:n}</small></div>`}; /* 只顯示「已完成／下一級目標」 */
+ const met=Object.keys(G.req).filter(k=>P[k]);
+ const heart=k=>{const n=G.req[k]||0,h=HEARTN.filter(t=>n>=t).length;return `<div class="gHeart">${av(k,36)}<span>${esc(P[k].name)}<br><small class="gNote">${HEARTN.find(t=>n<t)?`${n}/${HEARTN.find(t=>n<t)}`:n}</small></span><span class="hs">${'♥'.repeat(h)}<i>${'♥'.repeat(3-h)}</i></span></div>`};
+ return `<div class="gCard"><div class="gH3" style="margin-top:0">地區</div><div class="gBadges">${REGIONS.map((R_,i)=>badge(R_[0],R_[2],G.reg[i],'🗺️')).join('')}</div>
+  <div class="gH3">專長</div><div class="gBadges">${CAT.map((c,i)=>badge(c,[c+'新手',c+'達人',c+'大師'],G.cat[i],'⭐')).join('')}</div>
+  </div>
+ <div class="gCard"><div class="gH3" style="margin-top:0">委託人好感</div>${met.length?met.map(heart).join(''):'<div class="gNote">還沒幫過委託人</div>'}</div>`}
+
+let lastTab=-1;
+function render(){const T=[['委託',tabBoard],['冒險者證',tabCard],['徽章',tabBadges]];const ob=ov.querySelector('.gBody'),keep=ob&&lastTab===tab?ob.scrollTop:0; /* 2026-12-01d 使用者：按收下委託單畫面跳回最上面 → 同一分頁重畫時留在原地 */const [who,line]=OWLSAY[owlI%OWLSAY.length];
+ const canSwap=G.swap!==today()&&G.board.some(c=>!c.t);
+ ov.innerHTML=`<div class="gw"><div class="gHd">${compass(44)}<div><h2>冒險者公會</h2><small>今天也有好多委託上門了</small></div><button class="gX" data-x="1">✕</button></div>
+ <div class="gTabs">${T.map(([n],i)=>`<button class="gTab${i===tab?' on':''}" data-tab="${i}">${n}</button>`).join('')}</div>
+ <div class="gBody${tab===0?' pad':''}">${T[tab][1]()}</div>
+ ${tab===0?`<div class="gFoot"><div class="gBtns"><button class="gBtn" data-col="1">📖 收集冊</button><button class="gBtn" data-swap="1" ${canSwap?'':'disabled'}>🔄 ${G.swap===today()?'今天換過了':'換一張'}</button></div>
+  <div class="gOwls" data-owl="1"><div class="gBub"><b>${who}</b>：${esc(line)}</div>${owl(0)}${owl(1)}</div></div>`:''}
+ </div>`;popStamp=0;lastTab=tab;if(keep){const nb=ov.querySelector('.gBody');if(nb)nb.scrollTop=keep}}
+
+function pop(html,onClose){const d=document.createElement('div');d.className='gPop';d.innerHTML=`<div class="gCard">${html}</div>`;ov.querySelector('.gw').appendChild(d);
+ d.onclick=e=>{const t=e.target.closest('[data-ok],[data-pick],[data-swapk]');if(e.target===d||t&&t.dataset.ok){d.remove();if(onClose)onClose();return}
+  if(t&&t.dataset.pick!=null){G.title=t.dataset.pick;save();d.remove();render()}
+  if(t&&t.dataset.swapk){const i=G.board.findIndex(c=>c.id===+t.dataset.swapk);if(i>=0){const old=G.board[i];G.board.splice(i,1);const used=new Set(G.board.map(c=>c.k).concat(old.k));
+   let cand=G.vis.filter(k=>!used.has(k));if(!cand.length)cand=eligible().filter(k=>!used.has(k));let c=null;for(const k of shuf(cand)){c=makeC(k);if(c)break}
+   if(c)G.board.splice(i,0,c);else G.board.splice(i,0,old);G.swap=today();save();tone(500,.06,'square',.03)}d.remove();render()}};return d}
+const tone=(...a)=>{try{H.tone&&H.tone(...a)}catch(_){}};
+
+/* ================= 升級、升階、徽章、好感、集點卡的動畫（2026-12-01h 使用者選：升級＝印章蓋上去、升階＝老騎士頒發大徽章；徽章升級、新的一顆心、集點卡集滿也要有） ================= */
+const RCOL=['#9aa3b2','#7d95c0','#5fae9c','#c9483a','#e0b44a'];
+const medal=(r,sz)=>`<svg width="${sz}" height="${sz*1.25}" viewBox="-50 -52 100 125"><g stroke="#33415e" stroke-width="2.5" stroke-linejoin="round">
+ <path d="M-26,30 L-36,70 L-20,62 L-12,74 L-4,36Z" fill="#c9483a"/><path d="M26,30 L36,70 L20,62 L12,74 L4,36Z" fill="#c9483a"/>
+ ${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,b=a+Math.PI/16;return `<path d="M0,0 L${(46*Math.cos(a)).toFixed(1)},${(46*Math.sin(a)).toFixed(1)} L${(40*Math.cos(b)).toFixed(1)},${(40*Math.sin(b)).toFixed(1)}Z" fill="${RCOL[r]}" stroke="none"/>`}).join('')}
+ <circle r="40" fill="${RCOL[r]}"/><circle r="31" fill="#fbf3e0"/><circle r="31" fill="none" stroke="${RCOL[r]}" stroke-width="3" opacity=".5"/>
+ <path d="M0,-24 L6,0 L0,24 L-6,0Z" fill="#c9483a" stroke-width="1.8"/><path d="M-24,0 L0,6 L24,0 L0,-6Z" fill="#33415e" stroke-width="1.8"/><circle r="4" fill="#f5c842" stroke-width="1.5"/>
+ ${Array.from({length:r+1},(_,i)=>`<path d="M${(i-r/2)*11},-44 l2.5,5 5.5,.8 -4,3.9 1,5.5 -5,-2.6 -5,2.6 1,-5.5 -4,-3.9 5.5,-.8Z" transform="translate(0,-6)" fill="#f5c842" stroke-width="1.4"/>`).join('')}</g></svg>`;
+const confetti=(n)=>{const C=['#d77b6e','#f5c842','#7d95c0','#5fae9c','#e98aa0','#fbf3e0'];let h='';for(let i=0;i<n;i++){const x=Math.random()*100,d=(Math.random()*1.2).toFixed(2),t=(1.8+Math.random()*1.6).toFixed(2),w=5+Math.random()*6,rt=Math.floor(Math.random()*720-360);
+ h+=`<i style="left:${x.toFixed(1)}%;width:${w.toFixed(1)}px;height:${(w*1.6).toFixed(1)}px;background:${C[i%C.length]};animation-delay:${d}s;animation-duration:${t}s;--rt:${rt}deg"></i>`}return `<div class="gConf">${h}</div>`};
+/* 一個接一個播；每一段點一下（或時間到）就換下一段 */
+function fxRun(list,done){const step=()=>{const f=list.shift();if(!f){done&&done();return}f(step)};step()}
+function fxLayer(html,cls,ms,next){const d=document.createElement('div');d.className='gFx '+(cls||'');d.innerHTML=html;ov.querySelector('.gw').appendChild(d);let gone=0;
+ const go=()=>{if(gone)return;gone=1;d.classList.add('out');setTimeout(()=>{d.remove();next()},350)};setTimeout(()=>d.onclick=go,700);if(ms)setTimeout(go,ms);return d}
+const bell=()=>{tone(784,.9,'sine',.07);tone(1568,.7,'sine',.025);tone(1175,.9,'sine',.05,.35);tone(2350,.6,'sine',.02,.35);tone(1568,1.2,'sine',.06,.7)};
+const fxSub=(r,s)=>next=>{fxLayer(`<div class="gFxCard"><div class="gFxCompass">${compass(64)}</div><div class="gFxRank">${RANKS[r]}冒險者</div><div class="gFxStamp">${['I','II','III'][s]}</div><div class="gFxSub">升級了！</div></div>${confetti(36)}<div class="gFxTap">點一下繼續</div>`,'fxSub',0,next);
+ setTimeout(()=>{tone(150,.12,'square',.08);tone(110,.18,'triangle',.08,.02)},520);setTimeout(()=>{tone(659,.1,'triangle',.06);tone(880,.16,'triangle',.06,.1)},650)};
+const fxRank=(r)=>next=>{fxLayer(`<div class="gRays"></div><div class="gFxBig">${medal(r,150)}</div><div class="gFxTitle">${RANKS[r]}冒險者</div>
+ <div class="gFxKnight">${av('knight',52)}<p>「好！從今天起，你就是${RANKS[r]}冒險者！⋯⋯快走，那隻貓又來了。」</p></div>${confetti(70)}<div class="gFxTap">點一下繼續</div>`,'fxRank',0,next);
+ tone(196,.5,'triangle',.05);setTimeout(bell,700);setTimeout(()=>{tone(523,.12,'triangle',.06);tone(659,.12,'triangle',.06,.12);tone(784,.12,'triangle',.06,.24);tone(1047,.4,'triangle',.06,.36)},1500)};
+const fxBadge=(name,t,icon)=>next=>{fxLayer(`<div class="gFxBadge"><div class="gBadge"><div class="gB t${t}">${icon}</div></div><div class="gFxSub">拿到「${esc(name)}」徽章！</div><small>${['','銅','銀','金'][t]}徽章</small></div>${confetti(20)}<div class="gFxTap">點一下繼續</div>`,'fxBadge',0,next);
+ tone(880,.1,'triangle',.05);tone(1175,.18,'triangle',.05,.1)};
+const fxCard=(n)=>next=>{fxLayer(`<div class="gFxStampCard"><div class="gStamps">${Array.from({length:10},()=>`<div class="gStamp">${seal(0,'')}</div>`).join('')}</div></div><div class="gFxSub gFxCardTxt">集點卡集滿了！（第 ${n} 張）<br><small>收進口袋，換一張新的</small></div><div class="gFxTap">點一下繼續</div>`,'fxCard',0,next);
+ tone(784,.08,'triangle',.05);tone(988,.08,'triangle',.05,.08);tone(1319,.2,'triangle',.05,.16)};
+
+function finish(c){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
+ const r0=rankOf(),tier=n=>n>=30?3:n>=15?2:n>=5?1:0,rr=REGOF(p.n),rt0=tier(G.reg[rr]),ct0=c.c>=0?tier(G.cat[c.c]):0;
+ const before=G.req[c.k]||0,hb=HEARTN.filter(t=>before>=t).length;
+ G.done+=w;G.req[c.k]=before+1;const ha=HEARTN.filter(t=>G.req[c.k]>=t).length;
+ if(c.c>=0)G.cat[c.c]++;G.reg[rr]++;
+ let full=0;for(let i=0;i<w;i++){G.stamps++;if(G.stamps>=10){G.stamps=0;G.cards++;full=1}}
+ G.last=c.k;if(kd==='gold'){G.gold=null;G.goldDone=G.wk}else if(kd==='exam'){G.exam=null;G.pass++}else G.board=G.board.filter(x=>x.id!==c.id);
+ if(!taken().some(x=>!fullC(x)))G.mode=0;
+ refill();popStamp=1;pill();
+ const r1=rankOf(),Q=[];
+ if(full)Q.push(fxCard(G.cards));
+ const rt1=tier(G.reg[rr]);if(rt1>rt0)Q.push(fxBadge(REGIONS[rr][2][rt1-1],rt1,'🗺️'));
+ if(c.c>=0){const ct1=tier(G.cat[c.c]);if(ct1>ct0)Q.push(fxBadge(CAT[c.c]+['新手','達人','大師'][ct1-1],ct1,'⭐'))}
+ if(r1.r>r0.r)Q.push(fxRank(r1.r));else if(r1.s>r0.s)Q.push(fxSub(r1.r,r1.s));
+ tone(523,.1,'triangle',.06);tone(659,.1,'triangle',.06,.1);tone(784,.16,'triangle',.06,.2);
+ if(kd==='exam'){fxRun(Q,()=>render());return} /* 升階：直接播老騎士頒發大徽章 */
+ const said=ha>hb?p.h[ha-1]:'幫了大忙了！';const st=full?10:G.stamps;
+ const newHeart=ha>hb;if(newHeart)setTimeout(()=>{tone(988,.12,'sine',.05);tone(1319,.2,'sine',.05,.12)},500);
+ pop(`<div class="gReq"><div class="gAvWrap">${av(c.k,56)}${newHeart?'<span class="gHeartUp">♥</span>':''}</div><div><b>${esc(p.name)}</b><small class="gHs">好感 ${Array.from({length:3},(_,i)=>i<ha?`<span class="${newHeart&&i===ha-1?'hnew':''}">♥</span>`:'♡').join('')}${newHeart?'（新的一顆心！）':''}</small></div></div>
+  <p class="gSay"><em>「${newHeart?'':'謝謝你！'}${esc(said)}」</em></p>
+  <div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i>=st-w&&i<st?' pop':''}">${i<st?seal(0,''):''}</div>`).join('')}</div>
+  <div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn pri" data-ok="1">太好了</button></div>`,()=>{if(Q.length)fxRun(Q,()=>render())})}
+
+ov.onclick=e=>{const t=e.target.closest('button,[data-owl]');if(!t||t.closest('.gPop'))return;const ds=t.dataset;
+ if(ds.x){close();return}
+ if(ds.tab!=null){tab=+ds.tab;render();return}
+ if(ds.col){const c=document.getElementById('colBtn');if(c)c.click();return}
+ if(ds.owl){owlI++;render();tone(520,.07,'sine',.05);tone(440,.09,'sine',.05,.08);return}
+ if(ds.take){const c=findC(ds.take);if(!c)return;c.t=1;save();tone(660,.08,'triangle',.05);render();H.toast('📜 收下委託單了！',1400);return}
+ if(ds.tomorrow){G.day='';G.swap='';refill();render();return}
+ if(ds.fake){const c=findC(ds.fake);if(c){c.its.forEach(x=>x[2]=x[1]);save();render()}return}
+ if(ds.depart){G.mode=1;save();pill();close();setTimeout(()=>H.openMap(),200);H.toast('🧭 委託模式開始！挑一個地方出發吧',2200);return}
+ if(ds.swap){const L=G.board.filter(c=>!c.t);if(!L.length||G.swap===today())return;
+  pop(`<div class="gH3" style="margin-top:0">要換掉哪一張？（每天 1 次）</div>${L.map(c=>`<button class="gTitle" data-swapk="${c.id}">${av(c.k,32)} ${esc(P[c.k].name)}<small>${c.its.map(x=>ITEMS[x[0]][0]).join('、')}</small></button>`).join('')}<div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn" data-ok="1">不換了</button></div>`);return}
+ if(ds.done){const c=findC(ds.done);if(c&&fullC(c))finish(c);if(tab===0){const keep=[...ov.querySelectorAll('.gPop,.gFx')];render();keep.forEach(p=>ov.querySelector('.gw').appendChild(p))}return}
+ if(ds.titles){const own=titles();
+  pop(`<div class="gH3" style="margin-top:0">換一個稱號掛在名字旁</div>${own.length?own.map(t=>`<button class="gTitle${t===G.title?' on':''}" data-pick="${esc(t)}">🏅 ${esc(t)}<small>${t===G.title?'使用中':''}</small></button>`).join('')+`<button class="gTitle" data-pick="">不掛稱號</button>`:'<p class="gNote">還沒有稱號。完成委託拿地區、專長徽章，或和委託人變成好朋友，就會有稱號可以掛。</p>'}<div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn" data-ok="1">關閉</button></div>`);return}
+};
+let paused=0;
+/* 從公會打開收集冊時，收集冊要蓋在公會上面；關掉收集冊公會再回到最上面 */
+try{const co=document.getElementById('colOv');if(co)new MutationObserver(()=>document.body.classList.toggle('gcol',!co.classList.contains('hide'))).observe(co,{attributes:true,attributeFilter:['class']})}catch(_){}
+function close(){ov.classList.add('hide');try{const g=H.game();if(paused&&g&&g.running){g.t0+=performance.now()-paused}}catch(_){}paused=0}
+H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();owlI=Math.floor(Math.random()*OWLSAY.length);tab=0;lastTab=-1;render();ov.classList.remove('hide');try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
+ G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P};
+})();
