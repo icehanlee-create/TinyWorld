@@ -362,25 +362,25 @@ function decor(){let s=`<style>
  return s}
 const CROWDP=[[668,772],[722,786],[1262,770],[1318,764],[962,762],[1022,762],[AW.x-58,AW.y+66],[MT.x+62,MT.y+64],[SL.x-46,SL.y+30],[1302,1086],[1222,1094],[1340,1128],[905,1182],[655,884],[700,452],[778,452],[AW.x-52,AW.y+16],[AW.x+52,AW.y+16],[AW.x+6,AW.y+62],[MT.x-54,MT.y+16],[MT.x+54,MT.y+16],[MT.x+4,MT.y+62],[SL.x+48,SL.y+20],[1262,1010],[1196,1022],[1078,1196]];
 const GROUPS=[
- {x:739,y:452,w:130,h:90,say:'搶烤魚的人：「最後一塊是我的！」「才怪，我先看到的！」'},
- {x:AW.x,y:AW.y+62,w:150,h:120,say:'比腕力的海盜：「再一下！再一下就贏了！」'},
- {x:MT.x,y:MT.y+62,w:150,h:120,say:'看藏寶圖的人：「X 明明就在這座島！」「才不是，是那座！」'},
+ {x:739,y:452,w:130,h:90,say:'「最後一塊是我的！」「才怪，我先看到的！」'},
+ {x:AW.x,y:AW.y+62,w:150,h:120,say:'「再一下！再一下就贏了！」'},
+ {x:MT.x,y:MT.y+62,w:150,h:120,say:'「X 明明就在這座島！」「才不是，是那座！」'},
  {x:SL.x+30,y:SL.y+20,w:110,h:100,say:'',tap:()=>eggSleep()},
- {x:695,y:786,w:110,h:90,say:'靠牆聊天的水手：「聽說北邊的海上漂著冰山？」「別嚇我啦！」'},
- {x:1290,y:770,w:110,h:90,say:'乾杯的兩個水手：「敬大海！」「敬今晚！」'},
- {x:992,y:762,w:110,h:90,say:'跳舞的兩個人：「轉圈！再轉一圈！」'},
- {x:SL.x-46,y:SL.y+30,w:50,h:80,say:'想叫醒老水手的人：「喂～船長在找你啦！」'},
- {x:1262,y:1094,w:130,h:90,say:'跟著唱的水手：「喲～嗬～喝一杯再出航～」'},
- {x:1340,y:1128,w:50,h:80,say:'坐在樓梯上的水手：「樓上的房間今晚都客滿了。」'},
- {x:905,y:1182,w:50,h:80,say:'剛進門的水手：「老闆～今晚還有位子嗎？」'},
+ {x:695,y:786,w:110,h:90,say:'「聽說北邊的海上漂著冰山？」「別嚇我啦！」'},
+ {x:1290,y:770,w:110,h:90,say:'「敬大海！」「敬今晚！」'},
+ {x:992,y:762,w:110,h:90,say:'「轉圈！再轉一圈！」'},
+ {x:SL.x-46,y:SL.y+30,w:50,h:80,say:'「喂～船長在找你啦！」'},
+ {x:1262,y:1094,w:130,h:90,say:'「喲～嗬～喝一杯再出航～」'},
+ {x:1340,y:1128,w:50,h:80,say:'「樓上的房間今晚都客滿了。」'},
+ {x:905,y:1182,w:50,h:80,say:'「老闆～今晚還有位子嗎？」'},
  {x:655,y:890,w:44,h:30,say:'船上的貓：「喵⋯」（尾巴慢慢甩了一下）'},
  /* 彩蛋 B：舷窗 → 外面一艘海盜船駛過去 */
  {x:735,y:146,w:84,h:84,say:'',tap:()=>eggShip(735,'a')},{x:1245,y:146,w:84,h:84,say:'',tap:()=>eggShip(1245,'b')},
  /* 彩蛋 D：點燈籠 → 燈籠大晃、整艘船輕輕搖 */
  ...[[880,62],[1100,62],[642,418],[1338,418],[642,758],[1338,758],[642,1098]].map(([x,y])=>({x,y:y+16,w:40,h:52,say:'',tap:()=>eggRock()})),
- {x:1262,y:1010,w:70,h:90,say:'手風琴水手：「喲～嗬～喝一杯再出航～」'},
- {x:1196,y:1022,w:50,h:80,say:'跳舞的水手：「這首我會跳！」'},
- {x:1078,y:1196,w:60,h:90,say:'剛上岸的人：「這裡就是傳說中的船艙酒館嗎？」'},
+ {x:1262,y:1010,w:70,h:90,say:'「喲～嗬～喝一杯再出航～」'},
+ {x:1196,y:1022,w:50,h:80,say:'「這首我會跳！」'},
+ {x:1078,y:1196,w:60,h:90,say:'「這裡就是傳說中的船艙酒館嗎？」'},
  {x:668,y:200,w:80,h:190,say:'漁網裡好像有什麼在發抖⋯露出一截綠色的尾巴。'}];
 /* ===== 2026-11-25d 使用者：場地人數再多一倍 → 程式自動找空地加人（固定種子，每次位置一樣）。
    避開：原本的人、桌子、客人的座位、點單的客人、排隊的位置、木桶、門口、樓梯、吧台。兩兩一組面對面聊天的機率一半。 ===== */
@@ -399,8 +399,8 @@ const EXTRA=(()=>{const R=H.mulberry32?H.mulberry32(20111):Math.random,QS=[[1062
  const AN=['r201n','r201l','r201w','r201c','r201n'],PO=['stand','reach','stand','up','stand'];
  out.forEach((o,i)=>{o.k=40+i;o.an=AN[Math.floor(R()*AN.length)];o.pose=o.v==='front'?'stand':PO[Math.floor(R()*PO.length)]});
  return out})();
-const SAYS=['水手：「今晚的浪真大，差點把我的帽子吹走！」','水手：「聽說北邊有一座會發光的島⋯」','水手：「再一杯！今晚不回船上了！」','水手：「你有看到我的鸚鵡嗎？⋯喔，我沒有鸚鵡。」','水手：「這裡的調酒師什麼都調得出來！」','水手：「下次出航要往東邊走。」','水手：「欸，你踩到我的腳了啦！」','水手：「船長說明天一早就要出發⋯」'];
-EXTRA.forEach((o,i)=>{CROWDP.push([o.x,o.y]);GROUPS.push({x:o.x,y:o.y,w:46,h:80,say:o.pair?['聊天的水手：「真的假的？」「騙你幹嘛！」','聊天的兩個人：「這杯我請！」「下次換我！」','聊天的水手：「那條大魚有這麼大！」'][i%3]:SAYS[i%SAYS.length]})});
+const SAYS=['「今晚的浪真大，差點把我的帽子吹走！」','「聽說北邊有一座會發光的島⋯」','「再一杯！今晚不回船上了！」','「你有看到我的鸚鵡嗎？⋯喔，我沒有鸚鵡。」','「這裡的調酒師什麼都調得出來！」','「下次出航要往東邊走。」','「欸，你踩到我的腳了啦！」','「船長說明天一早就要出發⋯」'];
+EXTRA.forEach((o,i)=>{CROWDP.push([o.x,o.y]);GROUPS.push({x:o.x,y:o.y,w:46,h:80,say:o.pair?['「真的假的？」「騙你幹嘛！」','「這杯我請！」「下次換我！」','「那條大魚有這麼大！」'][i%3]:SAYS[i%SAYS.length]})});
 
 
 /* 完美調酒徽章（D：海盜帽＋兩杯乾杯） */
@@ -418,13 +418,13 @@ function eggShip(x,k){const lA=document.getElementById('roomA');if(!lA||eggT.shi
  g.innerHTML=`<g class="rship" style="transform:translate(${x+70}px,104px)"><g transform="scale(-.7,.7)"><path d="M-30,6 L30,6 L22,18 L-22,18Z" fill="#3a2a22"/><path d="M-2,6 V-38 M14,6 V-28" stroke="#3a2a22" stroke-width="2.4"/><path d="M-2,-36 Q16,-26 -2,-12Z M-2,-10 Q20,-4 -2,4Z" fill="#e8e0d0" stroke-width="1.6"/><path d="M14,-26 Q26,-20 14,-12Z" fill="#e8e0d0" stroke-width="1.4"/><path d="M-2,-38 h-10 v5 h10" fill="#2b2420"/><circle cx="-7" cy="-35.5" r="1.4" fill="#fff" stroke="none"/><circle cx="-14" cy="11" r="1.6" fill="#ffd36a" stroke="none"/><circle cx="-4" cy="11" r="1.6" fill="#ffd36a" stroke="none"/><circle cx="6" cy="11" r="1.6" fill="#ffd36a" stroke="none"/></g></g>`;
  lA.appendChild(g);const sh=g.firstChild;requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition='transform 3.4s linear';sh.style.transform=`translate(${x-70}px,104px)`}));
  try{H.tone(196,.5,'triangle',.05);H.tone(147,.6,'triangle',.05,.3)}catch(_){}
- setTimeout(()=>H.toast('靠窗的水手：「⋯欸？剛剛外面是不是有一艘船開過去？」',3000),1600);setTimeout(()=>{g.remove();eggT.ship=0},3600);return true}
+ setTimeout(()=>H.toast('「⋯欸？剛剛外面是不是有一艘船開過去？」',3000),1600);setTimeout(()=>{g.remove();eggT.ship=0},3600);return true}
 function eggSleep(){const a=document.getElementById('slp201'),b=document.getElementById('wak201');if(!a||!b||eggT.sleep)return true;eggT.sleep=1;
  a.style.display='none';b.style.display='';try{H.tone(520,.08,'square',.05);H.tone(780,.12,'square',.05,.08)}catch(_){}
- H.toast('打瞌睡的老水手：「呼嚕⋯⋯！誰？誰在叫我？我沒睡！」',3000);
+ H.toast('「呼嚕⋯⋯！誰？誰在叫我？我沒睡！」',3000);
  setTimeout(()=>{a.style.display='';b.style.display='none';eggT.sleep=0},3800);return true}
 function eggRock(){if(eggT.rock)return true;eggT.rock=1;document.body.classList.add('q201');const st=document.getElementById('stage');st.classList.remove('rrock');void st.offsetWidth;st.classList.add('rrock');
- try{H.tone(110,.8,'sine',.06,0,80)}catch(_){}H.toast('旁邊的路人：「哇，船在晃！別把我的杯子晃倒啦！」',2800);
+ try{H.tone(110,.8,'sine',.06,0,80)}catch(_){}H.toast('「哇，船在晃！別把我的杯子晃倒啦！」',2800);
  setTimeout(()=>{document.body.classList.remove('q201');st.classList.remove('rrock');eggT.rock=0},2200);return true}
 
 /* ================= 小故事「躲起來的小鸚鵡」（PRD〈6〉、〈13-7〉；11-24 使用者：鸚鵡是被開場那道浪嚇跑的） ================= */

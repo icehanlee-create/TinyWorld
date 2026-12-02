@@ -513,16 +513,16 @@ function nxGo(k){const g=nxEl('nx'+k+'902'),tr=nxEl('nxTr'+k+'902');if(!g||NXS.b
   if(tr){if(k==='M'){tr.style.strokeDasharray='';tr.style.strokeDashoffset='';let d='';for(let i=0;i<=60&&i/60<=t;i++){const[x,y]=rideAt('M',i/60);d+=(i?' L':'M')+f(x-1340)+','+f(y+2-(BEG.y1-28))}tr.setAttribute('d',d)}else{tr.style.opacity=1;tr.setAttribute('d',trailF(t))}}
   if(t<1){NXS.raf=requestAnimationFrame(step);return}
   g.setAttribute('transform',`translate(${EP[k].seat[0]-1340},${EP[k].seat[1]-(BEG.y1-28)})`);g.querySelector('.nxR').style.display='none';g.querySelector('.nxS').style.display='';NXS[k]='down';NXS.busy=false;
-  if(NXS.M==='down'&&NXS.F==='down'){const c=nxEl('nxC902'),ok=nxEl('nxK902');if(c&&ok){c.style.display='none';ok.style.display=''}toast('教練：全員到齊！做得好 👍',2600);try{tone(660,.1,'triangle',.05);setTimeout(()=>tone(880,.14,'triangle',.05),120)}catch(_){}
+  if(NXS.M==='down'&&NXS.F==='down'){const c=nxEl('nxC902'),ok=nxEl('nxK902');if(c&&ok){c.style.display='none';ok.style.display=''}toast('全員到齊！做得好 👍',2600);try{tone(660,.1,'triangle',.05);setTimeout(()=>tone(880,.14,'triangle',.05),120)}catch(_){}
    NXS.tm=setTimeout(nxReset,4200)}
-  else toast('教練：下一個！',1800)};
+  else toast('下一個！',1800)};
  NXS.raf=requestAnimationFrame(step)}
 const near=(x,y,p,w=20,h=62)=>Math.abs(x-p[0])<w&&y<=p[1]+8&&y>=p[1]-h;
 const CAVE=[830,468];
 TAPHOOKS[N]=(x,y)=>{if(Math.abs(x-CAVE[0])<46&&y<CAVE[1]+8&&y>CAVE[1]-50){toast('（冰洞口透出淡淡的藍光⋯裡面好像很深，還傳來滴水的回音。）',3200);try{tone(990,.12,'sine',.03);setTimeout(()=>tone(1320,.18,'sine',.025),180)}catch(_){}return true}
  if(!EGG)return false;
  for(const k of ['M','F'])if(NXS[k]==='top'&&near(x,y,EP[k].top)){if(NXS.busy){toast('（等前一個人滑完⋯）',1200);return true}nxGo(k);return true}
- if(near(x,y,COACH,22,70)){if(NXS.busy)return true;if(NXS.M==='top')nxGo('M');else if(NXS.F==='top')nxGo('F');else toast('教練：大家都很棒！',1600);return true}
+ if(near(x,y,COACH,22,70)){if(NXS.busy)return true;if(NXS.M==='top')nxGo('M');else if(NXS.F==='top')nxGo('F');else toast('大家都很棒！',1600);return true}
  for(const k of ['W','L','M','F'])if(EP[k].seat&&near(x,y,EP[k].seat,24,40)&&(k==='W'||k==='L'||NXS[k]==='down')){toast('（腳綁著單板，坐在雪地上等同伴滑下來）',1800);return true}
  return false};
 NGHOOKS.push(sc=>{if(sc===N)setTimeout(nxReset,0);else{cancelAnimationFrame(NXS.raf);clearTimeout(NXS.tm);if(sc===0)EGG=null}});

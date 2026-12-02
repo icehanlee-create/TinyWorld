@@ -495,21 +495,21 @@ const festTap=(x,y)=>{const t=performance.now(),say=(m,d=2600)=>{if(t-festT>700)
  if(near(FEST.buyo,x,y,110,140)){if(t-festT>700)try{[392,523,587].forEach((q,i)=>setTimeout(()=>tone(q,.16,'triangle',.05),i*160))}catch(_){}return say('三味線叮叮咚咚，舞者跟著節拍慢慢轉扇子。')}
  if(near(FEST.shishi,x,y,100,90)){if(t-festT>700)try{[0,140,280].forEach(d=>setTimeout(()=>tone(780,.12,'square',.03),d))}catch(_){}return say('鏘鏘鏘！舞獅來了，被獅子咬一下頭，今年都會平安喔！')}
  if(near(FEST.deer,x,y,110,80))return say('鹿一直點頭鞠躬：給我仙貝～給我仙貝～');
- if(near(FEST.laundry,x,y,120,90))return say('女中：今天天氣好，浴衣一下子就曬乾了。');
- if(near(FEST.take,x,y,80,70))return say('阿公：剛冒頭的竹筍最嫩，晚上煮竹筍飯！');
- if(near(FEST.rick,x,y,110,90))return say('車夫：休息一下，等等載你們上山！');
+ if(near(FEST.laundry,x,y,120,90))return say('今天天氣好，浴衣一下子就曬乾了。');
+ if(near(FEST.take,x,y,80,70))return say('剛冒頭的竹筍最嫩，晚上煮竹筍飯！');
+ if(near(FEST.rick,x,y,110,90))return say('休息一下，等等載你們上山！');
  if(near(FEST.hane,x,y,60,70))return say('羽子板打輸的人，臉上要被畫一筆喔！');
  if(near(FEST.monkey,x,y,100,90))return say('猴子們舒服地泡湯，頭上那隻還頂著小毛巾！');
  if(near(FEST.egg,x,y,60,70))return say('溫泉蛋煮好囉！剝開來黃黃軟軟的～');
  if(near(FEST.shrine,x,y,90,90))return say('抽到大吉！把籤綁在樹上，願望會實現喔。');
  if(near(FEST.maku,x,y,110,90))return say('紅白布幕圍起來，就是我們家的賞花小天地～');
  if(near(FEST.pp,x,y,80,70))return say('泡完湯就是要來一場溫泉桌球！');
- if(near(FEST.milk,x,y,34,70))return say('大叔：泡完湯，手扠腰，一口氣喝完牛奶，這才對嘛！');
- if(near(FEST.oke,x,y,40,70))return say('阿嬤：慢一點慢一點，木桶比你還大啦！');
- if(near(FEST.okami,x,y,40,70))return say('女將：歡迎光臨，請慢慢休息。');
- if(near(FEST.ask,x,y,40,70))return say('店員：足湯往上走，看到竹籬笆就到了！');
+ if(near(FEST.milk,x,y,34,70))return say('泡完湯，手扠腰，一口氣喝完牛奶，這才對嘛！');
+ if(near(FEST.oke,x,y,40,70))return say('慢一點慢一點，木桶比你還大啦！');
+ if(near(FEST.okami,x,y,40,70))return say('歡迎光臨，請慢慢休息。');
+ if(near(FEST.ask,x,y,40,70))return say('足湯往上走，看到竹籬笆就到了！');
  const st=(FEST.stalls||[]).find(o=>near(o,x,y,70,100));
- if(st)return say({kingyo:'金魚攤老闆：紙網破了也沒關係，再來一次！',manju:'饅頭攤老闆：今天的溫泉饅頭賣完了，明天請早～',geta:'木屐屋：來試穿看看，走起來喀啦喀啦響喔。',souv:'紀念品攤：招財貓、手巾、風鈴都有喔！'}[st.k]);
+ if(st)return say({kingyo:'紙網破了也沒關係，再來一次！',manju:'今天的溫泉饅頭賣完了，明天請早～',geta:'來試穿看看，走起來喀啦喀啦響喔。',souv:'招財貓、手巾、風鈴都有喔！'}[st.k]);
  return false};
 TAPHOOKS[N]=(x,y)=>{if(festTap(x,y))return true;
  const t=H.sprites.find(s=>s.kind==='skManekiBig'&&Math.abs(x-s.x)<34&&y<s.y+8&&y>s.y-90);if(!t)return false;

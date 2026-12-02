@@ -263,12 +263,12 @@ function groups8(){
 }
 const near8=(o,x,y,w,h)=>o&&Math.abs(x-o.x)<w&&y<o.y+12&&y>o.y-h;let festT8=0;
 const festTap8=(x,y)=>{const t=performance.now(),say=(m,d=2800)=>{if(t-festT8>700){festT8=t;H.toast(m,d)}return true};
- if(near8(FEST8.pray,x,y,60,140)){if(t-festT8>700)try{[880,1175,880].forEach((q,i)=>setTimeout(()=>tone(q,.18,'triangle',.04),i*120));setTimeout(()=>{tone(220,.06,'square',.05);setTimeout(()=>tone(220,.06,'square',.05),180)},520)}catch(_){}return say('搖搖鈴、拍兩下手⋯小朋友：我許願把東西全部找到！')}
- if(near8(FEST8.queue,x,y,40,70))return say('排隊參拜的人：下一個就輪到我們了。');
+ if(near8(FEST8.pray,x,y,60,140)){if(t-festT8>700)try{[880,1175,880].forEach((q,i)=>setTimeout(()=>tone(q,.18,'triangle',.04),i*120));setTimeout(()=>{tone(220,.06,'square',.05);setTimeout(()=>tone(220,.06,'square',.05),180)},520)}catch(_){}return say('搖搖鈴、拍兩下手⋯「我許願把東西全部找到！」')}
+ if(near8(FEST8.queue,x,y,40,70))return say('下一個就輪到我們了。');
  if(near8(FEST8.wed,x,y,64,200))return say('神前婚禮！白無垢的新娘撐著紅傘，慢慢走向主殿。');
- if(near8(FEST8.splash,x,y,54,70))return say('爸爸：哇！好冰！是先洗左手再洗右手，不是潑我啦～');
- if(near8(FEST8.rest,x,y,30,70))return say('叔叔：呼⋯呼⋯這石階也太長了，休息一下再爬。');
- if(near8(FEST8.piggy,x,y,30,96))return say('孫子：阿嬤抓好喔，再幾階就到了！\n阿嬤：乖孫，等等請你吃糰子。');
+ if(near8(FEST8.splash,x,y,54,70))return say('哇！好冰！是先洗左手再洗右手，不是潑我啦～');
+ if(near8(FEST8.rest,x,y,30,70))return say('呼⋯呼⋯這石階也太長了，休息一下再爬。');
+ if(near8(FEST8.piggy,x,y,30,96))return say('阿嬤抓好喔，再幾階就到了！\n乖孫，等等請你吃糰子。');
  if(near8(FEST8.pose,x,y,26,76)||near8(FEST8.cam,x,y,44,70))return say('來，看這邊～一、二、三！紅鳥居一層一層，拍起來好好看。');
  if(near8(FEST8.taiso,x,y,90,130))return say('一、二、三、四！清晨在竹林裡做早操，空氣好新鮮～');
  return false};

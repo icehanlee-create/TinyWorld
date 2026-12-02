@@ -506,22 +506,22 @@ function structuresX(){
  [880,1080,1280,1480,1720,1990].forEach(y=>add(1900,y,40,180,'pillar20',T(0,0,1,X20.pillar(),true),{sh:.6}));
  /* 西：冠軍榮耀廳 */
  grp(C[0],1060,100,110,'armor20',X20.armor(),'冠軍的盔甲：比武大會三天都穿著它，盔甲上還有一道長槍擦過的痕跡。',{sh:.9});
- grp(C[0],1420,112,180,'portrait20',X20.portrait(),'宮廷畫家：畫了七天七夜，終於把冠軍的笑容畫出來了！');
- grp(C[0],1880,120,80,'bardst20',X20.bard(),'吟遊詩人：♪ 第三天的最後一回合～長槍斷成兩截～冠軍還穩穩坐在馬上～');
- grp(330,900,70,70,'swords20',G.swords(),'小朋友：我是冠軍騎士！——不對，這次換我當冠軍！');
- grp(525,1200,50,70,'hobby20',G.hobby(),'小朋友：駕！駕！我的木馬跑得比冠軍的馬還快！');
- grp(330,1640,40,70,'helms20',G.helms(),'侍從：這些頭盔都擦亮了⋯我的臉都照得到！');
- grp(520,1610,80,70,'oldKnight20',G.oldKnight(),'老騎士：想當年，我一根長槍就把三個對手⋯咳咳，總之很厲害就對了！');
- grp(335,2085,80,70,'sign20',G.sign(),'少女：可以幫我簽名嗎？我要拿回去給妹妹看！');
+ grp(C[0],1420,112,180,'portrait20',X20.portrait(),'畫了七天七夜，終於把冠軍的笑容畫出來了！');
+ grp(C[0],1880,120,80,'bardst20',X20.bard(),'♪ 第三天的最後一回合～長槍斷成兩截～冠軍還穩穩坐在馬上～');
+ grp(330,900,70,70,'swords20',G.swords(),'我是冠軍騎士！——不對，這次換我當冠軍！');
+ grp(525,1200,50,70,'hobby20',G.hobby(),'駕！駕！我的木馬跑得比冠軍的馬還快！');
+ grp(330,1640,40,70,'helms20',G.helms(),'這些頭盔都擦亮了⋯我的臉都照得到！');
+ grp(520,1610,80,70,'oldKnight20',G.oldKnight(),'想當年，我一根長槍就把三個對手⋯咳咳，總之很厲害就對了！');
+ grp(335,2085,80,70,'sign20',G.sign(),'可以幫我簽名嗎？我要拿回去給妹妹看！');
  /* 東：賀禮收禮廳 */
- grp(C[1],1060,170,70,'chests20',X20.chests(),'寶箱看守：這三箱是鄰國送的賀禮：布匹、水果，還有一整箱金幣！',{sh:.9});
- grp(C[1]+20,1420,140,80,'list20',X20.listRead(),'老管家：⋯第一百二十七件，北國送的毛毯一條；第一百二十八件⋯（旁邊的侍從睡著了）');
- grp(C[1],1880,110,90,'envoy20',X20.envoy(),'櫻花山城的使節：這是山城最老的櫻花盆景，一年四季都開花，送給冠軍騎士！');
- grp(1975,900,40,70,'shake20',G.shake(),'小朋友：（搖一搖）咚咚咚⋯裡面一定是糖果！');
- grp(2185,1200,40,70,'ribbon20',G.ribbon(),'侍從：誰把緞帶綁這麼長的啦⋯我解不開了！');
- grp(1995,1610,110,70,'bigBox20',G.bigBox(),'搬禮物的侍從：往左一點⋯不對，是你的左邊還是我的左邊？');
- grp(2175,1650,90,70,'monkey20',G.monkey(),'侍從：等一下！那隻小猴子是南方國家送的賀禮，不能讓牠跑掉！');
- grp(2000,2095,80,70,'check20',G.check(),'管家：清單上寫三十箱，這裡只有二十九箱⋯是誰把一箱搬去廚房了？');
+ grp(C[1],1060,170,70,'chests20',X20.chests(),'這三箱是鄰國送的賀禮：布匹、水果，還有一整箱金幣！',{sh:.9});
+ grp(C[1]+20,1420,140,80,'list20',X20.listRead(),'⋯第一百二十七件，北國送的毛毯一條；第一百二十八件⋯（旁邊的侍從睡著了）');
+ grp(C[1],1880,110,90,'envoy20',X20.envoy(),'這是山城最老的櫻花盆景，一年四季都開花，送給冠軍騎士！');
+ grp(1975,900,40,70,'shake20',G.shake(),'（搖一搖）咚咚咚⋯裡面一定是糖果！');
+ grp(2185,1200,40,70,'ribbon20',G.ribbon(),'誰把緞帶綁這麼長的啦⋯我解不開了！');
+ grp(1995,1610,110,70,'bigBox20',G.bigBox(),'往左一點⋯不對，是你的左邊還是我的左邊？');
+ grp(2175,1650,90,70,'monkey20',G.monkey(),'等一下！那隻小猴子是南方國家送的賀禮，不能讓牠跑掉！');
+ grp(2000,2095,80,70,'check20',G.check(),'清單上寫三十箱，這裡只有二十九箱⋯是誰把一箱搬去廚房了？');
  [[2200,1080],[1960,1780]].forEach(([x,y])=>add(x,y,40,30,'gifts20',X20.gifts(),{sh:.6}));
  /* 北牆、後廚西牆的位置不能放東西 */
  mk(Sc.x0,0,Sc.x1,WY+20);mk(586,PART-110,616,2160);
@@ -530,14 +530,14 @@ function structures(){
  /* 北邊：牆上小火炬、王座、主桌、主桌後面的貴族和冠軍騎士、守護騎士 */
  TORCH.forEach(([x,y])=>add(x,y,40,170,'torch18',torch(),{mark:false}));
  grp(KING.x,KING.y,56,124,'king18',king(),'');
- grp(QUEEN.x,QUEEN.y,56,124,'queen18',queen(),'王后：今晚的蛋糕塔是主廚特別做的，最上面還要放一顆大草莓呢！');
+ grp(QUEEN.x,QUEEN.y,56,124,'queen18',queen(),'今晚的蛋糕塔是主廚特別做的，最上面還要放一顆大草莓呢！');
  [[990,'#3f6a4a'],[1050,'#c99a3a'],[1370,'#7a3a5a'],[1430,'#1f5f6a'],[1490,'#a8502e']].forEach(([x,c],i)=>add(x,KING.y-4,34,64,'noble18',chairOn(T(0,-6,1,kid({view:'front',pose:'sit',arm:i%2,mood:1,shirt:c,hat:i===2?HAT_TIARA:i===4?HAT_BERET:-1,hs:i===2?2:undefined,extra:goldCup}))),{mark:false}));
- grp(1130,KING.y-4,40,70,'champ18',chairOn(T(0,-6,1,champ())),'冠軍騎士：謝謝大家！這次比武大會能贏，要謝謝我的老馬，牠才是真正的冠軍！',{mark:false});
+ grp(1130,KING.y-4,40,70,'champ18',chairOn(T(0,-6,1,champ())),'謝謝大家！這次比武大會能贏，要謝謝我的老馬，牠才是真正的冠軍！',{mark:false});
  add(1250,750,610,60,'head18',headTable(),{sh:1});
  /* 主桌兩側的守護騎士、旁邊的護衛長 */
- grp(912,786,60,110,'knight18',T(0,0,1.45,knight(false)),'守護騎士：（站得筆直，一動也不動）');
- grp(1588,786,60,110,'knight18',T(0,0,1.45,knight(false),true),'守護騎士：（頭盔裡傳出小小的肚子咕嚕聲⋯）');
- grp(1680,820,64,120,'captain18',T(0,0,1.5,knight(true),true),'護衛長：國王的安全交給我們！今晚誰也別想靠近蛋糕塔⋯咦，有老鼠？');
+ grp(912,786,60,110,'knight18',T(0,0,1.45,knight(false)),'（站得筆直，一動也不動）');
+ grp(1588,786,60,110,'knight18',T(0,0,1.45,knight(false),true),'（頭盔裡傳出小小的肚子咕嚕聲⋯）');
+ grp(1680,820,64,120,'captain18',T(0,0,1.5,knight(true),true),'國王的安全交給我們！今晚誰也別想靠近蛋糕塔⋯咦，有老鼠？');
  mk(DAIS.x0,WY-40,DAIS.x1,DAIS.y1+50);
  /* 3 張長桌：桌上一段段擺設＋兩側長椅坐滿賓客 */
  TX.forEach(tx=>{for(let k=0;k<8;k++){const y=TY0+(k+1)*72.5;add(tx,y-4,96,30,'tbl18',tblSeg(k),{mark:false})}
@@ -550,51 +550,51 @@ function structures(){
  /* 西邊：樂師台、舞池 */
  grp(726,1000,200,100,'band18',act(-62,-6,1,{view:'side',pose:'sit',hat:HAT_BERET,shirt:'#6a3f8a',extra:harp},'groove')+T(-60,0,1,stool())+
   act(6,0,1,{view:'front',arm:1,hat:-1,shirt:'#8e2630',extra:tabor},'nod')+act(60,0,-1,{view:'side',pose:'hold',hat:HAT_BERET,shirt:'#3f6a4a',extra:flute},'groove')+noteM(-22,-84)+noteM(30,-92)+noteM(80,-70),
-  '樂師：下一首是輕快的舞曲，大家一起來跳舞吧！');
+  '下一首是輕快的舞曲，大家一起來跳舞吧！');
  grp(726,1250,170,80,'dance18',act(-50,0,1,{view:'side',pose:'reach',mood:1},'dance')+act(-18,0,-1,{view:'side',pose:'reach',mood:1,shirt:'#b8667a',extra:gown('#b8667a')},'dance')+
-  act(22,0,1,{view:'fq',pose:'reach',mood:1},'dance')+act(54,0,-1,{view:'side',pose:'reach',mood:3,shirt:'#2f4f8a',extra:gown('#2f4f8a')},'dance'),'跳舞的人：一二三、一二三⋯哎喲，你踩到我的腳了！');
+  act(22,0,1,{view:'fq',pose:'reach',mood:1},'dance')+act(54,0,-1,{view:'side',pose:'reach',mood:3,shirt:'#2f4f8a',extra:gown('#2f4f8a')},'dance'),'一二三、一二三⋯哎喲，你踩到我的腳了！');
  /* 走道：吟遊詩人、雜耍、抬烤全豬的僕人、端飲料的僕人 */
- grp(STEPX[0],905,40,80,'bard18',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:lyre},'groove')+noteM(18,-82)+noteM(30,-70),'吟遊詩人：♪ 長槍一揮～馬兒飛奔～冠軍騎士凱旋歸～');
- grp(STEPX[1],910,100,100,'juggle18',act(0,0,1,{view:'front',arm:2,hat:HAT_BERET,shirt:'#c4473a',pants:'#e0b44a',mood:1},'hop')+balls,'雜耍藝人：蘋果、梨子、再加一顆⋯哎呀，被狗狗叼走了！');
+ grp(STEPX[0],905,40,80,'bard18',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:lyre},'groove')+noteM(18,-82)+noteM(30,-70),'♪ 長槍一揮～馬兒飛奔～冠軍騎士凱旋歸～');
+ grp(STEPX[1],910,100,100,'juggle18',act(0,0,1,{view:'front',arm:2,hat:HAT_BERET,shirt:'#c4473a',pants:'#e0b44a',mood:1},'hop')+balls,'蘋果、梨子、再加一顆⋯哎呀，被狗狗叼走了！');
  grp(STEPX[0],1260,110,70,'pig18',act(-34,0,1,{...servant(),view:'side',pose:'hold',mood:2},'step')+act(34,0,1,{...servant(),view:'side',pose:'hold',mood:1},'step')+
-  `<g transform="translate(0,-30)"><ellipse cx="0" cy="0" rx="42" ry="7" fill="#e0b44a" stroke-width="1.8"/>${T(-2,-2,.9,pigRoast())}</g>`,'僕人：讓一讓、讓一讓！烤全豬來囉！');
- grp(STEPX[1],1190,40,80,'tray18',act(0,0,1,{...servant(),view:'fq',pose:'up',mood:1,extra:tray},'step'),'僕人：蘋果汁、葡萄汁⋯還有誰要續杯？');
+  `<g transform="translate(0,-30)"><ellipse cx="0" cy="0" rx="42" ry="7" fill="#e0b44a" stroke-width="1.8"/>${T(-2,-2,.9,pigRoast())}</g>`,'讓一讓、讓一讓！烤全豬來囉！');
+ grp(STEPX[1],1190,40,80,'tray18',act(0,0,1,{...servant(),view:'fq',pose:'up',mood:1,extra:tray},'step'),'蘋果汁、葡萄汁⋯還有誰要續杯？');
  /* 長桌南端：搶最後一塊派的貴族、偷彈豌豆的小朋友 */
- grp(STEPX[1],1515,100,70,'pie18',act(-30,0,1,{view:'side',pose:'reach',mood:3,hat:HAT_BERET},'work')+T(0,0,1,pieStand)+act(30,0,-1,{view:'side',pose:'reach',mood:3,shirt:'#6a3f8a',extra:gown('#6a3f8a')},'work'),'貴族：最後一塊派是我的！——明明是我先看到的！');
- grp(TX[1],1522,90,70,'peas18',T(-18,0,.85,kid({view:'side',pose:'reach',hat:-1,mood:1,extra:spoonPea}))+T(26,0,.8,kid({view:'fq',pose:'crouch',hat:-1,mood:2})),'小朋友：（偷偷用湯匙彈豌豆）噓——不要告訴我媽媽！');
+ grp(STEPX[1],1515,100,70,'pie18',act(-30,0,1,{view:'side',pose:'reach',mood:3,hat:HAT_BERET},'work')+T(0,0,1,pieStand)+act(30,0,-1,{view:'side',pose:'reach',mood:3,shirt:'#6a3f8a',extra:gown('#6a3f8a')},'work'),'最後一塊派是我的！——明明是我先看到的！');
+ grp(TX[1],1522,90,70,'peas18',T(-18,0,.85,kid({view:'side',pose:'reach',hat:-1,mood:1,extra:spoonPea}))+T(26,0,.8,kid({view:'fq',pose:'crouch',hat:-1,mood:2})),'（偷偷用湯匙彈豌豆）噓——不要告訴我媽媽！');
  /* 東邊：點心桌、蛋糕塔（小故事）、酒桶架、獵犬 */
  [960,1130,1300].forEach(y=>{add(1772,y,212,96,'sweet18',sweetTable(),{sh:.9});mk(1655,y-180,1892,y+6)});  /* 桌子後面那一帶不站人（不然對話框會被桌子擋住） */
- const ck=add(1814,1600,150,100,'cask18',caskRack(),{sh:.85});ck.say='酒窖管理員：這桶是國王最愛的葡萄汁，倒慢一點才不會灑出來。';
+ const ck=add(1814,1600,150,100,'cask18',caskRack(),{sh:.85});ck.say='這桶是國王最愛的葡萄汁，倒慢一點才不會灑出來。';
  grp(1690,1610,70,44,'hound18',hound()+T(30,2,.9,hound('#b8906a'),true),'（獵犬盯著桌上的烤肉，口水快要流下來了）');
  /* 後廚 */
- grp(760,1652,220,160,'spit18',spit(),'廚師：烤全豬要轉得均勻，外皮才會又香又脆！',{sh:.9});
- grp(958,1640,130,130,'oven18',oven(),'麵包師：一打開窯門，熱氣就撲到臉上⋯我的眉毛還在吧？',{sh:.9});
- grp(760,1880,110,80,'soup18',cauldron(),'廚師：（試喝一口）好燙好燙！不過味道剛剛好！',{sh:.85});
+ grp(760,1652,220,160,'spit18',spit(),'烤全豬要轉得均勻，外皮才會又香又脆！',{sh:.9});
+ grp(958,1640,130,130,'oven18',oven(),'一打開窯門，熱氣就撲到臉上⋯我的眉毛還在吧？',{sh:.9});
+ grp(760,1880,110,80,'soup18',cauldron(),'（試喝一口）好燙好燙！不過味道剛剛好！',{sh:.85});
  add(1010,1820,170,60,'ktable18',kTable(false),{sh:.85});
  add(960,2040,170,60,'ptable18',kTable(true),{sh:.85});
- grp(690,2060,90,70,'wash18',washTub(),'洗碗小弟：盤子越疊越高⋯誰來幫我扶一下！',{sh:.85});
- grp(700,1770,40,70,'kboy18',act(0,0,1,{...servant({hat:-1,hs:1}),view:'side',pose:'hold',mood:2,skin:'#d9a578',extra:`<g transform="translate(14,-24) scale(.6)">${firewood()}</g>`},'step'),'雜工小弟：柴火來囉！烤全豬的火可不能熄！');
- grp(1046,1792,40,70,'chop18',act(0,0,1,{...cook({}),view:'fq',pose:'hold',mood:1,skin:'#f0cfae',extra:`<path d="M12,-18 L20,-26" fill="none" stroke="#9aa2ad" stroke-width="3"/>`},'work'),'廚師：咚咚咚咚！紅蘿蔔要切得一樣大，國王才會滿意。');
- grp(1150,1980,40,70,'maid18',act(0,0,-1,{...servant(),view:'side',pose:'hold',mood:1,extra:`<g transform="translate(14,-20)"><ellipse rx="12" ry="3.4" fill="#e8ecef" stroke-width="1.3"/>${T(0,-2,.5,CENTER[1]())}</g>`},'step'),'女僕：水果塔要端去點心桌，小心小心⋯');
+ grp(690,2060,90,70,'wash18',washTub(),'盤子越疊越高⋯誰來幫我扶一下！',{sh:.85});
+ grp(700,1770,40,70,'kboy18',act(0,0,1,{...servant({hat:-1,hs:1}),view:'side',pose:'hold',mood:2,skin:'#d9a578',extra:`<g transform="translate(14,-24) scale(.6)">${firewood()}</g>`},'step'),'柴火來囉！烤全豬的火可不能熄！');
+ grp(1046,1792,40,70,'chop18',act(0,0,1,{...cook({}),view:'fq',pose:'hold',mood:1,skin:'#f0cfae',extra:`<path d="M12,-18 L20,-26" fill="none" stroke="#9aa2ad" stroke-width="3"/>`},'work'),'咚咚咚咚！紅蘿蔔要切得一樣大，國王才會滿意。');
+ grp(1150,1980,40,70,'maid18',act(0,0,-1,{...servant(),view:'side',pose:'hold',mood:1,extra:`<g transform="translate(14,-20)"><ellipse rx="12" ry="3.4" fill="#e8ecef" stroke-width="1.3"/>${T(0,-2,.5,CENTER[1]())}</g>`},'step'),'水果塔要端去點心桌，小心小心⋯');
  /* 2026-11-20 使用者：後廚的人再多一倍 */
- grp(830,1990,50,60,'peel18',T(-14,0,1,stool())+act(-14,-8,1,{...cook({hat:HAT_CAP}),view:'fq',pose:'sit',mood:1,skin:'#f0cfae',extra:`<path d="M10,-14 l6,-4" fill="none" stroke="#9aa2ad" stroke-width="2"/>`},'nod')+T(16,0,.9,vbasket()),'幫廚：削了一百顆馬鈴薯⋯手好痠，但是今晚的燉湯要用！');
- grp(920,2008,40,70,'pipe18',act(0,0,1,{...cook({}),view:'fq',pose:'hold',mood:1,skin:'#c98d5e',extra:`<path d="M10,-18 L18,-10 L14,-6 Z" fill="#fbf8f0" stroke-width="1.2"/>`},'work'),'甜點助手：奶油擠成小花⋯一朵、兩朵、三朵！');
- grp(1150,1700,40,70,'bread18',act(0,0,-1,{...servant({hat:-1,hs:3}),view:'side',pose:'hold',mood:1,skin:'#e8c4a0',extra:`<g transform="translate(14,-22)">${T(0,0,.8,vbasket())}<ellipse cx="0" cy="-12" rx="8" ry="4" fill="#d9963a" stroke-width="1.1"/></g>`},'step'),'學徒：剛出爐的麵包，要送到長桌上！');
+ grp(830,1990,50,60,'peel18',T(-14,0,1,stool())+act(-14,-8,1,{...cook({hat:HAT_CAP}),view:'fq',pose:'sit',mood:1,skin:'#f0cfae',extra:`<path d="M10,-14 l6,-4" fill="none" stroke="#9aa2ad" stroke-width="2"/>`},'nod')+T(16,0,.9,vbasket()),'削了一百顆馬鈴薯⋯手好痠，但是今晚的燉湯要用！');
+ grp(920,2008,40,70,'pipe18',act(0,0,1,{...cook({}),view:'fq',pose:'hold',mood:1,skin:'#c98d5e',extra:`<path d="M10,-18 L18,-10 L14,-6 Z" fill="#fbf8f0" stroke-width="1.2"/>`},'work'),'奶油擠成小花⋯一朵、兩朵、三朵！');
+ grp(1150,1700,40,70,'bread18',act(0,0,-1,{...servant({hat:-1,hs:3}),view:'side',pose:'hold',mood:1,skin:'#e8c4a0',extra:`<g transform="translate(14,-22)">${T(0,0,.8,vbasket())}<ellipse cx="0" cy="-12" rx="8" ry="4" fill="#d9963a" stroke-width="1.1"/></g>`},'step'),'剛出爐的麵包，要送到長桌上！');
  grp(1000,1930,90,70,'glass18',act(-24,0,1,{...servant(),view:'side',pose:'hold',mood:1},'step')+act(24,0,1,{...servant({hat:-1,hs:1}),view:'side',pose:'hold',mood:2},'step')+
-  `<g transform="translate(0,-30)"><rect x="-30" y="-3" width="60" height="6" rx="2" fill="#a8703f"/>${[-20,-8,4,16].map(x=>`<path d="M${x-3},-3 L${x-3.4},-12 H${x+3.4} L${x+3},-3Z" fill="#e8f4f6" stroke-width="1"/>`).join('')}</g>`,'僕人：玻璃杯要擦得亮晶晶，國王會看喔！');
- grp(972,1712,40,70,'stir18',act(0,0,1,{...cook({}),view:'side',pose:'reach',mood:1,skin:'#d9a578'},'work'),'廚師：大鍋湯要一直攪，不然鍋底會燒焦！');
- grp(1080,1580+150,40,70,'taste18',act(0,0,-1,{...cook({hat:HAT_CHEF}),view:'fq',pose:'hold',mood:3,skin:'#f0cfae',extra:`<ellipse cx="14" cy="-24" rx="3" ry="2" fill="#9aa2ad" stroke-width="1"/>`},'nod'),'廚師：嗯⋯醬汁再加一點點胡椒就完美了。');
- grp(660,1880,40,70,'wood18',act(0,0,1,{...servant({hat:-1,hs:0}),view:'fq',pose:'up2',mood:2,skin:'#c98d5e',extra:`<g transform="translate(0,-58) scale(.6)">${firewood()}</g>`},'step'),'雜工：柴火疊太高了⋯看不到前面啦！');
- grp(870,1860,40,70,'mop18',act(0,0,-1,{...servant(),view:'side',pose:'reach',mood:1,extra:`<path d="M14,-18 L22,2" fill="none" stroke="#a8703f" stroke-width="2.4"/><path d="M16,2 H28" fill="none" stroke="#d9d2c0" stroke-width="4"/>`},'work'),'女僕：地板濕滑，大家小心腳下！');
- grp(1150,1820,40,70,'pot18',act(0,0,-1,{...servant({hat:-1,hs:2}),view:'side',pose:'hold',mood:2,extra:`<g transform="translate(16,-22)"><path d="M-8,-6 H8 L6,6 H-6Z" fill="#c4703a" stroke-width="1.3"/><path d="M-10,-6 H10" fill="none" stroke-width="2"/></g>`},'step'),'女僕：銅鍋好重⋯讓一讓！');
- grp(1100,1640,40,70,'maid18',act(0,0,1,{...servant(),view:'side',pose:'hold',mood:1,extra:`<g transform="translate(14,-20)"><ellipse rx="12" ry="3.4" fill="#e8ecef" stroke-width="1.3"/>${T(0,-2,.5,CENTER[1]())}</g>`},'step'),'女僕：熱騰騰的派出爐了，我先端去給國王！');
+  `<g transform="translate(0,-30)"><rect x="-30" y="-3" width="60" height="6" rx="2" fill="#a8703f"/>${[-20,-8,4,16].map(x=>`<path d="M${x-3},-3 L${x-3.4},-12 H${x+3.4} L${x+3},-3Z" fill="#e8f4f6" stroke-width="1"/>`).join('')}</g>`,'玻璃杯要擦得亮晶晶，國王會看喔！');
+ grp(972,1712,40,70,'stir18',act(0,0,1,{...cook({}),view:'side',pose:'reach',mood:1,skin:'#d9a578'},'work'),'大鍋湯要一直攪，不然鍋底會燒焦！');
+ grp(1080,1580+150,40,70,'taste18',act(0,0,-1,{...cook({hat:HAT_CHEF}),view:'fq',pose:'hold',mood:3,skin:'#f0cfae',extra:`<ellipse cx="14" cy="-24" rx="3" ry="2" fill="#9aa2ad" stroke-width="1"/>`},'nod'),'嗯⋯醬汁再加一點點胡椒就完美了。');
+ grp(660,1880,40,70,'wood18',act(0,0,1,{...servant({hat:-1,hs:0}),view:'fq',pose:'up2',mood:2,skin:'#c98d5e',extra:`<g transform="translate(0,-58) scale(.6)">${firewood()}</g>`},'step'),'柴火疊太高了⋯看不到前面啦！');
+ grp(870,1860,40,70,'mop18',act(0,0,-1,{...servant(),view:'side',pose:'reach',mood:1,extra:`<path d="M14,-18 L22,2" fill="none" stroke="#a8703f" stroke-width="2.4"/><path d="M16,2 H28" fill="none" stroke="#d9d2c0" stroke-width="4"/>`},'work'),'地板濕滑，大家小心腳下！');
+ grp(1150,1820,40,70,'pot18',act(0,0,-1,{...servant({hat:-1,hs:2}),view:'side',pose:'hold',mood:2,extra:`<g transform="translate(16,-22)"><path d="M-8,-6 H8 L6,6 H-6Z" fill="#c4703a" stroke-width="1.3"/><path d="M-10,-6 H10" fill="none" stroke-width="2"/></g>`},'step'),'銅鍋好重⋯讓一讓！');
+ grp(1100,1640,40,70,'maid18',act(0,0,1,{...servant(),view:'side',pose:'hold',mood:1,extra:`<g transform="translate(14,-20)"><ellipse rx="12" ry="3.4" fill="#e8ecef" stroke-width="1.3"/>${T(0,-2,.5,CENTER[1]())}</g>`},'step'),'熱騰騰的派出爐了，我先端去給國王！');
  /* 東南玄關：管家迎賓、斗篷架、盔甲、下棋的貴族、喝茶的老奶奶（茶壺自己飄過來倒茶） */
- grp(1560,2070,120,80,'butler18',act(-30,0,1,{...butlerO({}),view:'side',pose:'reach'},'nod')+act(18,0,-1,{view:'side',pose:'reach',mood:1,extra:cloakHand})+act(48,4,-1,{view:'fq',pose:'stand',mood:1},'lean'),'管家：歡迎光臨！請把斗篷交給我，宴會就在前面。');
+ grp(1560,2070,120,80,'butler18',act(-30,0,1,{...butlerO({}),view:'side',pose:'reach'},'nod')+act(18,0,-1,{view:'side',pose:'reach',mood:1,extra:cloakHand})+act(48,4,-1,{view:'fq',pose:'stand',mood:1},'lean'),'歡迎光臨！請把斗篷交給我，宴會就在前面。');
  add(1850,1660,50,110,'cloak18',cloakRack(),{sh:.8});
- [[1858,1900],[1858,2100]].forEach(([x,y],i)=>add(x,y,50,150,'armor18',armorStand(),{sh:.8,fl:true,say:i?'衛兵：大門這邊由我們守著，請安心享用晚宴。':'衛兵：（偷偷看了一眼點心桌⋯不行不行，站好！）'}));
- grp(1700,1800,110,70,'chess18',act(-36,0,1,{view:'side',pose:'sit',mood:1,hat:HAT_BERET},'nod')+T(-36,0,1,stool())+T(4,0,1,chessT)+act(42,0,-1,{view:'side',pose:'sit',mood:2,shirt:'#4a3a6a'},'nod')+T(42,0,1,stool()),'下棋的貴族：將軍！⋯咦，我的城堡棋子跑去哪了？');
+ [[1858,1900],[1858,2100]].forEach(([x,y],i)=>add(x,y,50,150,'armor18',armorStand(),{sh:.8,fl:true,say:i?'大門這邊由我們守著，請安心享用晚宴。':'（偷偷看了一眼點心桌⋯不行不行，站好！）'}));
+ grp(1700,1800,110,70,'chess18',act(-36,0,1,{view:'side',pose:'sit',mood:1,hat:HAT_BERET},'nod')+T(-36,0,1,stool())+T(4,0,1,chessT)+act(42,0,-1,{view:'side',pose:'sit',mood:2,shirt:'#4a3a6a'},'nod')+T(42,0,1,stool()),'將軍！⋯咦，我的城堡棋子跑去哪了？');
  grp(1350,1720,110,80,'tea18',`<rect x="-46" y="-16" width="70" height="8" rx="2" fill="#a8703f"/><path d="M-40,-8 V0 M18,-8 V0" fill="none" stroke="#7a5235" stroke-width="3.4"/>`+act(-12,-10,1,{view:'fq',pose:'sit',hat:-1,hs:3,hair:'#e8e4dc',mood:1,shirt:'#7a3a5a',
-  extra:`<g transform="translate(14,-18)"><path d="M-4,0 L-3,-6 H3 L4,0Z" fill="#fbf8f0" stroke-width="1.2"/></g>`},'nod')+an('float','3',teapot+`<path d="M8,-58 Q10,-40 12,-28" fill="none" stroke="#c98a4a" stroke-width="1.8"/>`),'老奶奶：哎呀，茶壺自己飄過來倒茶，這城堡真是太貼心了。');
+  extra:`<g transform="translate(14,-18)"><path d="M-4,0 L-3,-6 H3 L4,0Z" fill="#fbf8f0" stroke-width="1.2"/></g>`},'nod')+an('float','3',teapot+`<path d="M8,-58 Q10,-40 12,-28" fill="none" stroke="#c98a4a" stroke-width="1.8"/>`),'哎呀，茶壺自己飄過來倒茶，這城堡真是太貼心了。');
  add(1268,1640,36,62,'plant18',plant(),{sh:.7});add(1268,2110,36,62,'plant18',plant(),{sh:.7});
  /* 不能放東西的地方：北牆、隔牆、矮牆、樂師台、故事角色的固定位置 */
  structuresX();
@@ -730,9 +730,9 @@ let tuneT=0;
 const playTune=()=>{const now=Date.now();if(now<tuneT)return;let t=0;for(const [q,d] of TUNE){tone(q,d*.9,'triangle',.05,t);t+=d}tuneT=now+t*1000;
  [0,.4,.8,1.2,1.6,2,2.4].forEach(t=>tone(147,.25,'sine',.025,t))};
 H.TAPHOOKS[N]=(x,y)=>{
- if(Math.abs(x-726)<104&&y>880&&y<1018){playTune();H.toast('樂師：♪ 這首是我們自己寫的〈冠軍之舞〉！',2600);[0,500,1000,1500,2000].forEach((d,i)=>setTimeout(()=>H.burst(660+i*32,930-(i%2)*20),d));return true}
+ if(Math.abs(x-726)<104&&y>880&&y<1018){playTune();H.toast('♪ 這首是我們自己寫的〈冠軍之舞〉！',2600);[0,500,1000,1500,2000].forEach((d,i)=>setTimeout(()=>H.burst(660+i*32,930-(i%2)*20),d));return true}
  if(Math.abs(x-KING.x)<26&&y>KING.y-128&&y<KING.y+4){
-  H.toast('國王：為我們的冠軍騎士——乾杯！🥂\n全場：乾杯！',2600);
+  H.toast('為我們的冠軍騎士——乾杯！🥂\n乾杯！',2600);
   const gs=sprites().filter(s=>s.kind==='guest18'||s.kind==='noble18'||s.kind==='champ18');
   for(let i=0;i<10&&gs.length;i++){const s=gs[Math.floor(Math.random()*gs.length)];setTimeout(()=>H.burst(s.x,s.y-46),i*90)}
   [523,659,784,1047].forEach((q,i)=>tone(q,.18,'triangle',.05,i*.09));return true}

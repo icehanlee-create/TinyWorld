@@ -360,8 +360,8 @@ let blowing=0;
 const near=(o,x,y,w,h)=>o&&Math.abs(x-o.x)<w&&y<o.y+10&&y>o.y-h;let festT=0;
 const festTap=(x,y)=>{const t=performance.now();
  if(near(FEST.taiko,x,y,110,150)){if(t-festT>500){festT=t;try{tone(90,.18,'sine',.12);setTimeout(()=>tone(90,.12,'sine',.1),180);setTimeout(()=>tone(120,.2,'sine',.12),330)}catch(_){}H.toast('咚！咚咚！櫻花祭的太鼓表演正熱鬧！',2200)}return true}
- if(near(FEST.tea,x,y,90,150)){if(t-festT>800){festT=t;H.toast('茶師：歡迎來到櫻花樹下的茶會，請用一碗抹茶。',3000)}return true}
- const Y=(FEST.yatai||[]).find(o=>near(o,x,y,48,100));if(Y){if(t-festT>800){festT=t;H.toast({tako:'章魚燒老闆：剛烤好的章魚燒，小心燙喔！',ringo:'蘋果糖老闆：亮晶晶的蘋果糖，一支一支慢慢挑～',kingyo:'撈金魚的老闆：紙網破了也沒關係，再試一次！',wata:'棉花糖老闆：粉紅色的櫻花棉花糖，像一朵雲！'}[Y.k],3000)}return true}
+ if(near(FEST.tea,x,y,90,150)){if(t-festT>800){festT=t;H.toast('歡迎來到櫻花樹下的茶會，請用一碗抹茶。',3000)}return true}
+ const Y=(FEST.yatai||[]).find(o=>near(o,x,y,48,100));if(Y){if(t-festT>800){festT=t;H.toast({tako:'剛烤好的章魚燒，小心燙喔！',ringo:'亮晶晶的蘋果糖，一支一支慢慢挑～',kingyo:'紙網破了也沒關係，再試一次！',wata:'粉紅色的櫻花棉花糖，像一朵雲！'}[Y.k],3000)}return true}
  return false};
 TAPHOOKS[N]=(x,y)=>{if(festTap(x,y))return true;
  const t=H.sprites.find(s=>/^skSakura/.test(s.kind)&&Math.abs(x-s.x)<(s.kind==='skSakuraBig'?70:40)&&y<s.y+8&&y>s.y-(s.kind==='skSakuraBig'?175:100));if(!t)return false;

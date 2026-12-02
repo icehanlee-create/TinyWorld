@@ -475,7 +475,7 @@ H.STORIES[5]={title:'纏住的小海豹',giver:()=>act(0,0,1,{view:'fq',pose:'re
     ok:'剪開了！小海豹開心地拍拍手，跟著你走。快帶回奶奶身邊！'};}
 /* 點碼頭的旅客：聊到櫻花（第 6 關伏筆，不算點錯） */
 {const t0=TAPHOOKS[5];let tt=0;TAPHOOKS[5]=(x,y)=>{if(Math.abs(x-SKTRAV.x)<36&&y<=SKTRAV.y+8&&y>=SKTRAV.y-80){const t=performance.now();if(t-tt>800){tt=t;
- H.toast('要去賞櫻的旅客：聽說小鎮西邊的山上，櫻花全開了！\n從小鎮港口換搭小火車就到得了，我們要去看看！',4200)}return true}return t0?t0(x,y):false}}
+ H.toast('聽說小鎮西邊的山上，櫻花全開了！\n從小鎮港口換搭小火車就到得了，我們要去看看！',4200)}return true}return t0?t0(x,y):false}}
 })();
 
 /* ===== 物件的合理位置（2026-11-12）：SPOTS 合理的地方（佔 55～65%）、BLEND 顏色相近的東西（其餘的至少一半）。說明在 core.js 的 placeItems ===== */

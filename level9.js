@@ -295,12 +295,12 @@ const near9=(o,x,y,w,h)=>o&&Math.abs(x-o.x)<w&&y<o.y+12&&y>o.y-h;let festT9=0;
 const festTap9=(x,y)=>{const t=performance.now(),say=(m,d=2800)=>{if(t-festT9>700){festT9=t;H.toast(m,d)}return true};
  if(near9(FEST9.tate,x,y,80,110)){if(t-festT9>700)try{tone(660,.05,'square',.04);setTimeout(()=>tone(520,.05,'square',.04),140)}catch(_){}return say('喀！喀！殺陣表演：兩位武士你來我往，木刀碰出聲音。')}
  if(near9(FEST9.drum,x,y,40,100)){if(t-festT9>700)try{[0,1,2].forEach(i=>setTimeout(()=>tone(i===2?98:130,.16,'sine',.09),i*170))}catch(_){}return say('咚！咚！咚咚！陣太鼓一響，殺陣表演就開始了！')}
- if(near9(FEST9.fans,x,y,90,80)||near9(FEST9.fans2,x,y,90,80)||near9(FEST9.fans3,x,y,90,80))return say('觀眾：好帥！再來一次～（啪啪啪）');
- if(near9(FEST9.kid,x,y,60,90))return say('小朋友：看招！\n武士：哇～被打敗了⋯（假裝倒下）');
- if(near9(FEST9.mom,x,y,24,70))return say('媽媽：好棒！再擺一次姿勢，媽媽幫你拍！');
- if(near9(FEST9.flagW,x,y,50,150)||near9(FEST9.flagE,x,y,50,150))return say('旗手：嘿咻！嘿咻！大旗跟著太鼓的節奏左右揮。');
+ if(near9(FEST9.fans,x,y,90,80)||near9(FEST9.fans2,x,y,90,80)||near9(FEST9.fans3,x,y,90,80))return say('好帥！再來一次～（啪啪啪）');
+ if(near9(FEST9.kid,x,y,60,90))return say('看招！\n哇～被打敗了⋯（假裝倒下）');
+ if(near9(FEST9.mom,x,y,24,70))return say('好棒！再擺一次姿勢，媽媽幫你拍！');
+ if(near9(FEST9.flagW,x,y,50,150)||near9(FEST9.flagE,x,y,50,150))return say('嘿咻！嘿咻！大旗跟著太鼓的節奏左右揮。');
  if(near9(FEST9.photo,x,y,44,96)||near9(FEST9.shoot,x,y,24,70)||near9(FEST9.photo2,x,y,44,96)||near9(FEST9.shoot2,x,y,24,70))return say('來，看這邊～武士先生的姿勢好帥，一、二、三！');
- if(near9(FEST9.cloudW,x,y,56,80)||near9(FEST9.cloudE2,x,y,56,80))return say('爸爸：你看！我們站在雲的上面耶！\n小孩：我也要看！');
+ if(near9(FEST9.cloudW,x,y,56,80)||near9(FEST9.cloudE2,x,y,56,80))return say('你看！我們站在雲的上面耶！\n我也要看！');
  if(near9(FEST9.cloudE,x,y,36,80)||near9(FEST9.cloudW2,x,y,36,80))return say('好漂亮的雲海⋯好像整座城浮在天上。');
  return false};
 

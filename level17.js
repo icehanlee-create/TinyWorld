@@ -524,8 +524,8 @@ const balls=`<g><circle cx="-24" cy="-52" r="4.6" fill="#d8413a" stroke-width="1
 function structures(){
  skyBirds(N);
  /* 北邊：主堡大門前的衛兵、旗桿、花台、角落的樹 */
- grp(DOOR.x-80,DOOR.y+66,40,92,'guard17',guard(1,'fq'),'衛兵：國王在裡面忙著準備晚上的宴會，今天大門不開喔。');
- grp(DOOR.x+80,DOOR.y+66,40,92,'guard17',guard(-1,'fq'),'衛兵：大門裡面？嘿嘿，等時候到了你就知道了。');
+ grp(DOOR.x-80,DOOR.y+66,40,92,'guard17',guard(1,'fq'),'國王在裡面忙著準備晚上的宴會，今天大門不開喔。');
+ grp(DOOR.x+80,DOOR.y+66,40,92,'guard17',guard(-1,'fq'),'大門裡面？嘿嘿，等時候到了你就知道了。');
  [[760,770],[1060,742],[1440,742],[1740,770]].forEach(([x,y],i)=>add(x,y,34,112,'flag17',flagPole(['#b8402e','#3f6f9a','#3f6f9a','#b8402e'][i]),{sh:.4}));
  [[880,800],[1620,800]].forEach(([x,y])=>add(x,y,66,26,'planter17',planter(),{sh:.6}));
  [[650,760],[1850,760],[640,1180],[1860,1200],[650,1540],[1860,1560]].forEach(([x,y])=>add(x,y,64,88,'round',roundTree(),{sh:.7}));
@@ -533,52 +533,52 @@ function structures(){
  add(1250,1236,76,106,'well17',well(),{sh:.8});
  [[800,1150,0],[1000,1120,2],[1500,1120,1],[1700,1150,5],[880,1350,3],[1620,1350,4]].forEach(([x,y,k])=>{const c=STALLC[k];add(x,y,124,114,'stall17',stall(c[0],c[1],c[2]),{sh:.85})});
  /* 西邊：鐵匠舖、馬廄、馬、乾草、推車、兵器架 */
- const fg=add(760,1520,150,150,'forge17',forge(),{sh:.85});fg.say='鐵匠：叮！叮！新的馬蹄鐵快打好了。';
+ const fg=add(760,1520,150,150,'forge17',forge(),{sh:.85});fg.say='叮！叮！新的馬蹄鐵快打好了。';
  add(1000,1470,172,104,'stable17',stable(),{sh:.85});
- grp(1060,1610,120,80,'groom17',horse('#a8703f','#4a3424','#3f6f9a')+act(-46,2,1,{view:'side',pose:'reach',hat:HAT_HOOD,shirt:'#5f7a4a',top:'long',bottom:'pants'},'work'),'馬夫：乖，刷完毛就帶你去護城河邊喝水。');
+ grp(1060,1610,120,80,'groom17',horse('#a8703f','#4a3424','#3f6f9a')+act(-46,2,1,{view:'side',pose:'reach',hat:HAT_HOOD,shirt:'#5f7a4a',top:'long',bottom:'pants'},'work'),'乖，刷完毛就帶你去護城河邊喝水。');
  add(880,1640,96,72,'horse17',horse('#6a4a30','#2b2420','#b8402e'),{fl:true});
  [[690,1620],[1120,1520]].forEach(([x,y])=>add(x,y,30,26,'hay',H.KIND.hay.fn(),{sh:.6}));
  add(700,1430,90,52,'cart17',cart(),{sh:.7});
  /* 東邊：吟遊詩人、雜耍、射箭、木劍對打 */
  grp(1420,1480,140,96,'bard17',T(0,0,1,barrel())+act(0,-24,1,{view:'front',pose:'sit',hat:HAT_BERET,shirt:'#7a4f8a',top:'long',bottom:'pants',extra:luteHeld},'groove')+noteM(18,-82)+noteM(30,-70)+
-  act(-46,2,1,{view:'side',pose:'stand',hat:-1},'nod')+act(48,2,-1,{view:'fq',pose:'stand'},'nod'),'吟遊詩人：♪ 吊橋放下來～旅人進城來～今晚城堡有盛宴～');
+  act(-46,2,1,{view:'side',pose:'stand',hat:-1},'nod')+act(48,2,-1,{view:'fq',pose:'stand'},'nod'),'♪ 吊橋放下來～旅人進城來～今晚城堡有盛宴～');
  grp(1640,1500,110,100,'juggle17',act(0,0,1,{view:'front',arm:2,hat:HAT_BERET,shirt:'#c4473a',top:'long',bottom:'pants',pants:'#e0b44a',mood:1},'hop')+balls+
-  T(-40,2,.8,kid({view:'side',pose:'up2',hat:-1}))+T(40,2,.8,kid({view:'fq',pose:'up',hat:-1}),true),'雜耍藝人：一、二、三⋯球球不要掉下來啊！');
+  T(-40,2,.8,kid({view:'side',pose:'up2',hat:-1}))+T(40,2,.8,kid({view:'fq',pose:'up',hat:-1}),true),'一、二、三⋯球球不要掉下來啊！');
  add(1820,1460,44,64,'target17',target(),{sh:.6});add(1830,1580,44,64,'target17',target(),{sh:.6});
- grp(1700,1630,40,70,'archer17',act(0,0,1,{view:'side',pose:'hold',hat:HAT_HOOD,shirt:'#4a6a3a',top:'long',bottom:'pants',extra:bow},false),'弓箭手：再往右一點點⋯咻！正中紅心！');
+ grp(1700,1630,40,70,'archer17',act(0,0,1,{view:'side',pose:'hold',hat:HAT_HOOD,shirt:'#4a6a3a',top:'long',bottom:'pants',extra:bow},false),'再往右一點點⋯咻！正中紅心！');
  add(1400,1640,50,68,'dummy17',dummy(),{sh:.6});
  grp(1540,1640,110,80,'duel17',act(-24,0,1,{view:'side',pose:'reach',hat:HAT_HELM,shirt:'#3f6f9a',top:'long',bottom:'pants',extra:kidSword('#3f6f9a')+woodShield},'work')+
-  act(24,0,-1,{view:'side',pose:'reach',hat:HAT_HELM,shirt:'#b8402e',top:'long',bottom:'pants',extra:kidSword('#b8402e')+woodShield},'work'),'見習騎士：再來一回合！這次我一定會贏！');
+  act(24,0,-1,{view:'side',pose:'reach',hat:HAT_HELM,shirt:'#b8402e',top:'long',bottom:'pants',extra:kidSword('#b8402e')+woodShield},'work'),'再來一回合！這次我一定會贏！');
  add(1300,1560,66,72,'rack17',rack(),{sh:.7});
  /* 廣場上的傳令官、玩木劍的小孩 */
- grp(1110,920,44,80,'crier17',act(0,0,1,{view:'fq',pose:'up',hat:HAT_BERET,shirt:'#3f6f9a',top:'long',bottom:'pants',mood:1,extra:bell},'nod'),'傳令官：叮噹叮噹！國王陛下今晚要在大餐廳辦宴會！');
- grp(1420,930,90,60,'kids17',T(-22,0,.8,kid({view:'side',pose:'reach',hat:-1,extra:kidSword('#d8413a')}))+T(22,0,.8,kid({view:'side',pose:'reach',hat:-1,extra:kidSword('#4f86c4')}),true),'小朋友：看招！我長大要當最勇敢的騎士！');
+ grp(1110,920,44,80,'crier17',act(0,0,1,{view:'fq',pose:'up',hat:HAT_BERET,shirt:'#3f6f9a',top:'long',bottom:'pants',mood:1,extra:bell},'nod'),'叮噹叮噹！國王陛下今晚要在大餐廳辦宴會！');
+ grp(1420,930,90,60,'kids17',T(-22,0,.8,kid({view:'side',pose:'reach',hat:-1,extra:kidSword('#d8413a')}))+T(22,0,.8,kid({view:'side',pose:'reach',hat:-1,extra:kidSword('#4f86c4')}),true),'看招！我長大要當最勇敢的騎士！');
  /* 外城草地：吊橋兩邊的衛兵、樹、等進城的馬車、天鵝 */
- grp(BR.x0-34,1958,40,92,'guard17',guard(1,'fq'),'衛兵：歡迎來到城堡！過吊橋的時候小心腳下喔。');
- grp(BR.x1+34,1958,40,92,'guard17',guard(-1,'fq'),'衛兵：今天進城的人特別多，聽說是因為市集和晚上的宴會。');
+ grp(BR.x0-34,1958,40,92,'guard17',guard(1,'fq'),'歡迎來到城堡！過吊橋的時候小心腳下喔。');
+ grp(BR.x1+34,1958,40,92,'guard17',guard(-1,'fq'),'今天進城的人特別多，聽說是因為市集和晚上的宴會。');
  [[700,1990],[860,2090],[1640,2000],[1800,2090],[1460,2110],[1010,2000]].forEach(([x,y])=>add(x,y,64,88,'round',roundTree(),{sh:.7}));
  add(1540,2060,90,52,'cart17',cart(),{sh:.7});add(1620,2066,96,72,'horse17',horse('#d9c4a0','#f1e6cc','#4a6a3a'),{});
  [[860,1858],[1520,1850],[1720,1874],[960,1878]].forEach(([x,y],i)=>add(x,y,34,30,'swan',swan(),{mark:false,fl:i%2===0}));
  /* ---- 2026-11-26h 加寬區（西：菜園、鷹架、養蜂場、酒窖；東：帳篷、比武場、果園） ---- */
  const xw=(i)=>X17.westX[i][1](),xe=(i)=>X17.eastX[i][1]();
  add(430,700,180,70,'garden17',T(0,0,1.1,X17.garden[1]()),{sh:.85});mark(430,700,230,90);
- grp(320,780,80,60,'carrotG17',xw(0),'僕人：今晚宴會要用的紅蘿蔔，再拔一籃就夠了！');
+ grp(320,780,80,60,'carrotG17',xw(0),'今晚宴會要用的紅蘿蔔，再拔一籃就夠了！');
  add(440,980,130,90,'perch17',X17.falcon[1](),{sh:.8});mark(440,980,150,100);
- grp(590,1050,90,80,'falconG17',xw(1),'鷹匠：戴上頭罩牠就會安靜下來，等一下飛給你們看。');
+ grp(590,1050,90,80,'falconG17',xw(1),'戴上頭罩牠就會安靜下來，等一下飛給你們看。');
  add(430,1280,100,80,'beeShed17',X17.apiary[3](),{sh:.9});mark(430,1280,130,86);
- grp(320,1360,50,70,'beekeepG17',xw(2),'養蜂人：燻一點煙，蜜蜂就不會生氣了。這罐蜂蜜要送去廚房。');
- grp(590,1330,60,60,'beeKidG17',xw(4),'小朋友：哇！我只是想偷看一下蜂窩而已啦～');
+ grp(320,1360,50,70,'beekeepG17',xw(2),'燻一點煙，蜜蜂就不會生氣了。這罐蜂蜜要送去廚房。');
+ grp(590,1330,60,60,'beeKidG17',xw(4),'哇！我只是想偷看一下蜂窩而已啦～');
  add(430,1590,110,86,'wineShed17',X17.cellarO[3](),{sh:.9});mark(430,1590,150,90);
- grp(570,1650,100,60,'rollG17',xw(3),'搬酒工：一、二、推！這桶葡萄酒是今晚宴會的主角。');
+ grp(570,1650,100,60,'rollG17',xw(3),'一、二、推！這桶葡萄酒是今晚宴會的主角。');
  add(2040,770,180,130,'tents17',T(0,0,1.3,X17.tents[2]()),{sh:.9});mark(2040,770,220,140);
- grp(2200,860,70,60,'squireG17',xe(0),'侍從：盔甲要擦到亮晶晶，明天騎士大人要上場比武。');
+ grp(2200,860,70,60,'squireG17',xe(0),'盔甲要擦到亮晶晶，明天騎士大人要上場比武。');
  add(2040,1090,140,90,'stand17',T(0,0,1.15,X17.joust[2]()),{sh:.9});mark(2040,1090,230,96);   /* 2026-11-26h 使用者改選比武場 C：兩位騎士隔著分隔欄對衝（kind 名稱沿用 stand17） */
- grp(2150,1200,90,90,'knightG17',xe(1),'騎士：馬兒先熱熱身，下午就輪到我們上場了。');
- grp(1940,1180,80,70,'cheerG17',xe(2),'觀眾：加油！加油！藍色騎士最帥！');
+ grp(2150,1200,90,90,'knightG17',xe(1),'馬兒先熱熱身，下午就輪到我們上場了。');
+ grp(1940,1180,80,70,'cheerG17',xe(2),'加油！加油！藍色騎士最帥！');
  add(2000,1450,64,92,'appleTree17',X17.orchard[1](),{sh:.8});mark(2010,1450,90,96);
  [[2170,1350],[1930,1640],[2180,1640]].forEach(([x,y])=>{add(x,y,64,92,'appleTree17',X17.atree(),{sh:.8})});
- grp(2120,1520,70,80,'pickG17',xe(3),'採果工：最紅的蘋果在最上面⋯差一點點就摘到了！');
- grp(1950,1540,60,50,'appleKidG17',xe(4),'小朋友：掉下來的蘋果也可以吃喔，我撿了一整籃！');
+ grp(2120,1520,70,80,'pickG17',xe(3),'最紅的蘋果在最上面⋯差一點點就摘到了！');
+ grp(1950,1540,60,50,'appleKidG17',xe(4),'掉下來的蘋果也可以吃喔，我撿了一整籃！');
  /* 主堡兩旁的山坡、外城草地兩端的樹 */
  [[320,500,'pine'],[520,470,'round'],[2000,470,'round'],[2190,500,'pine'],[380,2010,'round'],[560,2100,'round'],[1960,2010,'round'],[2140,2100,'round']].forEach(([x,y,k])=>add(x,y,k==='pine'?50:64,k==='pine'?98:88,k,k==='pine'?H.KIND.pine.fn():roundTree(),{sh:.7}));
  /* 標記不能放東西的地方：北邊城牆和主堡、主堡石階、外城牆＋城門樓、吊橋 */

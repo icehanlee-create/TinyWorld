@@ -649,13 +649,13 @@ const napTable=()=>`<rect x="-34" y="-30" width="68" height="8" rx="2" fill="#a8
  [-22,-10,2,14].map((x,i)=>`<path d="M${x-5},-30 L${x},${-36-i%2*3} L${x+5},-30Z" fill="#fbfaf6" stroke-width="1.2"/>`).join('');
 function structures(){
  /* 北：主殿大門兩側的衛兵、換班的衛兵、石甕 */
- grp(DOOR.x-92,DOOR.y+110,40,92,'guard18c',guard(1,'fq'),'衛兵：大餐廳正在準備今晚的宴會，現在只有受邀的客人能進去。');
- grp(DOOR.x+92,DOOR.y+110,40,92,'guard18c',guard(-1,'fq'),'衛兵：（站得筆直，偷偷聞到烤肉的香味⋯）');
- grp(1500,830,110,92,'change18c',T(-30,0,1,guard(1,'side','step'))+T(30,0,1,guard(-1,'side','step')),'衛兵：換班時間到！——左轉，齊步走！⋯咦，你怎麼往右轉？');
+ grp(DOOR.x-92,DOOR.y+110,40,92,'guard18c',guard(1,'fq'),'大餐廳正在準備今晚的宴會，現在只有受邀的客人能進去。');
+ grp(DOOR.x+92,DOOR.y+110,40,92,'guard18c',guard(-1,'fq'),'（站得筆直，偷偷聞到烤肉的香味⋯）');
+ grp(1500,830,110,92,'change18c',T(-30,0,1,guard(1,'side','step'))+T(30,0,1,guard(-1,'side','step')),'換班時間到！——左轉，齊步走！⋯咦，你怎麼往右轉？');
  [[900,770],[1600,770],[1150,950],[1350,950],[1150,1600],[1350,1600]].forEach(([x,y])=>add(x,y,38,50,'urn18c',urn(),{sh:.7}));
  /* 中：噴水池、吹豎笛的樂師、長椅 */
  const ft=add(FOUNT.x,FOUNT.y,300,150,'fount18c',fountain(),{sh:.9});ft.say='（噴水池的水嘩啦嘩啦地流，水面閃閃發亮）';
- grp(1066,1350,40,80,'clar18c',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:clarinet},'groove')+noteM(18,-82)+noteM(30,-70),'樂師：♪ 噴水池旁邊吹豎笛，聲音會跟著水花一起跳舞喔。');
+ grp(1066,1350,40,80,'clar18c',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:clarinet},'groove')+noteM(18,-82)+noteM(30,-70),'♪ 噴水池旁邊吹豎笛，聲音會跟著水花一起跳舞喔。');
  /* 2026-11-21 使用者：中間的白色長椅要有人坐 */
  /* 2026-11-21 使用者：坐著的人只有一隻腳（正面卻用了側坐的腳）→ 改成正面坐姿：兩條腿從椅面垂下（長度和走路的人一樣，2026-11-21 使用者：不要變長）；
     看書的人要雙手把書拿到眼睛高度 → read:true 時把兩隻手改成往上舉到臉前，再畫一本打開的書蓋在手上 */
@@ -664,39 +664,39 @@ function structures(){
  const armsUp=svg=>svg.replace(/M(-?)6,-14 L(-?[\d.]+),(-?[\d.]+)/g,(m,sg,x,y)=>{const t=Math.min(1,Math.abs(+y+14)/6),X=(sg?-1:1)*(6+3.5*t),Y=-14-6*t;return `M${sg}6,-14 L${Math.round(X*10)/10},${Math.round(Y*10)/10}`});
  const sit=(x,o,an='nod')=>{const pa=o.pants||'#4a4f5c',read=o.read;const oo={view:'front',pose:'stand',arm:0,...o,extra:sitLegs(pa)+(o.extra||'')+(read?openBook:'')};delete oo.read;
   let svg=act(x,-12,1,oo,an);return read?armsUp(svg):svg};
- [[900,1192,sit(-14,{hat:-1,hs:3,hair:'#e8e4dc',shirt:'#6a3f8a',mood:1})+sit(14,{hat:HAT_BERET,hs:0,hair:'#e8e4dc',beard:true,shirt:'#2f4f8a',mood:1},'lean'),'老夫妻：年輕的時候，我們就是在這張椅子上認識的喔。'],
-  [1600,1192,sit(-12,{hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,read:true},false),'小姐：（在長椅上看書）⋯這本騎士故事好精采，停不下來！'],
-  [900,1384,sit(-14,{hat:-1,shirt:'#3f6a4a',mood:0},false)+sit(16,{hat:HAT_BERET,shirt:'#a8502e',mood:4},'lean'),'貴族：呼⋯呼⋯（曬著太陽打起瞌睡）——旁邊的人：噓，別吵醒他。'],
-  [1600,1384,sit(-14,{hat:-1,hs:2,shirt:'#7aa8c4',mood:1})+sit(14,{hat:-1,hs:1,shirt:'#c99a3a',mood:2},'nod')+`<g transform="translate(0,4)"><circle cx="-30" cy="0" r="3" fill="#a8906a" stroke-width="1"/><circle cx="34" cy="-2" r="3" fill="#a8906a" stroke-width="1"/></g>`,'小朋友：（撒麵包屑）麻雀麻雀，快過來吃！']
+ [[900,1192,sit(-14,{hat:-1,hs:3,hair:'#e8e4dc',shirt:'#6a3f8a',mood:1})+sit(14,{hat:HAT_BERET,hs:0,hair:'#e8e4dc',beard:true,shirt:'#2f4f8a',mood:1},'lean'),'年輕的時候，我們就是在這張椅子上認識的喔。'],
+  [1600,1192,sit(-12,{hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,read:true},false),'（在長椅上看書）⋯這本騎士故事好精采，停不下來！'],
+  [900,1384,sit(-14,{hat:-1,shirt:'#3f6a4a',mood:0},false)+sit(16,{hat:HAT_BERET,shirt:'#a8502e',mood:4},'lean'),'呼⋯呼⋯（曬著太陽打起瞌睡）——噓，別吵醒他。'],
+  [1600,1384,sit(-14,{hat:-1,hs:2,shirt:'#7aa8c4',mood:1})+sit(14,{hat:-1,hs:1,shirt:'#c99a3a',mood:2},'nod')+`<g transform="translate(0,4)"><circle cx="-30" cy="0" r="3" fill="#a8906a" stroke-width="1"/><circle cx="34" cy="-2" r="3" fill="#a8906a" stroke-width="1"/></g>`,'（撒麵包屑）麻雀麻雀，快過來吃！']
  ].forEach(([x,y,who,say])=>add(x,y,78,60,'bench18c',bench(who),{sh:.7,say}));
  /* 西：樹籬雕塑、迷宮拱門、修剪樹籬的園丁 */
  [[668,1150,'ball'],[846,1166,'swan'],[664,1452,'rabbit'],[852,1470,'ball'],[1130,1720,'swan'],[1380,1810,'ball']].forEach(([x,y,k])=>add(x,y,76,120,'topi18c',TOPI[k](),{sh:.8}));
- grp(760,1606,110,124,'trim18c',T(-24,0,.9,topiBall(true))+act(30,0,-1,{...gardener({hat:HAT_STRAW}),view:'fq',pose:'hold',mood:2,extra:stick},'nod'),'園丁：嗯⋯左邊好像剪太多了？沒關係，就說這是「流行的造型」！');
+ grp(760,1606,110,124,'trim18c',T(-24,0,.9,topiBall(true))+act(30,0,-1,{...gardener({hat:HAT_STRAW}),view:'fq',pose:'hold',mood:2,extra:stick},'nod'),'嗯⋯左邊好像剪太多了？沒關係，就說這是「流行的造型」！');
  /* 南邊草坪：槌球比賽、寫生、騎士獻花、追孔雀 */
  grp(940,1720,180,70,'croq18c',hoop(-60)+hoop(10)+hoop(70)+ball(-30,'#d8413a')+ball(40,'#4f86c4')+
-  act(-70,0,1,{view:'back',pose:'crouch',hat:HAT_BERET,mood:2},'work')+act(10,4,-1,{view:'fq',pose:'up',mood:3,shirt:'#b8667a',extra:gown('#b8667a')},'nod'),'貴族：我的黃色球呢？——好像滾進花壇裡了⋯園丁會不會生氣啊？');
- grp(1560,1796,150,90,'paint18c',T(-30,0,1,easel())+act(-62,0,1,{view:'side',pose:'reach',hat:HAT_BERET,shirt:'#4a6a3a',mood:1},'work')+act(40,0,-1,{view:'fq',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,extra:gown('#d98a9a')},'lean'),'畫家：請不要動⋯小姐，妳又在偷看噴水池了！');
- grp(1100,1590,100,80,'knee18c',act(-24,0,1,{view:'side',pose:'crouch',hat:-1,hs:0,shirt:'#c4cad2',pants:'#8a929c',mood:1,extra:flower1},'nod')+act(26,0,-1,{view:'side',pose:'stand',hat:HAT_TIARA,hs:4,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')},'lean'),'騎士：美麗的小姐，這朵花送給妳！——小姐：哎呀，臉好紅⋯');
- grp(1430,1600,120,70,'chase18c',T(-30,0,.8,kid({view:'side',pose:'reach',hat:-1,mood:1}))+T(30,2,.9,peacock()),'小朋友：孔雀孔雀，打開你的尾巴給我看嘛！');
+  act(-70,0,1,{view:'back',pose:'crouch',hat:HAT_BERET,mood:2},'work')+act(10,4,-1,{view:'fq',pose:'up',mood:3,shirt:'#b8667a',extra:gown('#b8667a')},'nod'),'我的黃色球呢？——好像滾進花壇裡了⋯園丁會不會生氣啊？');
+ grp(1560,1796,150,90,'paint18c',T(-30,0,1,easel())+act(-62,0,1,{view:'side',pose:'reach',hat:HAT_BERET,shirt:'#4a6a3a',mood:1},'work')+act(40,0,-1,{view:'fq',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,extra:gown('#d98a9a')},'lean'),'請不要動⋯小姐，妳又在偷看噴水池了！');
+ grp(1100,1590,100,80,'knee18c',act(-24,0,1,{view:'side',pose:'crouch',hat:-1,hs:0,shirt:'#c4cad2',pants:'#8a929c',mood:1,extra:flower1},'nod')+act(26,0,-1,{view:'side',pose:'stand',hat:HAT_TIARA,hs:4,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')},'lean'),'美麗的小姐，這朵花送給妳！——哎呀，臉好紅⋯');
+ grp(1430,1600,120,70,'chase18c',T(-30,0,.8,kid({view:'side',pose:'reach',hat:-1,mood:1}))+T(30,2,.9,peacock()),'孔雀孔雀，打開你的尾巴給我看嘛！');
  /* 2026-11-21 使用者：要有部分孔雀開屏 → 4 隻裡 2 隻一直開著（點了會收起來 3 秒），2 隻收著（點了開屏） */
  [[1150,876,1],[640,1668,0],[1580,1625,1],[1440,960,0]].forEach(([x,y,o],i)=>{const sp=add(x,y,o?110:56,o?70:46,'pcock18c',peacock(!!o),{fl:i%2===0,sh:.6});sp.open=!!o});
  /* 東：玫瑰拱門步道、涼亭下午茶 */
  [1172,1300,1428].forEach(y=>{const s=add(1705,y,96,150,'rarch18c',roseArch(),{sh:.85});s.say='（玫瑰拱門下面香香的，有蜜蜂嗡嗡飛）'});
- grp(1740,1660,200,180,'gaz18c',gazebo(),'貴族：再來一杯紅茶⋯哎呀，倒太滿了，都流到碟子上了！',{sh:.9});
+ grp(1740,1660,200,180,'gaz18c',gazebo(),'再來一杯紅茶⋯哎呀，倒太滿了，都流到碟子上了！',{sh:.9});
  /* 2026-11-21 使用者：迷宮、塔樓往外移之後，空出來的地方多放一些人和東西 */
  const books=`<g transform="translate(0,-60)">${['#8e2630','#2f4f8a','#3f6a4a','#c99a3a','#6a3f8a','#a8502e'].map((c,i)=>`<rect x="${-10+(i%2)*3}" y="${-i*6}" width="20" height="6" rx="1" fill="${c}" stroke-width="1.1"/>`).join('')}<g transform="translate(6,-40) rotate(25)"><rect x="-10" y="-3" width="20" height="6" rx="1" fill="#1f5f6a" stroke-width="1.1"/></g></g>`;
  const kiteS=`<path d="M14,-30 Q40,-90 46,-150" fill="none" stroke="#f4ecd6" stroke-width="1.2"/><g transform="translate(48,-156)"><path d="M0,-16 L11,0 L0,16 L-11,0Z" fill="#d8413a" stroke-width="1.5"/><path d="M0,-16 V16 M-11,0 H11" fill="none" stroke="#f5d34a" stroke-width="1.4"/><path d="M0,16 q-6,8 0,14 q6,6 0,12" fill="none" stroke="#4f86c4" stroke-width="1.6"/></g>`;
  const rake=`<path d="M12,-20 L22,4" fill="none" stroke="#a8703f" stroke-width="2.6"/><path d="M16,4 H30 M18,4 v4 M22,4 v4 M26,4 v4" fill="none" stroke="#5a5e6a" stroke-width="1.8"/>`;
  const sniff=`<g transform="translate(14,-30)">${'<circle cx="0" cy="0" r="3" fill="#f0a8b8" stroke-width="1"/>'}<path d="M0,3 V12" fill="none" stroke="#5f9a48" stroke-width="1.6"/></g>`;
  /* 西：迷宮拱門前探頭的一家人、耙碎石的園丁 */
- grp(790,866,100,80,'peek18c',T(-26,0,.8,kid({view:'bq',pose:'reach',hat:-1,mood:1}))+act(20,0,-1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#1f5f6a',mood:2},'nod'),'小朋友：爸爸，這面樹籬好高喔，後面有什麼？——爸爸：應該就是一大片樹籬吧⋯');
- grp(712,1120,50,70,'rake18c',act(0,0,1,{...gardener(),view:'side',pose:'reach',mood:1,extra:rake},'work'),'園丁：碎石小路要耙得整整齊齊，客人走起來才舒服。');
+ grp(790,866,100,80,'peek18c',T(-26,0,.8,kid({view:'bq',pose:'reach',hat:-1,mood:1}))+act(20,0,-1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#1f5f6a',mood:2},'nod'),'爸爸，這面樹籬好高喔，後面有什麼？——應該就是一大片樹籬吧⋯');
+ grp(712,1120,50,70,'rake18c',act(0,0,1,{...gardener(),view:'side',pose:'reach',mood:1,extra:rake},'work'),'碎石小路要耙得整整齊齊，客人走起來才舒服。');
  /* 東：塔樓前抱著一疊書的管理員、看書的小朋友 */
- grp(1990,890,50,110,'libr18c',act(0,0,-1,{view:'fq',pose:'up2',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#4a3a6a',mood:2,extra:books},'step'),'管理員：這些書要搬回塔樓⋯哎呀，最上面那本快掉下來了！');
- grp(1650,1020,70,60,'kidread18c',T(-14,0,.8,kid({view:'front',pose:'crouch',hat:-1,mood:1}))+T(16,0,.8,kid({view:'side',pose:'crouch',hat:-1,mood:3})),'小朋友：這本圖畫書裡有會噴火的龍耶！——另一個：好可怕，翻下一頁快！');
+ grp(1990,890,50,110,'libr18c',act(0,0,-1,{view:'fq',pose:'up2',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#4a3a6a',mood:2,extra:books},'step'),'這些書要搬回塔樓⋯哎呀，最上面那本快掉下來了！');
+ grp(1650,1020,70,60,'kidread18c',T(-14,0,.8,kid({view:'front',pose:'crouch',hat:-1,mood:1}))+T(16,0,.8,kid({view:'side',pose:'crouch',hat:-1,mood:3})),'這本圖畫書裡有會噴火的龍耶！——好可怕，翻下一頁快！');
  /* 北邊空地：放風箏的小孩、聞花香的貴婦人 */
- grp(1660,880,60,170,'kite18c',act(0,0,1,{view:'bq',pose:'up',hat:-1,mood:1,extra:kiteS},'step'),'小朋友：風來了！風箏飛得比塔樓還高！');
- grp(860,880,50,80,'smell18c',act(0,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:1,extra:gown('#7aa8c4')+sniff},'nod'),'貴婦人：嗯——宮廷院的玫瑰今天特別香。');
+ grp(1660,880,60,170,'kite18c',act(0,0,1,{view:'bq',pose:'up',hat:-1,mood:1,extra:kiteS},'step'),'風來了！風箏飛得比塔樓還高！');
+ grp(860,880,50,80,'smell18c',act(0,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:1,extra:gown('#7aa8c4')+sniff},'nod'),'嗯——宮廷院的玫瑰今天特別香。');
  [[760,1060],[1760,1110]].forEach(([x,y])=>add(x,y,38,50,'urn18c',urn(),{sh:.7}));
  /* 南：迴廊（2026-11-21 使用者：迴廊裡面要有人在互動）。人站在柱子之間，前面的石柱 sprite 排在人的後面畫 */
  const AY=ARC.y1-12;
@@ -705,47 +705,47 @@ function structures(){
  const harpS=`<g transform="translate(13,-22)"><path d="M-4,8 L-4,-12 Q6,-12 7,4Z" fill="none" stroke="${OL}" stroke-width="3.4"/><path d="M-4,8 L-4,-12 Q6,-12 7,4Z" fill="none" stroke="#c99a3a" stroke-width="1.8"/><path d="M-2,-8 V6 M1,-8 V5 M4,-5 V4" fill="none" stroke="#f4ecd6" stroke-width=".8"/></g>`;
  const cart=`<g transform="translate(26,0)"><path d="M-14,-24 H14 V-8 H-14Z" fill="#a8784a"/><circle cx="-9" cy="-4" r="4" fill="#5a3a20" stroke-width="1.2"/><circle cx="9" cy="-4" r="4" fill="#5a3a20" stroke-width="1.2"/><path d="M-10,-24 L-8,-32 H8 L10,-24Z" fill="#f6c8d4" stroke-width="1.2"/><circle cx="-3" cy="-34" r="3" fill="#d8413a" stroke-width="1"/><circle cx="4" cy="-34" r="3" fill="#fbf6ea" stroke-width="1"/></g>`;
  const broom=`<path d="M12,-20 L18,4" fill="none" stroke="#a8703f" stroke-width="2.4"/><path d="M14,2 L24,6 L20,8 Z" fill="#d9c08a" stroke-width="1"/>`;
- grp(664,AY,90,80,'hide18c',T(-30,0,.8,kid({view:'back',pose:'up2',hat:-1,mood:1}))+T(26,0,.8,kid({view:'side',pose:'crouch',hat:-1,mood:1}),true),'小朋友：（躲在柱子後面）嘻嘻⋯一、二、三，找不到我吧！');
- grp(792,AY,60,80,'ladies18c',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#b8667a',mood:1,extra:gown('#b8667a')+fan},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#3f6a4a',mood:3,extra:gown('#3f6a4a')},'lean'),'貴婦人：聽說今晚的宴會有烤全豬喔！——另一位：噓，小聲點，國王還沒宣布呢！');
- grp(936,AY,50,80,'scholar18c',act(0,0,1,{view:'fq',pose:'hold',hat:-1,hs:0,hair:'#e8e4dc',beard:true,shirt:'#4a3a6a',mood:2,extra:book},'nod'),'老學者：這本書是從東邊塔樓借來的，裡面畫滿了古老的地圖⋯');
- grp(1080,AY,64,80,'harp18c',act(-14,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:harpS},'groove')+act(18,0,-1,{view:'side',pose:'stand',mood:1},'nod')+noteM(-2,-84),'樂師：♪ 迴廊裡的回音最好聽了，你也來聽一首吧！');
- grp(1458,AY,90,80,'tcart18c',act(-16,0,1,{...maidO(),view:'side',pose:'reach',mood:1,extra:cart},'step'),'侍女：茶點要送去涼亭囉，請讓一讓！');
- grp(1602,AY,64,80,'knights18c',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_HELM,shirt:'#c4cad2',pants:'#8a929c',mood:2},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:-1,hs:1,shirt:'#c4cad2',pants:'#8a929c',mood:1},'lean'),'騎士：比武大會累死我了⋯晚上一定要多吃兩塊肉！');
- grp(1746,AY,64,70,'pup18c',T(-12,0,.8,kid({view:'side',pose:'reach',hat:-1,mood:1}))+T(16,0,1,H.KIND.dog?H.KIND.dog.fn():''),'小男孩：小狗狗，握手！——（小狗伸出了左腳）');
- grp(1818,AY,40,80,'sweep18c',act(0,0,-1,{...maidO(),view:'side',pose:'reach',mood:1,extra:broom},'work'),'女僕：迴廊的地板要擦得亮晶晶，晚上客人才會走這裡！');
+ grp(664,AY,90,80,'hide18c',T(-30,0,.8,kid({view:'back',pose:'up2',hat:-1,mood:1}))+T(26,0,.8,kid({view:'side',pose:'crouch',hat:-1,mood:1}),true),'（躲在柱子後面）嘻嘻⋯一、二、三，找不到我吧！');
+ grp(792,AY,60,80,'ladies18c',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#b8667a',mood:1,extra:gown('#b8667a')+fan},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#3f6a4a',mood:3,extra:gown('#3f6a4a')},'lean'),'聽說今晚的宴會有烤全豬喔！——噓，小聲點，國王還沒宣布呢！');
+ grp(936,AY,50,80,'scholar18c',act(0,0,1,{view:'fq',pose:'hold',hat:-1,hs:0,hair:'#e8e4dc',beard:true,shirt:'#4a3a6a',mood:2,extra:book},'nod'),'這本書是從東邊塔樓借來的，裡面畫滿了古老的地圖⋯');
+ grp(1080,AY,64,80,'harp18c',act(-14,0,1,{view:'fq',pose:'hold',hat:HAT_BERET,shirt:'#7a3a5a',mood:1,extra:harpS},'groove')+act(18,0,-1,{view:'side',pose:'stand',mood:1},'nod')+noteM(-2,-84),'♪ 迴廊裡的回音最好聽了，你也來聽一首吧！');
+ grp(1458,AY,90,80,'tcart18c',act(-16,0,1,{...maidO(),view:'side',pose:'reach',mood:1,extra:cart},'step'),'茶點要送去涼亭囉，請讓一讓！');
+ grp(1602,AY,64,80,'knights18c',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_HELM,shirt:'#c4cad2',pants:'#8a929c',mood:2},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:-1,hs:1,shirt:'#c4cad2',pants:'#8a929c',mood:1},'lean'),'比武大會累死我了⋯晚上一定要多吃兩塊肉！');
+ grp(1746,AY,64,70,'pup18c',T(-12,0,.8,kid({view:'side',pose:'reach',hat:-1,mood:1}))+T(16,0,1,H.KIND.dog?H.KIND.dog.fn():''),'小狗狗，握手！——（小狗伸出了左腳）');
+ grp(1818,AY,40,80,'sweep18c',act(0,0,-1,{...maidO(),view:'side',pose:'reach',mood:1,extra:broom},'work'),'迴廊的地板要擦得亮晶晶，晚上客人才會走這裡！');
  /* 2026-11-26i 使用者：迴廊加長後兩端（x 250～600、1900～2250）也要有人在互動；人站在柱子之間（柱子在 -170＋72k、1350＋72k） */
  const garland=`<path d="M10,-46 Q24,-34 40,-46" fill="none" stroke="#5f9a48" stroke-width="3"/>`+[[16,-41],[24,-38],[32,-40]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2.8" fill="${['#f0a8b8','#f5d34a','#d8413a'][i]}" stroke-width=".9"/>`).join('');
  const hop=`<path d="M-34,2 h14 v-6 h-14Z M-18,2 h14 v-6 h-14Z M-2,2 h14 v-6 h-14Z M14,2 h14 v-6 h-14Z" fill="none" stroke="#fbfaf6" stroke-width="1.4"/>`;
  const cloths=`<g transform="translate(0,-36)">${['#fbfaf6','#f4ecd6','#fbfaf6','#e8d8c0'].map((c,i)=>`<rect x="-11" y="${-i*5}" width="22" height="5" rx="1.4" fill="${c}" stroke-width="1.1"/>`).join('')}</g>`;
  const zz=`<path d="M10,-62 h6 l-6,6 h6 M18,-72 h5 l-5,5 h5" fill="none" stroke="#4a4f5c" stroke-width="1.6"/>`;
  const plume=`<g transform="translate(14,-24)"><ellipse cx="0" cy="0" rx="9" ry="3" fill="#3f6a4a" stroke-width="1.1"/><path d="M-3,-2 Q-2,-8 0,-3 Q2,-8 3,-2 Q0,0 -3,-2Z" fill="#3f6a4a" stroke-width="1"/><path d="M2,-3 Q8,-14 14,-12" fill="none" stroke="#fbfaf6" stroke-width="2.4"/></g>`;
- grp(298,AY,80,70,'hopG18c',hop+T(-24,0,.8,H.wrapAn('hop',kid({view:'side',pose:'run',hat:-1,mood:1}),true))+T(22,0,.8,kid({view:'fq',pose:'stand',hat:-1,mood:3})),'小朋友：跳到第四格不能踩線喔！——另一個：你的腳碰到了啦！');
- grp(442,AY,70,80,'garG18c',act(-10,0,1,{...maidO(),view:'side',pose:'up',mood:1,extra:garland},'work'),'侍女：今晚有宴會，柱子之間都要掛上花環⋯再高一點點就好！');
- grp(586,AY,64,80,'hatG18c',act(-14,0,1,{view:'side',pose:'hold',hat:-1,hs:2,shirt:'#7a3a5a',mood:1,extra:gown('#7a3a5a')+plume},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')},'lean'),'貴婦人：妳看這頂新帽子，羽毛是從東邊的鳥舍撿來的喔！');
- grp(1962,AY,40,92,'napG18c',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_HELM,hair:'#4a3424',shirt:'#3f6f9a',pants:'#4a4f5c',mood:4,extra:tabard+spear+zz},'lean'),'衛兵：呼⋯呼⋯（靠著柱子站著睡著了）');
- grp(2106,AY,64,70,'curtG18c',T(-16,0,.8,H.wrapAn('nod',kid({view:'side',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,extra:gown('#d98a9a')}),true))+T(16,0,.75,kid({view:'side',pose:'reach',hat:-1,mood:2}),true),'小姊姊：見到王后要這樣——提起裙子，腳往後，蹲一下！——弟弟：我又沒有裙子⋯');
- grp(2178,AY,40,80,'clothG18c',act(0,0,-1,{...maidO(),view:'side',pose:'up2',mood:1,extra:cloths},'step'),'侍女：乾淨的桌巾要送去大餐廳，晚宴快開始了！');
+ grp(298,AY,80,70,'hopG18c',hop+T(-24,0,.8,H.wrapAn('hop',kid({view:'side',pose:'run',hat:-1,mood:1}),true))+T(22,0,.8,kid({view:'fq',pose:'stand',hat:-1,mood:3})),'跳到第四格不能踩線喔！——你的腳碰到了啦！');
+ grp(442,AY,70,80,'garG18c',act(-10,0,1,{...maidO(),view:'side',pose:'up',mood:1,extra:garland},'work'),'今晚有宴會，柱子之間都要掛上花環⋯再高一點點就好！');
+ grp(586,AY,64,80,'hatG18c',act(-14,0,1,{view:'side',pose:'hold',hat:-1,hs:2,shirt:'#7a3a5a',mood:1,extra:gown('#7a3a5a')+plume},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')},'lean'),'妳看這頂新帽子，羽毛是從東邊的鳥舍撿來的喔！');
+ grp(1962,AY,40,92,'napG18c',act(0,0,1,{view:'fq',pose:'hold',hat:HAT_HELM,hair:'#4a3424',shirt:'#3f6f9a',pants:'#4a4f5c',mood:4,extra:tabard+spear+zz},'lean'),'呼⋯呼⋯（靠著柱子站著睡著了）');
+ grp(2106,AY,64,70,'curtG18c',T(-16,0,.8,H.wrapAn('nod',kid({view:'side',pose:'stand',hat:HAT_TIARA,hs:2,shirt:'#d98a9a',mood:1,extra:gown('#d98a9a')}),true))+T(16,0,.75,kid({view:'side',pose:'reach',hat:-1,mood:2}),true),'見到王后要這樣——提起裙子，腳往後，蹲一下！——我又沒有裙子⋯');
+ grp(2178,AY,40,80,'clothG18c',act(0,0,-1,{...maidO(),view:'side',pose:'up2',mood:1,extra:cloths},'step'),'乾淨的桌巾要送去大餐廳，晚宴快開始了！');
  {const sp=add(0,TOW.y+30,4,4,'towF18c',`<g transform="translate(0,${-(TOW.y+30)})" stroke="${OL}" stroke-width="2" stroke-linejoin="round">${towS}</g>`,{mark:false});sp.y=TOW.y+30}
  [[H.SCENES[N].x0-420,1150],[1350,H.SCENES[N].x1+420]].forEach(([a,b])=>{const sp=add(0,ARC.y1+1,4,4,'arcF18c',arcFront(a,b),{mark:false});sp.y=ARC.y1+1});
  /* 南：迴廊前摺餐巾的侍女 */
- grp(880,2070,110,70,'nap18c',napTable()+act(-30,0,1,{...maidO(),view:'side',pose:'reach',mood:1},'work')+act(32,0,-1,{...maidO({hat:-1,hs:3}),view:'fq',pose:'reach',mood:2},'work'),'侍女：餐巾要摺成天鵝的樣子⋯咦，怎麼摺成鴨子了？');
+ grp(880,2070,110,70,'nap18c',napTable()+act(-30,0,1,{...maidO(),view:'side',pose:'reach',mood:1},'work')+act(32,0,-1,{...maidO({hat:-1,hs:3}),view:'fq',pose:'reach',mood:2},'work'),'餐巾要摺成天鵝的樣子⋯咦，怎麼摺成鴨子了？');
  /* ---- 2026-11-26i 加寬區（西：溫室 C、大樹鞦韆＋野餐 A；東：鳥舍 A、西洋棋 B、馬車 D；小組全放） ---- */
  const xw=i=>X18.westX[i][1](),xe=i=>X18.eastX[i][1]();
  add(440,1040,112,130,'ghouse18c',KIND.ghouse18c.fn(),{sh:.9});mk(336,890,560,1048);
- grp(300,1150,60,80,'potG18c',xw(1),'侍女：這盆粉紅色的花要擺到涼亭的茶桌上，小心別摔了⋯');
- grp(580,1140,80,70,'cartG18c',xw(0),'園丁：橘子樹冬天要推進溫室，夏天再推出來曬太陽。');
+ grp(300,1150,60,80,'potG18c',xw(1),'這盆粉紅色的花要擺到涼亭的茶桌上，小心別摔了⋯');
+ grp(580,1140,80,70,'cartG18c',xw(0),'橘子樹冬天要推進溫室，夏天再推出來曬太陽。');
  add(440,1480,150,170,'oak18c',KIND.oak18c.fn(),{sh:.9});mk(370,1330,520,1488);
- grp(470,1488,40,70,'pushG18c',act(0,0,1,{view:'side',pose:'reach',hat:HAT_BERET,mood:1},'nod'),'爸爸：抓緊繩子喔——一、二、三，推！');
- grp(350,1660,90,70,'famG18c',xw(3),'一家人：小黃瓜三明治一人一塊，最後一塊⋯咦，被誰吃掉了？');
- grp(560,1730,60,70,'flyG18c',xw(4),'小朋友：黃色蝴蝶飛到樹籬那邊去了！等等我！');
+ grp(470,1488,40,70,'pushG18c',act(0,0,1,{view:'side',pose:'reach',hat:HAT_BERET,mood:1},'nod'),'抓緊繩子喔——一、二、三，推！');
+ grp(350,1660,90,70,'famG18c',xw(3),'小黃瓜三明治一人一塊，最後一塊⋯咦，被誰吃掉了？');
+ grp(560,1730,60,70,'flyG18c',xw(4),'黃色蝴蝶飛到樹籬那邊去了！等等我！');
  add(2150,1150,120,150,'avi18c',KIND.avi18c.fn(),{sh:.9});mk(2088,1000,2212,1156);   /* 11-26j 圖書塔移過來，鳥舍搬到塔下 */
- grp(2040,1140,60,80,'feedG18c',xe(4),'飼鳥員：小藍站到我手上了！牠最喜歡吃葵花子。');
+ grp(2040,1140,60,80,'feedG18c',xe(4),'小藍站到我手上了！牠最喜歡吃葵花子。');
  add(2060,1320,224,120,'chess18c',KIND.chess18c.fn(),{sh:.9});mk(1964,1242,2200,1326);
- grp(2170,1410,90,70,'thinkG18c',xe(0),'貴族：嗯⋯騎士走這一步，還是城堡走這一步呢⋯——對手：你已經想半個小時了！');
- grp(1960,1400,50,70,'pieceG18c',xe(1),'小朋友：我把黑色的馬搬走了，看他們怎麼下！');
+ grp(2170,1410,90,70,'thinkG18c',xe(0),'嗯⋯騎士走這一步，還是城堡走這一步呢⋯——你已經想半個小時了！');
+ grp(1960,1400,50,70,'pieceG18c',xe(1),'我把黑色的馬搬走了，看他們怎麼下！');
  add(2080,1680,150,110,'carr18c',KIND.carr18c.fn(),{sh:.9});mk(1972,1590,2180,1690);
- grp(1950,1580,70,60,'wheelG18c',xe(2),'車夫：車輪要擦得金光閃閃，王后等一下要坐車去兜風。');
- grp(2200,1600,70,70,'helpG18c',xe(3),'侍從：夫人，請扶著我的手，小心台階。');
+ grp(1950,1580,70,60,'wheelG18c',xe(2),'車輪要擦得金光閃閃，王后等一下要坐車去兜風。');
+ grp(2200,1600,70,70,'helpG18c',xe(3),'夫人，請扶著我的手，小心台階。');
  /* 加寬區也放幾個樹籬雕塑、石甕（露一角用） */
  [[590,890,'ball'],[300,1330,'swan'],[1950,1110,'rabbit']].forEach(([x,y,k])=>add(x,y,76,120,'topi18c',TOPI[k](),{sh:.8}));
  [[610,1580],[2235,1235],[2225,1545],[300,1800]].forEach(([x,y])=>add(x,y,38,50,'urn18c',urn(),{sh:.7}));
@@ -859,7 +859,7 @@ H.TAPHOOKS[N]=(x,y)=>{const sps=H.sprites||[];
   H.burst(FOUNT.x,FOUNT.y-170);H.toast('⛲ 嘩——！水柱一下子噴得好高，還掛起了一道小彩虹！',2200);[523,659,784].forEach((q,i)=>tone(q,.16,'sine',.04,i*.08));return true}
  for(const sp of sps){if((sp.kind==='pcock18c'||sp.kind==='chase18c')&&Math.abs(x-sp.x)<(sp.kind==='chase18c'?60:sp.open?50:30)&&y>sp.y-(sp.open?75:50)&&y<sp.y+6){
   const el=domOf(sp),op=!!sp.open;if(el){const a=el.querySelectorAll('.pf18c'),t=el.querySelectorAll('.pt18c'),set=v=>{a.forEach(e=>e.setAttribute('opacity',v?'1':'0'));t.forEach(e=>e.setAttribute('opacity',v?'0':'1'))};set(!op);clearTimeout(sp._t);sp._t=setTimeout(()=>set(op),3000)}
-  H.burst(sp.x,sp.y-40);H.toast(sp.kind==='chase18c'?'小朋友：哇——！孔雀真的開屏了！好漂亮！':op?'🦚 孔雀害羞地把尾巴收起來了⋯過一下又會打開喔。':'🦚 刷——！孔雀把尾巴整個打開了！',2000);tone(880,.08,'triangle',.04);tone(1175,.12,'triangle',.04,.08);return true}}
+  H.burst(sp.x,sp.y-40);H.toast(sp.kind==='chase18c'?'哇——！孔雀真的開屏了！好漂亮！':op?'🦚 孔雀害羞地把尾巴收起來了⋯過一下又會打開喔。':'🦚 刷——！孔雀把尾巴整個打開了！',2000);tone(880,.08,'triangle',.04);tone(1175,.12,'triangle',.04,.08);return true}}
  if(Math.abs(x-TOW.x)<28&&y>TOW.y-80&&y<TOW.y+10){H.burst(TOW.x,TOW.y-40);H.toast('📚 小側門關著⋯門縫裡飄出舊書和墨水的味道。',2400);tone(262,.1,'triangle',.04);return true}
  return false};
 })();

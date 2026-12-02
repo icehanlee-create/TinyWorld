@@ -396,65 +396,65 @@ let stairSp=null;
 function structures(){
  /* ---- 北：迴廊上的人（站在欄杆後面，mark:false）、迴廊欄杆、館長大書桌 ---- */
  const galP=(x,svg,say)=>{const sp=add(x,GAL+4,40,60,'galp19',svg,{mark:false,say});sp.y=GAL+4};
- galP(780,act(0,0,1,{view:'back',pose:'up',hat:HAT_SOFT,shirt:'#4a3a6a',mood:1},'nod'),'學者：（在迴廊上找書）第三排⋯第三排⋯咦，這排怎麼也是第三排？');
- galP(1090,act(-12,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#b8667a',mood:1,extra:gown('#b8667a')},'lean')+act(14,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#2f4f8a',mood:3},'nod'),'貴婦人：（在迴廊上小聲聊天）從這裡往下看，大家都好小喔！');
- galP(1420,act(0,0,-1,{...libO(),view:'fq',pose:'up2',mood:2},'step'),'館員：迴廊上的書都是古書，要借的話請先登記喔。');
- galP(1700,act(0,0,1,{view:'fq',pose:'hold',hat:-1,shirt:'#1f5f6a',mood:1,extra:robe('#1f5f6a')},'nod'),'學生：迴廊這裡陽光最好，看書看到都不想下去了。');
- galP(940,act(0,0,1,{view:'bq',pose:'up2',hat:-1,hs:1,shirt:'#7a3a5a',mood:1},'step'),'小姐：（從迴廊欄杆往下看）哇，螺旋梯從這裡看像一個大蝸牛殼！');
- galP(1560,act(-12,0,1,{...libO(),view:'side',pose:'hold',mood:1},'nod')+act(14,0,-1,{view:'side',pose:'stand',hat:HAT_SOFT,shirt:'#4a3a6a',mood:2,extra:robe('#4a3a6a')},'nod'),'館員：這本古書要戴手套才能翻喔。——學者：我、我剛剛已經翻了三頁⋯');
- galP(1820,act(0,0,-1,{view:'fq',pose:'up',hat:HAT_BERET,shirt:'#c99a3a',mood:3},'nod'),'貴族：（在迴廊上伸懶腰）看書看到肩膀好痠——');
+ galP(780,act(0,0,1,{view:'back',pose:'up',hat:HAT_SOFT,shirt:'#4a3a6a',mood:1},'nod'),'（在迴廊上找書）第三排⋯第三排⋯咦，這排怎麼也是第三排？');
+ galP(1090,act(-12,0,1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#b8667a',mood:1,extra:gown('#b8667a')},'lean')+act(14,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#2f4f8a',mood:3},'nod'),'（在迴廊上小聲聊天）從這裡往下看，大家都好小喔！');
+ galP(1420,act(0,0,-1,{...libO(),view:'fq',pose:'up2',mood:2},'step'),'迴廊上的書都是古書，要借的話請先登記喔。');
+ galP(1700,act(0,0,1,{view:'fq',pose:'hold',hat:-1,shirt:'#1f5f6a',mood:1,extra:robe('#1f5f6a')},'nod'),'迴廊這裡陽光最好，看書看到都不想下去了。');
+ galP(940,act(0,0,1,{view:'bq',pose:'up2',hat:-1,hs:1,shirt:'#7a3a5a',mood:1},'step'),'（從迴廊欄杆往下看）哇，螺旋梯從這裡看像一個大蝸牛殼！');
+ galP(1560,act(-12,0,1,{...libO(),view:'side',pose:'hold',mood:1},'nod')+act(14,0,-1,{view:'side',pose:'stand',hat:HAT_SOFT,shirt:'#4a3a6a',mood:2,extra:robe('#4a3a6a')},'nod'),'這本古書要戴手套才能翻喔。——我、我剛剛已經翻了三頁⋯');
+ galP(1820,act(0,0,-1,{view:'fq',pose:'up',hat:HAT_BERET,shirt:'#c99a3a',mood:3},'nod'),'（在迴廊上伸懶腰）看書看到肩膀好痠——');
  {const sp=add(0,GAL+18,4,4,'galF19',galFront(H.SCENES[N].x0-420,H.SCENES[N].x1+420),{mark:false});sp.y=GAL+18}
- grp(DESK.x,DESK.y,210,90,'desk19',headDesk(),'館長：借書要登記，還書要準時，書頁不可以折角喔！');
- grp(770,720,50,80,'reach19',act(0,0,1,{view:'bq',pose:'up2',hat:-1,shirt:'#a8502e',mood:3},'step'),'貴族：（踮腳）最上面那本⋯就差一點點⋯搆不到！');
- grp(1610,716,50,80,'dust19',act(0,0,-1,{...maidO(),view:'side',pose:'up',mood:1,extra:`<path d="M12,-40 l8,-6 l3,6Z" fill="#f4ecd6" stroke-width="1"/>`},'work'),'女僕：書架上的灰塵擦乾淨，陽光照進來才不會「哈啾」！');
+ grp(DESK.x,DESK.y,210,90,'desk19',headDesk(),'借書要登記，還書要準時，書頁不可以折角喔！');
+ grp(770,720,50,80,'reach19',act(0,0,1,{view:'bq',pose:'up2',hat:-1,shirt:'#a8502e',mood:3},'step'),'（踮腳）最上面那本⋯就差一點點⋯搆不到！');
+ grp(1610,716,50,80,'dust19',act(0,0,-1,{...maidO(),view:'side',pose:'up',mood:1,extra:`<path d="M12,-40 l8,-6 l3,6Z" fill="#f4ecd6" stroke-width="1"/>`},'work'),'書架上的灰塵擦乾淨，陽光照進來才不會「哈啾」！');
  /* ---- 中：螺旋梯、旁邊的人 ---- */
  stairSp=add(STAIR.x,STAIR.y,170,360,'stair19',spiral(),{sh:.9});stairSp.say='（木頭螺旋梯一圈一圈往上繞，踩上去會嘎吱嘎吱響）';
- grp(1130,1400,50,60,'kidread19',T(0,0,.85,kid({view:'front',pose:'crouch',hat:-1,mood:1,extra:`<g transform="translate(0,-10)">${openB(0,0,'#2f4f8a')}</g>`})),'小朋友：（坐在樓梯口看書）這本書的龍會噴火，好酷！');
- grp(1380,1420,50,80,'count19',act(0,0,-1,{view:'fq',pose:'hold',hat:HAT_SOFT,shirt:'#3a2e4a',mood:2,extra:robe('#3a2e4a')},'nod'),'老學者：這座樓梯一共有⋯一百零八階？我每次數都不一樣。');
+ grp(1130,1400,50,60,'kidread19',T(0,0,.85,kid({view:'front',pose:'crouch',hat:-1,mood:1,extra:`<g transform="translate(0,-10)">${openB(0,0,'#2f4f8a')}</g>`})),'（坐在樓梯口看書）這本書的龍會噴火，好酷！');
+ grp(1380,1420,50,80,'count19',act(0,0,-1,{view:'fq',pose:'hold',hat:HAT_SOFT,shirt:'#3a2e4a',mood:2,extra:robe('#3a2e4a')},'nod'),'這座樓梯一共有⋯一百零八階？我每次數都不一樣。');
  /* ---- 西：閱覽長桌 ---- */
  const W=[[870,1000],[870,1160],[870,1320],[870,1480]];   /* 2026-11-21 使用者：人、桌椅、佈景再多 0.5 倍 → 閱覽長桌 3 張變 4 張 */
- grp(W[0][0],W[0][1],250,90,'rdTable19',rdTable([[-70,{hat:HAT_SOFT,shirt:'#4a3a6a',hair:'#e8e4dc',beard:true,mood:2},'nod'],[0,{hat:-1,shirt:'#3f6a4a',mood:2},'nod'],[70,{hat:HAT_BERET,shirt:'#8e2630',mood:2},'nod']],lamp(-35,-34)+lamp(35,-34)+openB(-70,-34)+openB(0,-34,'#2f4f8a')+openB(70,-34,'#3f6a4a')),'學者：再讀一頁⋯再一頁就好⋯（已經說了三個小時）');
- grp(W[1][0],W[1][1],250,90,'rdTable19',rdTable([[-50,{hat:-1,hs:1,shirt:'#7aa8c4',mood:1},'lean'],[50,{hat:-1,hs:2,shirt:'#c99a3a',mood:3},'lean']],lamp(0,-34)+openB(-50,-34,'#a8502e')+openB(50,-34,'#6a3f8a')+`<rect x="-8" y="-38" width="10" height="6" fill="#fbf6ea" transform="rotate(-12)" stroke-width="1"/>`),'學生：（小聲）待會去宮廷院看孔雀嗎？——另一個：噓，館長在看！');
- grp(W[2][0],W[2][1],250,90,'rdTable19',rdTable([[-60,{hat:-1,shirt:'#2f4f8a',mood:4},false],[40,{hat:HAT_TIARA,hs:4,shirt:'#d98a9a',mood:1},'nod'],[90,{hat:HAT_TIARA,hs:2,shirt:'#7a3a5a',mood:3},'lean']],lamp(-10,-34)+openB(-60,-34)+openB(55,-34,'#c99a3a')+`<g transform="translate(-60,-42)"><text x="10" y="-8" font-size="11" fill="#6a5a48" stroke="none">z z</text></g>`),'（趴在書上睡著了）⋯呼⋯——貴婦人：這本古老食譜說，蛋糕要加三匙月光⋯月光要去哪裡買？');
- grp(W[3][0],W[3][1],250,90,'rdTable19',rdTable([[-75,{hat:HAT_BERET,shirt:'#1f5f6a',mood:1},'nod'],[-15,{hat:-1,hs:2,shirt:'#b8667a',mood:2},'nod'],[45,{hat:HAT_SOFT,shirt:'#3a2e4a',mood:3},'lean'],[95,{hat:-1,shirt:'#a8502e',mood:1},'nod']],lamp(-45,-34)+lamp(70,-34)+openB(-75,-34,'#6a3f8a')+openB(-15,-34)+openB(45,-34,'#2f4f8a')+`<g transform="translate(95,-40)"><rect x="-9" y="-5" width="18" height="5" fill="#3f6a4a" stroke-width="1"/><rect x="-8" y="-10" width="16" height="5" fill="#c99a3a" stroke-width="1"/></g>`),'學生們：（四個人圍著一本地圖書）這條河通到海底世界？——不對，那是書頁的摺痕啦！');
- grp(700,1580,90,80,'shush19',act(-18,0,1,{...libO(),view:'side',pose:'hold',mood:2,extra:`<path d="M9,-30 V-38" fill="none" stroke="#f0cfae" stroke-width="2.4"/>`},'nod')+T(22,0,.8,kid({view:'side',pose:'stand',hat:-1,mood:3}),true),'館員：噓——圖書館裡要小聲喔。——小朋友：（小小聲）好⋯');
- grp(1040,1590,70,80,'armch19',`<path d="M-26,0 V-30 Q-26,-46 0,-46 Q26,-46 26,-30 V0Z" fill="#6a3f8a"/><rect x="-30" y="-24" width="12" height="24" rx="4" fill="#5a2f7a"/><rect x="18" y="-24" width="12" height="24" rx="4" fill="#5a2f7a"/>`+act(0,-6,1,{view:'front',pose:'stand',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#8e2630',mood:2,extra:`<g transform="translate(0,-18)">${openB(0,0,'#3f6a4a')}</g>`},'nod')+`<rect x="-20" y="-16" width="40" height="16" rx="3" fill="#6a3f8a"/>`,'老爺爺：坐在這張扶手椅上看書，一下午就過去了。');
+ grp(W[0][0],W[0][1],250,90,'rdTable19',rdTable([[-70,{hat:HAT_SOFT,shirt:'#4a3a6a',hair:'#e8e4dc',beard:true,mood:2},'nod'],[0,{hat:-1,shirt:'#3f6a4a',mood:2},'nod'],[70,{hat:HAT_BERET,shirt:'#8e2630',mood:2},'nod']],lamp(-35,-34)+lamp(35,-34)+openB(-70,-34)+openB(0,-34,'#2f4f8a')+openB(70,-34,'#3f6a4a')),'再讀一頁⋯再一頁就好⋯（已經說了三個小時）');
+ grp(W[1][0],W[1][1],250,90,'rdTable19',rdTable([[-50,{hat:-1,hs:1,shirt:'#7aa8c4',mood:1},'lean'],[50,{hat:-1,hs:2,shirt:'#c99a3a',mood:3},'lean']],lamp(0,-34)+openB(-50,-34,'#a8502e')+openB(50,-34,'#6a3f8a')+`<rect x="-8" y="-38" width="10" height="6" fill="#fbf6ea" transform="rotate(-12)" stroke-width="1"/>`),'（小聲）待會去宮廷院看孔雀嗎？——噓，館長在看！');
+ grp(W[2][0],W[2][1],250,90,'rdTable19',rdTable([[-60,{hat:-1,shirt:'#2f4f8a',mood:4},false],[40,{hat:HAT_TIARA,hs:4,shirt:'#d98a9a',mood:1},'nod'],[90,{hat:HAT_TIARA,hs:2,shirt:'#7a3a5a',mood:3},'lean']],lamp(-10,-34)+openB(-60,-34)+openB(55,-34,'#c99a3a')+`<g transform="translate(-60,-42)"><text x="10" y="-8" font-size="11" fill="#6a5a48" stroke="none">z z</text></g>`),'（趴在書上睡著了）⋯呼⋯——這本古老食譜說，蛋糕要加三匙月光⋯月光要去哪裡買？');
+ grp(W[3][0],W[3][1],250,90,'rdTable19',rdTable([[-75,{hat:HAT_BERET,shirt:'#1f5f6a',mood:1},'nod'],[-15,{hat:-1,hs:2,shirt:'#b8667a',mood:2},'nod'],[45,{hat:HAT_SOFT,shirt:'#3a2e4a',mood:3},'lean'],[95,{hat:-1,shirt:'#a8502e',mood:1},'nod']],lamp(-45,-34)+lamp(70,-34)+openB(-75,-34,'#6a3f8a')+openB(-15,-34)+openB(45,-34,'#2f4f8a')+`<g transform="translate(95,-40)"><rect x="-9" y="-5" width="18" height="5" fill="#3f6a4a" stroke-width="1"/><rect x="-8" y="-10" width="16" height="5" fill="#c99a3a" stroke-width="1"/></g>`),'（四個人圍著一本地圖書）這條河通到海底世界？——不對，那是書頁的摺痕啦！');
+ grp(700,1580,90,80,'shush19',act(-18,0,1,{...libO(),view:'side',pose:'hold',mood:2,extra:`<path d="M9,-30 V-38" fill="none" stroke="#f0cfae" stroke-width="2.4"/>`},'nod')+T(22,0,.8,kid({view:'side',pose:'stand',hat:-1,mood:3}),true),'噓——圖書館裡要小聲喔。——（小小聲）好⋯');
+ grp(1040,1590,70,80,'armch19',`<path d="M-26,0 V-30 Q-26,-46 0,-46 Q26,-46 26,-30 V0Z" fill="#6a3f8a"/><rect x="-30" y="-24" width="12" height="24" rx="4" fill="#5a2f7a"/><rect x="18" y="-24" width="12" height="24" rx="4" fill="#5a2f7a"/>`+act(0,-6,1,{view:'front',pose:'stand',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#8e2630',mood:2,extra:`<g transform="translate(0,-18)">${openB(0,0,'#3f6a4a')}</g>`},'nod')+`<rect x="-20" y="-16" width="40" height="16" rx="3" fill="#6a3f8a"/>`,'坐在這張扶手椅上看書，一下午就過去了。');
  /* ---- 東：抄寫室 ---- */
- grp(1520,1020,80,80,'lect19',lectern({hair:'#4a3424'}),'抄寫員：這個字的尾巴要彎得漂亮⋯糟糕，墨水滴下來了！');
- grp(1700,1020,80,80,'lect19',lectern({hair:'#c9c4bc',beard:true}),'老抄寫員：一天抄一頁，抄完這本書⋯大概是明年春天吧。');
- grp(1560,1220,80,80,'lect19',lectern({hair:'#8a5a2a',mood:3}),'見習抄寫員：師傅說，抄錯一個字就要整頁重來⋯（嘆氣）');
+ grp(1520,1020,80,80,'lect19',lectern({hair:'#4a3424'}),'這個字的尾巴要彎得漂亮⋯糟糕，墨水滴下來了！');
+ grp(1700,1020,80,80,'lect19',lectern({hair:'#c9c4bc',beard:true}),'一天抄一頁，抄完這本書⋯大概是明年春天吧。');
+ grp(1560,1220,80,80,'lect19',lectern({hair:'#8a5a2a',mood:3}),'師傅說，抄錯一個字就要整頁重來⋯（嘆氣）');
  grp(1560,1420,120,80,'bind19',`<rect x="-50" y="-36" width="100" height="8" rx="2" fill="#a8703f"/><path d="M-44,-28 V0 M44,-28 V0" fill="none" stroke="${OL}" stroke-width="4.4"/><path d="M-44,-28 V0 M44,-28 V0" fill="none" stroke="#8a5a34" stroke-width="2.6"/>`+
   `<g transform="translate(-20,-36)"><rect x="-12" y="-6" width="24" height="6" fill="#8e2630" stroke-width="1.1"/><rect x="-11" y="-12" width="22" height="6" fill="#f4ecd6" stroke-width="1.1"/></g><g transform="translate(18,-36)"><rect x="-10" y="-4" width="20" height="4" fill="#f4ecd6" stroke-width="1"/><path d="M-10,-8 H10" fill="none" stroke="#c9b48a" stroke-width="1"/></g>`+
-  act(-10,-30,1,{view:'front',pose:'reach',hat:-1,shirt:'#5a6a3a',mood:1,extra:`<path d="M14,-22 Q22,-30 26,-20" fill="none" stroke="#c9b48a" stroke-width="1"/>`},'work')+`<rect x="-46" y="-30" width="92" height="6" fill="#8a5a34"/>`,'裝訂師傅：一針、兩針⋯這本書要縫三百針！');
+  act(-10,-30,1,{view:'front',pose:'reach',hat:-1,shirt:'#5a6a3a',mood:1,extra:`<path d="M14,-22 Q22,-30 26,-20" fill="none" stroke="#c9b48a" stroke-width="1"/>`},'work')+`<rect x="-46" y="-30" width="92" height="6" fill="#8a5a34"/>`,'一針、兩針⋯這本書要縫三百針！');
  grp(1790,1400,120,110,'dry19',`<path d="M-50,0 V-90 M50,0 V-90" fill="none" stroke="${OL}" stroke-width="4.4"/><path d="M-50,0 V-90 M50,0 V-90" fill="none" stroke="#8a5a34" stroke-width="2.6"/><path d="M-50,-84 Q0,-74 50,-84" fill="none" stroke="#c9b48a" stroke-width="1.6"/>`+
   [-36,-14,8,30].map((x,i)=>`<g transform="translate(${x},${-80+Math.abs(x)*.12})"><rect x="-8" y="0" width="16" height="22" fill="#fbf6ea" stroke-width="1.2"/><path d="M-5,5 H5 M-5,9 H5 M-5,13 H3" fill="none" stroke="#6a6a7a" stroke-width=".9"/>${i===1?`<circle cx="3" cy="17" r="2.6" fill="#c4473a" stroke="none"/>`:''}</g>`).join(''),'（剛抄好的書頁掛起來晾乾，紙上的墨還亮亮的）');
  grp(1700,1560,100,80,'repair19',`<rect x="-40" y="-30" width="80" height="8" rx="2" fill="#a8703f"/><path d="M-34,-22 V0 M34,-22 V0" fill="none" stroke="${OL}" stroke-width="4.4"/><path d="M-34,-22 V0 M34,-22 V0" fill="none" stroke="#8a5a34" stroke-width="2.6"/>`+
   `<g transform="translate(10,-30)"><path d="M-14,0 L-12,-6 Q-6,-8 0,-6 Q6,-8 12,-6 L14,0Z" fill="#e8dcc0" stroke-width="1.1"/><path d="M-4,-6 L2,-1" fill="none" stroke="#a8502e" stroke-width="1.2"/></g><g transform="translate(-24,-30)"><path d="M-5,0 V-8 H5 V0Z" fill="#c9b48a" stroke-width="1.1"/><path d="M0,-8 L4,-16" fill="none" stroke="#8a5a34" stroke-width="1.6"/></g>`+
-  act(-6,-24,1,{view:'front',pose:'reach',hat:HAT_SOFT,hair:'#e8e4dc',beard:true,shirt:'#5a4a3a',mood:2},'work')+`<rect x="-36" y="-24" width="72" height="6" fill="#8a5a34"/>`,'老師傅：這本書比我爺爺還老，要輕輕地補⋯');
- grp(1460,1580,50,80,'carry19',act(0,0,1,{...scribeO({hair:'#4a3424'}),view:'side',pose:'up2',mood:1,extra:`<g transform="translate(6,-44)"><rect x="-10" y="-8" width="20" height="8" fill="#f4ecd6" stroke-width="1.1"/><rect x="-9" y="-14" width="18" height="6" fill="#fbf8f0" stroke-width="1.1"/></g>`},'step'),'見習生：新的羊皮紙送到了！師傅說要先把手洗乾淨才能碰。');
+  act(-6,-24,1,{view:'front',pose:'reach',hat:HAT_SOFT,hair:'#e8e4dc',beard:true,shirt:'#5a4a3a',mood:2},'work')+`<rect x="-36" y="-24" width="72" height="6" fill="#8a5a34"/>`,'這本書比我爺爺還老，要輕輕地補⋯');
+ grp(1460,1580,50,80,'carry19',act(0,0,1,{...scribeO({hair:'#4a3424'}),view:'side',pose:'up2',mood:1,extra:`<g transform="translate(6,-44)"><rect x="-10" y="-8" width="20" height="8" fill="#f4ecd6" stroke-width="1.1"/><rect x="-9" y="-14" width="18" height="6" fill="#fbf8f0" stroke-width="1.1"/></g>`},'step'),'新的羊皮紙送到了！師傅說要先把手洗乾淨才能碰。');
  /* ---- 南：借還書櫃台、說故事角落、推書車、找書的人、書僮 ---- */
  grp(820,1800,210,90,'circ19',act(-50,-30,1,{...libO(),view:'front',pose:'reach',mood:1},'nod')+act(30,-30,1,{...libO({hair:'#c9853a',hs:2}),view:'front',pose:'hold',mood:2},'nod')+
   `<rect x="-100" y="-50" width="200" height="12" rx="2" fill="#a8703f"/><rect x="-96" y="-38" width="192" height="38" fill="#8a5a34"/><path d="M-86,-32 H86 V-8 H-86Z" fill="none" stroke="#6a4228" stroke-width="2.4"/>`+
   `<g transform="translate(-10,-50)"><rect x="-12" y="-6" width="24" height="6" fill="#2f4f8a" stroke-width="1"/><rect x="-10" y="-12" width="20" height="6" fill="#a8502e" stroke-width="1"/></g><g transform="translate(66,-50)"><path d="M-12,0 L-10,-5 H10 L12,0Z" fill="#f4ecd6"/></g>`+
-  act(118,6,-1,{view:'side',pose:'hold',hat:HAT_BERET,shirt:'#c99a3a',mood:3,extra:`<g transform="translate(12,-22)"><rect x="-6" y="-5" width="12" height="10" fill="#6a3f8a" stroke-width="1"/></g>`},'lean'),'館員：這本書已經逾期三個月囉⋯——貴族：我、我是看太慢了！');
+  act(118,6,-1,{view:'side',pose:'hold',hat:HAT_BERET,shirt:'#c99a3a',mood:3,extra:`<g transform="translate(12,-22)"><rect x="-6" y="-5" width="12" height="10" fill="#6a3f8a" stroke-width="1"/></g>`},'lean'),'這本書已經逾期三個月囉⋯——我、我是看太慢了！');
  grp(1650,1830,220,110,'story19',`<ellipse cx="10" cy="-6" rx="100" ry="26" fill="#c4704a" opacity=".85"/><ellipse cx="10" cy="-6" rx="86" ry="20" fill="none" stroke="#f0c94a" stroke-width="2" opacity=".8"/>`+
   `<g transform="translate(70,-20)"><path d="M-24,0 V-32 Q-24,-48 0,-48 Q24,-48 24,-32 V0Z" fill="#2f4f8a"/>${act(0,-6,-1,{view:'fq',pose:'hold',hat:-1,hs:0,hair:'#e8e4dc',beard:true,shirt:'#8e2630',mood:1,extra:`<g transform="translate(-10,-18)">${openB(0,0,'#c99a3a')}</g>`},'nod')}<rect x="-20" y="-16" width="40" height="16" rx="3" fill="#2f4f8a"/></g>`+
-  [[-70,-2,'back'],[-40,-14,'bq'],[-10,0,'back'],[20,-12,'bq']].map(([x,y,v],i)=>T(x,y,.78,kid({view:v,pose:'crouch',hat:-1,mood:1,shirt:pk(['#d8413a','#f5d34a','#4f86c4','#6fc06a'])}))).join(''),'老爺爺：⋯於是勇敢的騎士打開了城堡的大門——小朋友：然後呢然後呢？');
- grp(1150,1760,110,70,'push19',act(-30,0,1,{...libO(),view:'side',pose:'reach',mood:1},'step')+T(26,0,1,bcart()),'館員：還回來的書要一本一本放回原位⋯這本是放哪裡的來著？');
- grp(1430,1980,50,80,'seek19',act(0,0,-1,{view:'fq',pose:'hold',hat:HAT_TIARA,hs:3,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')+`<g transform="translate(12,-24)"><rect x="-5" y="-8" width="10" height="13" fill="#fbf6ea" stroke-width="1"/><path d="M-3,-4 h6 M-3,-1 h6 M-3,2 h4" fill="none" stroke="#8a7f68" stroke-width=".8"/></g>`},'nod'),'小姐：「龍」的書應該在哪一排？我已經繞了三圈了⋯');
- grp(1320,2070,40,80,'page19',act(0,0,-1,{view:'fq',pose:'hold',hat:-1,hs:1,hair:'#4a3424',shirt:'#3f6a4a',top:'long',bottom:'pants',pants:'#3a3a40',mood:1,s:.9,extra:`<g transform="translate(13,-20)"><circle cx="0" cy="0" r="4" fill="none" stroke="#c99a3a" stroke-width="1.6"/><path d="M2,3 V9 H4" fill="none" stroke="#c99a3a" stroke-width="1.6"/></g>`},'nod'),'書僮：圖書館到了！要小聲喔，不然館長會「噓」你。');
- grp(960,2030,70,80,'pair19',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_SOFT,shirt:'#4a3a6a',mood:2,extra:`<g transform="translate(12,-22)"><rect x="-6" y="-5" width="12" height="10" fill="#8e2630" stroke-width="1"/></g>`},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:-1,shirt:'#1f5f6a',mood:1},'lean'),'學者：這本書的結局我不能說⋯——朋友：拜託告訴我嘛！');
+  [[-70,-2,'back'],[-40,-14,'bq'],[-10,0,'back'],[20,-12,'bq']].map(([x,y,v],i)=>T(x,y,.78,kid({view:v,pose:'crouch',hat:-1,mood:1,shirt:pk(['#d8413a','#f5d34a','#4f86c4','#6fc06a'])}))).join(''),'⋯於是勇敢的騎士打開了城堡的大門——然後呢然後呢？');
+ grp(1150,1760,110,70,'push19',act(-30,0,1,{...libO(),view:'side',pose:'reach',mood:1},'step')+T(26,0,1,bcart()),'還回來的書要一本一本放回原位⋯這本是放哪裡的來著？');
+ grp(1430,1980,50,80,'seek19',act(0,0,-1,{view:'fq',pose:'hold',hat:HAT_TIARA,hs:3,shirt:'#7aa8c4',mood:3,extra:gown('#7aa8c4')+`<g transform="translate(12,-24)"><rect x="-5" y="-8" width="10" height="13" fill="#fbf6ea" stroke-width="1"/><path d="M-3,-4 h6 M-3,-1 h6 M-3,2 h4" fill="none" stroke="#8a7f68" stroke-width=".8"/></g>`},'nod'),'「龍」的書應該在哪一排？我已經繞了三圈了⋯');
+ grp(1320,2070,40,80,'page19',act(0,0,-1,{view:'fq',pose:'hold',hat:-1,hs:1,hair:'#4a3424',shirt:'#3f6a4a',top:'long',bottom:'pants',pants:'#3a3a40',mood:1,s:.9,extra:`<g transform="translate(13,-20)"><circle cx="0" cy="0" r="4" fill="none" stroke="#c99a3a" stroke-width="1.6"/><path d="M2,3 V9 H4" fill="none" stroke="#c99a3a" stroke-width="1.6"/></g>`},'nod'),'圖書館到了！要小聲喔，不然館長會「噓」你。');
+ grp(960,2030,70,80,'pair19',act(-14,0,1,{view:'side',pose:'hold',hat:HAT_SOFT,shirt:'#4a3a6a',mood:2,extra:`<g transform="translate(12,-22)"><rect x="-6" y="-5" width="12" height="10" fill="#8e2630" stroke-width="1"/></g>`},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:-1,shirt:'#1f5f6a',mood:1},'lean'),'這本書的結局我不能說⋯——拜託告訴我嘛！');
  /* 2026-11-21 使用者：人、桌椅、佈景再多 0.5 倍 → 多幾組人、小圓桌、植物、矮書架 */
- grp(1010,720,50,90,'step19',`<path d="M-14,0 L-6,-40 M10,0 L4,-40 M-12,-12 H8 M-9,-26 H6" fill="none" stroke="${OL}" stroke-width="4"/><path d="M-14,0 L-6,-40 M10,0 L4,-40 M-12,-12 H8 M-9,-26 H6" fill="none" stroke="#a8703f" stroke-width="2.4"/>`+act(-2,-40,1,{view:'back',pose:'up2',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#3f6a4a',mood:1},'step'),'老館員：（站在小梯子上）把這本放回最上層⋯好，不要往下看、不要往下看。');
- grp(1470,714,60,80,'pull19',T(-12,0,.82,kid({view:'bq',pose:'up',hat:-1,mood:1,shirt:'#f5d34a'}))+act(18,0,-1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:2,extra:gown('#7aa8c4')},'nod'),'媽媽：只能借三本喔。——小朋友：那這本、這本、這本、還有這本⋯');
- grp(1120,1180,50,80,'look19',act(0,0,1,{view:'bq',pose:'up',hat:HAT_SOFT,shirt:'#1f5f6a',mood:1,extra:robe('#1f5f6a')},'nod'),'學者：（抬頭看螺旋梯）上面那層好像有一本我找了十年的書⋯');
- grp(1390,1180,60,80,'chat19',act(-14,0,1,{view:'side',pose:'hold',hat:-1,hs:1,shirt:'#c99a3a',mood:1},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#2f4f8a',mood:3},'lean'),'學生：（小聲）你也在找「龍」的書？——另一個：剛剛被一位小姐借走了！');
- grp(1700,1220,80,80,'lect19',lectern({hair:'#2f2f3a',mood:1}),'抄寫員：畫插圖最好玩了，這條龍的鱗片我要畫一百片！');
- grp(1840,1430,50,80,'ink19g',act(0,0,-1,{...scribeO({hair:'#c9853a'}),view:'fq',pose:'hold',mood:2},'nod'),'見習生：師傅說墨水要慢慢磨，磨太快字會變醜⋯');
- grp(1360,1830,130,80,'rtbl19',roundTbl({hat:-1,hs:2,shirt:'#b8667a',an:'nod'},{hat:HAT_SOFT,shirt:'#3a2e4a'},`<g transform="translate(-6,-34)">${openB(0,0,'#3f6a4a')}</g>`),'貴婦人：這本詩集借你看——學者：謝謝，我會小心不折到角。');
- grp(700,2010,130,80,'rtbl19',roundTbl({hat:-1,shirt:'#3f6a4a',an:'nod'},{hat:HAT_TIARA,hs:4,shirt:'#d98a9a'},`<g transform="translate(-4,-34)"><rect x="-7" y="-5" width="14" height="5" fill="#2f4f8a" stroke-width="1"/></g>`),'小朋友：（一起看故事書）然後公主自己打敗了龍！——另一個：好帥！');
- grp(1540,2050,130,80,'rtbl19',roundTbl({hat:HAT_BERET,shirt:'#a8502e',an:'nod'},{hat:-1,hs:0,hair:'#e8e4dc',beard:true,shirt:'#4a3a6a'}),'老爺爺：年輕人，這本書我年輕時也讀過喔。——貴族：真的嗎？結局是什麼？——老爺爺：忘了。');
- grp(1100,1960,60,80,'walk19',act(-12,0,1,{...maidO(),view:'side',pose:'reach',mood:1,extra:`<g transform="translate(14,-26)"><rect x="-8" y="-4" width="16" height="4" fill="#8e2630" stroke-width="1"/><rect x="-7" y="-8" width="14" height="4" fill="#2f4f8a" stroke-width="1"/></g>`},'step'),'女僕：館長的下午茶，還有⋯三本要還的書。');
+ grp(1010,720,50,90,'step19',`<path d="M-14,0 L-6,-40 M10,0 L4,-40 M-12,-12 H8 M-9,-26 H6" fill="none" stroke="${OL}" stroke-width="4"/><path d="M-14,0 L-6,-40 M10,0 L4,-40 M-12,-12 H8 M-9,-26 H6" fill="none" stroke="#a8703f" stroke-width="2.4"/>`+act(-2,-40,1,{view:'back',pose:'up2',hat:-1,hs:0,hair:'#c9c4bc',shirt:'#3f6a4a',mood:1},'step'),'（站在小梯子上）把這本放回最上層⋯好，不要往下看、不要往下看。');
+ grp(1470,714,60,80,'pull19',T(-12,0,.82,kid({view:'bq',pose:'up',hat:-1,mood:1,shirt:'#f5d34a'}))+act(18,0,-1,{view:'side',pose:'hold',hat:HAT_TIARA,hs:2,shirt:'#7aa8c4',mood:2,extra:gown('#7aa8c4')},'nod'),'只能借三本喔。——那這本、這本、這本、還有這本⋯');
+ grp(1120,1180,50,80,'look19',act(0,0,1,{view:'bq',pose:'up',hat:HAT_SOFT,shirt:'#1f5f6a',mood:1,extra:robe('#1f5f6a')},'nod'),'（抬頭看螺旋梯）上面那層好像有一本我找了十年的書⋯');
+ grp(1390,1180,60,80,'chat19',act(-14,0,1,{view:'side',pose:'hold',hat:-1,hs:1,shirt:'#c99a3a',mood:1},'nod')+act(16,0,-1,{view:'side',pose:'stand',hat:HAT_BERET,shirt:'#2f4f8a',mood:3},'lean'),'（小聲）你也在找「龍」的書？——剛剛被一位小姐借走了！');
+ grp(1700,1220,80,80,'lect19',lectern({hair:'#2f2f3a',mood:1}),'畫插圖最好玩了，這條龍的鱗片我要畫一百片！');
+ grp(1840,1430,50,80,'ink19g',act(0,0,-1,{...scribeO({hair:'#c9853a'}),view:'fq',pose:'hold',mood:2},'nod'),'師傅說墨水要慢慢磨，磨太快字會變醜⋯');
+ grp(1360,1830,130,80,'rtbl19',roundTbl({hat:-1,hs:2,shirt:'#b8667a',an:'nod'},{hat:HAT_SOFT,shirt:'#3a2e4a'},`<g transform="translate(-6,-34)">${openB(0,0,'#3f6a4a')}</g>`),'這本詩集借你看——謝謝，我會小心不折到角。');
+ grp(700,2010,130,80,'rtbl19',roundTbl({hat:-1,shirt:'#3f6a4a',an:'nod'},{hat:HAT_TIARA,hs:4,shirt:'#d98a9a'},`<g transform="translate(-4,-34)"><rect x="-7" y="-5" width="14" height="5" fill="#2f4f8a" stroke-width="1"/></g>`),'（一起看故事書）然後公主自己打敗了龍！——好帥！');
+ grp(1540,2050,130,80,'rtbl19',roundTbl({hat:HAT_BERET,shirt:'#a8502e',an:'nod'},{hat:-1,hs:0,hair:'#e8e4dc',beard:true,shirt:'#4a3a6a'}),'年輕人，這本書我年輕時也讀過喔。——真的嗎？結局是什麼？——忘了。');
+ grp(1100,1960,60,80,'walk19',act(-12,0,1,{...maidO(),view:'side',pose:'reach',mood:1,extra:`<g transform="translate(14,-26)"><rect x="-8" y="-4" width="16" height="4" fill="#8e2630" stroke-width="1"/><rect x="-7" y="-8" width="14" height="4" fill="#2f4f8a" stroke-width="1"/></g>`},'step'),'館長的下午茶，還有⋯三本要還的書。');
  [[1040,1700],[1470,1720],[1840,1240],[660,1240]].forEach(([x,y])=>add(x,y,40,62,'plant19',plant(),{sh:.7}));
  [[1100,1380],[1410,1420]].forEach(([x,y])=>add(x,y,88,118,'shelfS19',shelfS(),{sh:.8}));
  [[1300,760],[1180,1800],[640,1120],[1880,1990],[1260,2010]].forEach(([x,y])=>add(x,y,28,24,'stool19',stool(),{sh:.6}));
@@ -482,23 +482,23 @@ function structuresX(){const Y1=H.SCENES[N].y1+20;
   for(const [a,b] of runs){for(let y0=a;y0<b;y0+=120){const y1=b-y0<170?b:y0+120;const sp=add(wx,y1,30,X19.WH+(y1-y0),'pwall19',X19.wallSeg(y1-y0,y1===b),{mark:false});sp.y=y1}mk(wx-18,a,wx+18,b)}
   for(const [a,b] of GAPS){const sp=add(wx,b,30,X19.WH+(b-a),'arch19',X19.lintel(b-a),{mark:false});sp.y=b}}
  /* ---- 西：地圖室 ---- */
- grp(430,930,160,160,'mapStand19',X19.mapStand(),'老學者：這條紅線是去海島港口的航線——後面的同學，不要在地圖上畫鬍子！');
- occFix(grp(425,1300,140,90,'drawer19',X19.drawer(),'學者：第三格是山，第四格是海⋯咦，怎麼拉出來一張菜單？'),8,184);
- occFix(grp(425,1690,150,80,'sand19',X19.sandbox(),'小朋友：這座小城堡就是我們的城堡嗎？——另一個：那我家在哪裡？我要插一支旗子！'),3,228);
- grp(340,1110,70,80,'argueG19',X19.G.argue(),'學生：從這裡走比較近！——另一個：可是那邊是海耶！');
- grp(525,1130,50,90,'rollsG19',X19.G.rolls(),'見習生：館長說一次搬完⋯哎呀，又掉了一卷！');
- grp(330,1480,40,60,'upsideG19',X19.G.upside(),'小朋友：咦？地圖上的海怎麼在天上？');
- grp(525,1480,70,80,'northG19',X19.G.north(),'老學者：記住喔，地圖的上面就是北方。——小朋友：那我轉過來，北方也會跟著轉嗎？');
- grp(530,1930,40,80,'explorerG19',X19.G.explorer(),'探險家：地圖借好了、乾糧帶好了——出發去找沒人去過的地方！');
+ grp(430,930,160,160,'mapStand19',X19.mapStand(),'這條紅線是去海島港口的航線——後面的同學，不要在地圖上畫鬍子！');
+ occFix(grp(425,1300,140,90,'drawer19',X19.drawer(),'第三格是山，第四格是海⋯咦，怎麼拉出來一張菜單？'),8,184);
+ occFix(grp(425,1690,150,80,'sand19',X19.sandbox(),'這座小城堡就是我們的城堡嗎？——那我家在哪裡？我要插一支旗子！'),3,228);
+ grp(340,1110,70,80,'argueG19',X19.G.argue(),'從這裡走比較近！——可是那邊是海耶！');
+ grp(525,1130,50,90,'rollsG19',X19.G.rolls(),'館長說一次搬完⋯哎呀，又掉了一卷！');
+ grp(330,1480,40,60,'upsideG19',X19.G.upside(),'咦？地圖上的海怎麼在天上？');
+ grp(525,1480,70,80,'northG19',X19.G.north(),'記住喔，地圖的上面就是北方。——那我轉過來，北方也會跟著轉嗎？');
+ grp(530,1930,40,80,'explorerG19',X19.G.explorer(),'地圖借好了、乾糧帶好了——出發去找沒人去過的地方！');
  /* ---- 東：印刷工坊 ---- */
- grp(2075,940,200,170,'press19',X19.press(),'印刷師傅：拍墨、放紙、用力一拉——好，一張新的書頁印好了！');
- occFix(grp(2050,1320,120,150,'paper19s',X19.papers(),'學徒：這些紙都要印成書⋯師傅，今天印得完嗎？'),20,195);
- occFix(grp(2040,1720,130,180,'typeC19',X19.typeCab(),'學徒：（在梯子上）「龍」字在最上面那格⋯找到了！'),0,158);
- grp(1965,1100,40,70,'inkyG19',X19.G.inky(),'學徒：我、我的鼻子怎麼了？大家為什麼一直笑？');
- grp(2185,1110,50,90,'tallG19',X19.G.tall(),'學徒：（抱著好高一疊紙）前面有人嗎？我什麼都看不到——');
- grp(1960,1500,50,90,'checkG19',X19.G.check(),'老師傅：（把紙舉起來）墨色均勻、字也沒有歪⋯嗯，這張可以！');
- grp(2185,1500,80,80,'teaG19',X19.G.tea(),'女僕：師傅，您的熱茶。——師傅：謝謝，手上都是墨，我用嘴巴喝就好⋯');
- grp(2080,1950,40,60,'posterG19',X19.G.poster(),'小朋友：快看！新印好的說故事會海報，我要拿去給館長！');
+ grp(2075,940,200,170,'press19',X19.press(),'拍墨、放紙、用力一拉——好，一張新的書頁印好了！');
+ occFix(grp(2050,1320,120,150,'paper19s',X19.papers(),'這些紙都要印成書⋯師傅，今天印得完嗎？'),20,195);
+ occFix(grp(2040,1720,130,180,'typeC19',X19.typeCab(),'（在梯子上）「龍」字在最上面那格⋯找到了！'),0,158);
+ grp(1965,1100,40,70,'inkyG19',X19.G.inky(),'我、我的鼻子怎麼了？大家為什麼一直笑？');
+ grp(2185,1110,50,90,'tallG19',X19.G.tall(),'（抱著好高一疊紙）前面有人嗎？我什麼都看不到——');
+ grp(1960,1500,50,90,'checkG19',X19.G.check(),'（把紙舉起來）墨色均勻、字也沒有歪⋯嗯，這張可以！');
+ grp(2185,1500,80,80,'teaG19',X19.G.tea(),'師傅，您的熱茶。——謝謝，手上都是墨，我用嘴巴喝就好⋯');
+ grp(2080,1950,40,60,'posterG19',X19.G.poster(),'快看！新印好的說故事會海報，我要拿去給館長！');
  /* 角落的植物、小凳子 */
  [[300,780],[570,1580],[2200,780],[1940,1880]].forEach(([x,y])=>add(x,y,40,62,'plant19',plant(),{sh:.7}));
  [[320,2060],[2200,2060]].forEach(([x,y])=>add(x,y,48,34,'chest19',chest(),{sh:.6}));
