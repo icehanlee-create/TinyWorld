@@ -701,7 +701,7 @@ function guide(){const fx=document.getElementById('fx');if(!fx)return false;busy
 /* 第 22 關的彩蛋包一層：點攤位 → 大姊帶路（去過之後：畫面移到步道口） */
 let wrapped=null;
 function wrap(){const cur=H.TAPHOOKS[FROM];if(cur&&cur===wrapped)return;const prev=cur;
- wrapped=(x,y)=>{if(Math.abs(x-BOOTH.x)<=58&&y<=BOOTH.y+8&&y>=BOOTH.y-100&&(H.canFind(N)||H.isFound(N))){
+ wrapped=(x,y)=>{if(Math.abs(x-BOOTH.x)<=58&&y<=BOOTH.y+8&&y>=BOOTH.y-100&&(H.canFind(N)||H.isFound(N))&&!(H.lock20&&H.lock20(N))){
    if(busy)return true;
    if(atHead()){try{H.tweenTo(H.view().s,EX.x+30,EX.y-40,700)}catch(_){}H.toast('天文社的同學：大姊已經在北邊的登山步道口等你囉！',2400);return true}
    guide();return true}

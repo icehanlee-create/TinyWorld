@@ -91,7 +91,8 @@ const BODY=c=>`<path d="M-8,-5 Q-9,-17 0,-18 Q9,-17 8,-5 Q0,-2 -8,-5Z" fill="${c
 /* ---------- 服裝：依場景換穿著（OUTFITS[關卡]，例如海島清涼、雪山保暖） ---------- */
 const OUTFITS={};let DR=null; /* 依場景換穿著：各關檔案自己設定 OUTFITS[關卡] */
 function outfitOf(o){if(o._of)return o;const F=OUTFITS[SCN];o={...o,_of:1};return F&&!o.plain?F(o):o}
-function dressStart(o,sk,sh,pa){DR={top:o.top,bottom:o.bottom,sk,sh,pa,aloha:o.aloha,scarf:o.scarf,mitts:o.mitts,boots:o.boots,kim:o.kim,obi:o.obi,pat:o.pat}}
+function dressStart(o,sk,sh,pa){DR={top:o.top,bottom:o.bottom,sk,sh,pa,aloha:o.aloha,scarf:o.scarf,mitts:o.mitts,boots:o.boots,kim:o.kim,obi:o.obi,pat:o.pat,belt:o.belt}}
+/* 2026-12-03 使用者：忍者的腰帶要畫在腰上（身體的一部分），不能蓋住手和頭巾的緞帶 → o.belt＝腰帶顏色（原本用 extra 畫在最上層） */
 /* 和服（top:'kimono'；kim＝樣式 'A' 振袖／'B' 浴衣／'C' 羽織、obi＝腰帶色、pat＝花紋色；腳只露出白足袋＋木屐） */
 const KIMSLV={A:[4.2,7.5],B:[3.4,4.6],C:[3.6,5]};
 function kimPat(c,st,pat){if(!pat)return '';if(st==='B')return [-5,-1,3,7].map(x=>`<path d="M${x},-17 V-2" fill="none" stroke="${pat}" stroke-width="1.3" opacity=".75"/>`).join('');
@@ -125,7 +126,7 @@ function bodyD(c){const T=DR&&DR.top;
   if(st==='C')g+=`<path d="M-9,-17 Q-10.4,-9 -10,-6.5 L-4.8,-6.5 L-3.6,-17.6Z M9,-17 Q10.4,-9 10,-6.5 L4.8,-6.5 L3.6,-17.6Z" fill="#4a4f5c" stroke-width="1.2"/><circle cx="-3.5" cy="-12" r="1" fill="#fbf6ea" stroke="none"/><circle cx="3.5" cy="-12" r="1" fill="#fbf6ea" stroke="none"/>`;
   return g}
  if(T==='coat')return `<path d="M-10,-4 Q-11.5,-18 0,-19.5 Q11.5,-18 10,-4 Q0,-1 -10,-4Z" fill="${c}"/><path d="M-9,-10 Q0,-8 9,-10 M0,-18 V-3" fill="none" stroke="${shade(c,-.25)}" stroke-width="1.1"/>`+(DR.scarf?`<path d="M-7.5,-19.5 Q0,-15.5 7.5,-19.5 L7.5,-16.5 Q0,-12.5 -7.5,-16.5Z" fill="${DR.scarf}" stroke-width="1.3"/><path d="M3,-15.5 l1.5,8 h3.5 l-2,-8.5" fill="${DR.scarf}" stroke-width="1.2"/>`:'');
- let s=BODY(c);if(T==='tee'&&DR.aloha)s+=[[-4,-12],[3,-14],[1,-8],[-3,-7],[5,-9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="${DR.aloha}" stroke="none"/>`).join('');return s}
+ let s=BODY(c);if(DR&&DR.belt)s+=`<path d="M-8.7,-11.6 Q0,-10.2 8.7,-11.6 L8.5,-8.6 Q0,-7.2 -8.5,-8.6Z" fill="${DR.belt}" stroke-width="1.1"/>`;if(T==='tee'&&DR.aloha)s+=[[-4,-12],[3,-14],[1,-8],[-3,-7],[5,-9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="${DR.aloha}" stroke="none"/>`).join('');return s}
 function chibi(o={}){o=outfitOf(o);
  const sk=o.skin||pk(SKIN),hr=o.hair||pk(HAIR),sh=o.shirt||pk(SHIRT),pa=o.pants||pk(PANTS);dressStart(o,sk,sh,pa);
  const hs=o.hs??ri(0,4),hat=o.hat??(r()<.4?ri(0,5):-1),arm=o.arm??ri(0,3);
@@ -163,7 +164,7 @@ function kid(o={}){o=outfitOf(o);
  const L={sk:o.skin||pk(SKIN),hr:o.hair||pk(HAIR),sh:o.shirt||pk(SHIRT),pa:o.pants||pk(PANTS),hs:o.hs??ri(0,4),hat:o.hat??(r()<.33?ri(0,5):-1)};
  const v=o.view||'side',p=o.pose||'stand';
  if(v==='fq'||v==='bq')return kidQ(o,L,v,p);
- if(v==='front')return chibi({skin:L.sk,hair:L.hr,shirt:L.sh,pants:L.pa,hs:L.hs,hat:L.hat,arm:o.arm??0,sit:p==='sit',beard:o.beard,mood:o.mood,top:o.top,bottom:o.bottom,aloha:o.aloha,scarf:o.scarf,mitts:o.mitts,boots:o.boots,kim:o.kim,obi:o.obi,pat:o.pat,_of:1})+(o.extra||'');
+ if(v==='front')return chibi({skin:L.sk,hair:L.hr,shirt:L.sh,pants:L.pa,hs:L.hs,hat:L.hat,arm:o.arm??0,sit:p==='sit',beard:o.beard,mood:o.mood,top:o.top,bottom:o.bottom,aloha:o.aloha,scarf:o.scarf,mitts:o.mitts,boots:o.boots,kim:o.kim,obi:o.obi,pat:o.pat,belt:o.belt,_of:1})+(o.extra||'');
  dressStart(o,L.sk,L.sh,L.pa);
  const legs=o.legs||p,cy=p==='crouch'?5:0,A=ARMS[v][p]||ARMS[v].stand;
  const s0=v==='side'?[-1,-14]:[-6,-14],s1=v==='side'?[1,-14]:[6,-14];

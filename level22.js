@@ -765,7 +765,7 @@ function guide(){const S=H.dbg.storySp(),g0=S&&S.giver,gel=g0&&document.querySel
 /* 第 21 關的彩蛋包一層：點海報木牌 → 阿伯帶路（每局開始時確認一次，不管哪個檔案先載入） */
 let wrapped=null;
 function wrap(){const cur=H.TAPHOOKS[FROM];if(cur&&cur===wrapped)return;const prev=cur;
- wrapped=(x,y)=>{if(Math.abs(x-POST.x)<=30&&y<=POST.y+8&&y>=POST.y-100&&(H.canFind(N)||H.isFound(N))){if(!busy)guide();return true}return prev?prev(x,y):false};
+ wrapped=(x,y)=>{if(Math.abs(x-POST.x)<=30&&y<=POST.y+8&&y>=POST.y-100&&(H.canFind(N)||H.isFound(N))&&!(H.lock20&&H.lock20(N))){if(!busy)guide();return true}return prev?prev(x,y):false};
  H.TAPHOOKS[FROM]=wrapped}
 H.NGHOOKS.push(sc=>{led=false;busy=false;if(H.isFound(N))open();else{E.w=0;E.h=0}if(sc===FROM)wrap()});
 wrap();
