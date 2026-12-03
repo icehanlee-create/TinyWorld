@@ -33,6 +33,13 @@ body.secret #joy{display:block}body.secret.pano #joy,body.secret.cine #joy,body:
 #secCard .row2{display:flex;gap:10px}#secCard .row2 .pbtn{flex:1;min-height:50px;font-size:17px}#secCard .row2 .sbtn{flex:1}
 #secCard .act:disabled{opacity:.5}
 .secHi{animation:secHi 1.2s ease-in-out infinite}@keyframes secHi{50%{opacity:.35}}
+#jumpBtn{position:absolute;right:16px;bottom:130px;width:78px;height:78px;z-index:7;border-radius:50%;background:#fffaf0;border:2.5px solid #2b2420;box-shadow:0 4px 0 #2b2420;display:none;touch-action:none;
+ font:800 19px/1 var(--ui,sans-serif);color:#2b2420;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
+#jumpBtn svg{width:30px;height:24px;display:block}
+#jumpBtn.on{transform:translateY(3px);box-shadow:0 1px 0 #2b2420}
+body.secret.hasJump #jumpBtn{display:flex}body.secret.pano #jumpBtn,body.secret.cine #jumpBtn,body:has(.overlay:not(.hide)) #jumpBtn,body:has(#ride.on) #jumpBtn,body:has(#curtain.on) #jumpBtn{visibility:hidden}
+#secDark{position:absolute;inset:0;z-index:4;pointer-events:none;display:none;transition:opacity .5s}
+body.secret.hasDark #secDark{display:block}body.secret.pano #secDark,body.secret.cine #secDark{opacity:0}
 `;document.head.appendChild(css);
 
 /* ---------- 搖桿（DOM，畫面左下角） ---------- */
@@ -49,8 +56,18 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 /* 電腦測試：方向鍵／WASD */
 const KEYS={};window.addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=1});window.addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=0});
 const keyVec=()=>{const x=(KEYS.arrowright||KEYS.d?1:0)-(KEYS.arrowleft||KEYS.a?1:0),y=(KEYS.arrowdown||KEYS.s?1:0)-(KEYS.arrowup||KEYS.w?1:0);const d=Math.hypot(x,y);return d?{x:x/d,y:y/d}:null};
-function placeJoy(){joy.style.bottom=(H.pads().b+12)+'px'}
+function placeJoy(){joy.style.bottom=(H.pads().b+12)+'px';jbtn.style.bottom=(H.pads().b+40)+'px'}
 window.addEventListener('resize',placeJoy);
+/* ---------- 跳躍鍵（2026-12-03 月夜屋頂秘境；C.jump 有設定的秘境才出現，畫面右下角） ---------- */
+let ACTIVE=null;   /* 現在正在玩的秘境（E） */
+const jbtn=document.createElement('div');jbtn.id='jumpBtn';
+jbtn.innerHTML='<svg viewBox="0 0 30 24"><path d="M3,20 Q15,-6 27,20" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-dasharray="3 3.4" stroke-linecap="round"/><path d="M22,14 L27,20 L20,21" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>跳';
+document.getElementById('app').appendChild(jbtn);
+jbtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jbtn.classList.add('on');if(ACTIVE&&ACTIVE.jump)ACTIVE.jump()});
+['pointerup','pointercancel','pointerleave'].forEach(k=>jbtn.addEventListener(k,()=>jbtn.classList.remove('on')));
+window.addEventListener('keydown',e=>{if(e.key===' '&&ACTIVE&&ACTIVE.jump&&document.body.classList.contains('hasJump')){e.preventDefault();ACTIVE.jump()}});
+/* ---------- 暗處的亮光圈（C.light 有設定的秘境才有）：螢幕上一層半透明暗色，主角和燈的位置挖出漸層的洞（CSS 遮罩，不用模糊濾鏡） ---------- */
+const dark=document.createElement('div');dark.id='secDark';document.getElementById('stage').appendChild(dark);
 
 /* ---------- 8 方位：5 張圖，往左的 3 個方位左右鏡像 ---------- */
 /* 0 東=side、1 東南=fq、2 南=front、3 西南=fq 鏡像、4 西=side 鏡像、5 西北=bq 鏡像、6 北=back、7 東北=bq */
@@ -61,6 +78,7 @@ function make(C){
  const E={C,how:C.how,rule:C.rule,homeBtn:C.homeBtn,homeNote:C.homeNote};SECRETS[C.n]=E;
  let on=false,raf=0,last=0,pano=false,card=null,cut=0,pausedAt=0,tipShown=false,cine=0;
  const P={x:C.start.x,y:C.start.y,dir:2,walk:false,ph:0,frame:-1,view:''};
+ const J={on:false,z:0,rot:0,t:0,T:.6,x0:0,y0:0,x1:0,y1:0,h:0,spin:0,sx:0,sy:0};   /* 跳躍中的狀態（C.jump） */
  let goalOn=false,all=[],real=[],FL=[],ent={},story=null,clv={story:null,bonus:null},arrowUntil=0,arrowT=null,occT=0,occKey='',farT=0;
  const LIDS=['secW','secF','secI','secD','secO','secS','secA'],L=()=>['secF','secI','secD','secO','secA'].map(id=>document.getElementById(id));
  /* 2026-11-21：好幾個秘境同時載入時（例：測試模式），圖層記上是哪個秘境的，別的秘境的 NGHOOKS 不會把它清掉 */
@@ -91,7 +109,7 @@ function make(C){
   placeClovers();return real};
 
  function reset(){stop(false);all=[];real=[];FL=C.flips;FL.forEach(h=>{h.open=false;h.hold=null;h.clover=null;const el=spEl(h.sp);if(el)el.style.display=''});
-  goalOn=false;clv={story:null,bonus:null};story={step:0,done:false};Object.keys(ent).forEach(k=>delete ent[k]);arrowUntil=0;P.x=C.start.x;P.y=C.start.y;P.dir=C.startDir??2;P.frame=-1;P.view='';
+  goalOn=false;clv={story:null,bonus:null};story={step:0,done:false};Object.keys(ent).forEach(k=>delete ent[k]);arrowUntil=0;P.x=C.start.x;P.y=C.start.y;P.dir=C.startDir??2;P.frame=-1;P.view='';J.on=false;J.z=0;J.rot=0;
   C.story&&C.story.reset&&C.story.reset(E)}
 
  /* ---- 幸運草：每局各藏一株在可翻開的東西底下（故事幸運草要完成小故事才翻得出來） ---- */
@@ -113,12 +131,15 @@ function make(C){
  /* 角色與動態人物（依 y 排先後） */
  function drawDyn(){const [,,lD]=L();const list=[{id:'P',x:P.x,y:P.y},...Object.entries(ent).filter(([,e])=>!e.gone).map(([id,e])=>({id,x:e.x,y:e.y}))].sort((a,b)=>a.y-b.y);
   const key=list.map(o=>o.id).join(',');if(lD.dataset.k!==key){lD.dataset.k=key;
-   lD.innerHTML=list.map(o=>o.id==='P'?`<g id="secP"></g>`:`<g id="secE-${o.id}"></g>`).join('');P.frame=-1;P.view='';Object.values(ent).forEach(e=>e.drawn=null)}
+   lD.innerHTML=list.map(o=>o.id==='P'?(C.jump?`<ellipse id="secPS" rx="11" ry="3.4" fill="#000" opacity="0" stroke="none"/>`:'')+`<g id="secP"></g>`:`<g id="secE-${o.id}"></g>`).join('');P.frame=-1;P.view='';Object.values(ent).forEach(e=>e.drawn=null)}
   for(const [id,e] of Object.entries(ent)){if(e.gone)continue;const el=document.getElementById('secE-'+id);if(!el)continue;
    const art=(e._a||(e._a=e.art()))+(e.bub?bubble(e.bub,e.bh||-74):'');if(e.drawn!==art){el.innerHTML=art;e.drawn=art}el.setAttribute('transform',`translate(${f(e.x)},${f(e.y)})${e.fl?' scale(-1,1)':''}`)}
-  const pe=document.getElementById('secP');if(!pe)return;const [v,fl]=DIRV[P.dir],fr=P.walk?(Math.floor(P.ph*7)%2):-1,k=v+fl+fr;
+  const pe=document.getElementById('secP');if(!pe)return;const [v,fl]=DIRV[P.dir],fr=J.on&&J.spin?'j':P.walk?(Math.floor(P.ph*7)%2):-1,k=v+fl+fr;
   if(P.view!==k){P.view=k;pe.innerHTML=C.playerArt(v,fr)}
-  pe.setAttribute('transform',`translate(${f(P.x)},${f(P.y-(P.walk&&fr?1.6:0))})${fl<0?' scale(-1,1)':''}`)}
+  /* 跳的時候：往上抬 z、翻一圈（rot，繞身體中間）；地上留影子 */
+  const z=J.on?J.z:0,rot=J.on?J.rot:0;
+  pe.setAttribute('transform',`translate(${f(P.x)},${f(P.y-z-(P.walk&&fr===1?1.6:0))})${fl<0?' scale(-1,1)':''}${rot?` rotate(${f(rot)} 0 ${-(C.jump&&C.jump.cy||24)})`:''}`);
+  const ps=document.getElementById('secPS');if(ps){if(J.on){const q=Math.max(.45,1-z/120);ps.setAttribute('cx',f(J.sx));ps.setAttribute('cy',f(J.sy));ps.setAttribute('rx',f(11*q));ps.setAttribute('ry',f(3.4*q));ps.setAttribute('opacity',f(.32*q))}else if(ps.getAttribute('opacity')!=='0')ps.setAttribute('opacity','0')}}
  /* 頭上的想念泡泡（2026-11-11 改成和主線一樣的 B）：'' 不畫；♥ 畫愛心；其他就畫「下一步要找的」 */
  const bubble=(t,y)=>{if(!t)return '';if(t==='♥')return H.qThink(H.QHEART,16,16,y-6);
   return H.qMark(y-6)}; /* 2026-11-11 使用者選 C：故事角色只顯示驚嘆號徽章，不畫要找的東西 */
@@ -158,9 +179,43 @@ function make(C){
  E.resetMovers=()=>{for(const m of MV){m.x=m.x0;m.y=m.y0;m.t=0;m.st=undefined;m.stT=undefined;m.spF=undefined}};
  /* ---- 主迴圈 ---- */
  const busy=()=>!H.game().running||!!document.querySelector('.overlay:not(.hide)')||document.getElementById('ride').classList.contains('on')||document.getElementById('curtain').classList.contains('on')||!!card||cut>0||cine>0;
+ /* ---- 跳（2026-12-03 月夜屋頂）：C.jump={max,margin,hop,T,h,cy,far,land} ----
+    朝主角面對的方向找：先遇到「不能走的地形」（巷子）→ 再遇到能站的地方 → 跳過去（翻一圈）；
+    太遠找不到落腳處 → 原地小跳＋提示；前面沒有巷子 → 往前小跳一步。中途撞到不能穿過的東西（solids）不跳過去。 */
+ const DUV=[[1,0],[.7071,.7071],[0,1],[-.7071,.7071],[-1,0],[-.7071,-.7071],[0,-1],[.7071,-.7071]];
+ function tryJump(){if(!C.jump||J.on||busy()||pano||!on)return;const cfg=C.jump,[ux,uy]=DUV[P.dir],st=5;
+  let gap=-1,land=null,hitSolid=false;
+  for(let d=st;d<=cfg.max;d+=st){const x=P.x+ux*d,y=P.y+uy*d;
+   if(!C.terrain(x,y)){if(gap<0)gap=d;continue}
+   if(solid(x,y,4)){hitSolid=true;break}
+   if(gap>=0){/* 落腳處再往前一點，才不會踩在屋簷邊上 */
+    for(const m_ of [cfg.margin||16,8,0]){const dd=Math.min(cfg.max+(cfg.margin||16),d+m_),lx=P.x+ux*dd,ly=P.y+uy*dd;if(walkable(lx,ly)){land={x:lx,y:ly};break}}
+    break}}
+  if(!land&&gap<0&&!hitSolid){const d=cfg.hop||44,lx=P.x+ux*d,ly=P.y+uy*d;if(walkable(lx,ly)&&C.terrain(P.x+ux*d/2,P.y+uy*d/2))land={x:lx,y:ly,small:1}}
+  const big=land&&!land.small;
+  Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:land?land.x:P.x,y1:land?land.y:P.y,T:big?(cfg.T||.62):.34,h:big?(cfg.h||46):(land?20:14),spin:big?1:0,rot:0,z:0});
+  P.walk=false;try{H.tone(big?520:440,.08,'triangle',.06);if(big)H.tone(780,.1,'triangle',.05,.1)}catch(_){}
+  if(!land&&gap>=0){const t=performance.now();if(t-farT>1200){farT=t;H.toast(cfg.far||'太遠了，跳不過去⋯換個地方試試',1600)}}}
+ E.jump=tryJump;E.jumping=()=>J.on;
+ function jumpTick(dt){J.t+=dt;const k=Math.min(1,J.t/J.T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  P.x=J.x0+(J.x1-J.x0)*e;P.y=J.y0+(J.y1-J.y0)*e;J.z=Math.sin(Math.PI*k)*J.h;J.rot=J.spin?360*e:0;J.sx=P.x;J.sy=P.y;
+  if(k>=1){J.on=false;J.z=0;J.rot=0;P.view='';if(J.spin){dust(P.x,P.y);try{H.tone(220,.08,'sine',.06)}catch(_){}if(C.jump.land)C.jump.land(P,E)}}}
+ function dust(x,y){const [,,,,lA]=L();if(!lA)return;const g=document.createElementNS(NSv,'g');g.setAttribute('stroke','none');lA.appendChild(g);const t0=performance.now();
+  const st=t=>{const k=Math.min(1,(t-t0)/420);let s='';for(let i=0;i<5;i++){const a=Math.PI*(.85+i*.075)*(i%2?1:-1)+(i%2?0:Math.PI),dx=Math.cos(a)*(6+k*20)*(i%2?1:-1),dy=-Math.abs(Math.sin(a))*k*8;
+    s+=`<circle cx="${f(x+dx)}" cy="${f(y+dy)}" r="${f(3.2*(1-k*.4))}" fill="#e8e2d4" opacity="${f(.8*(1-k))}"/>`}g.innerHTML=s;if(k<1)requestAnimationFrame(st);else g.remove()};requestAnimationFrame(st)}
+ /* ---- 亮光圈：C.light={r,dark,color,lights:()=>[{x,y,r}]}（主角＋畫面內的燈） ---- */
+ let lightKey='';
+ function lightTick(){if(!C.light)return;const v=H.view(),L_=C.light,R=L_.r*v.s;
+  const pts=[{x:P.x*v.s+v.tx,y:(P.y-(J.on?J.z:0)-26)*v.s+v.ty,r:R}];
+  if(L_.lights){const sc=H.scr();for(const l of L_.lights()){const x=l.x*v.s+v.tx,y=l.y*v.s+v.ty,r=l.r*v.s;if(x>-r&&x<sc.w+r&&y>-r&&y<sc.h+r)pts.push({x,y,r});if(pts.length>=7)break}}
+  const key=pts.map(p=>(p.x|0)+','+(p.y|0)+','+(p.r|0)).join(';');if(key===lightKey)return;lightKey=key;
+  const m=pts.map(p=>`radial-gradient(circle at ${p.x|0}px ${p.y|0}px, transparent ${(p.r*.42)|0}px, rgba(0,0,0,.55) ${(p.r*.72)|0}px, #000 ${p.r|0}px)`).join(',');
+  dark.style.background=L_.color||'rgba(6,10,28,.6)';dark.style.webkitMaskImage=m;dark.style.maskImage=m;
+  const comp=pts.map(()=>'source-in').join(','),comp2=pts.map(()=>'intersect').join(',');dark.style.webkitMaskComposite=comp;dark.style.maskComposite=comp2}
  function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!on)return;
   let vx=JV.x,vy=JV.y;const kv=keyVec();if(kv){vx=kv.x;vy=kv.y}const m=Math.hypot(vx,vy);
-  if(busy()||pano||m<.15){P.walk=false}else{
+  if(J.on){P.walk=false;jumpTick(dt)}
+  else if(busy()||pano||m<.15){P.walk=false}else{
    const sp=C.speed*Math.min(1,m),ux=vx/m,uy=vy/m,nx=P.x+ux*sp*dt,ny=P.y+uy*sp*dt;
    if(walkable(nx,ny)){P.x=nx;P.y=ny}else if(walkable(nx,P.y)){P.x=nx}else if(walkable(P.x,ny)){P.y=ny}else{P.bump=(P.bump||0)+dt}
    P.dir=dirOf(ux,uy);P.walk=true;P.ph+=dt}
@@ -168,7 +223,7 @@ function make(C){
   moveMovers(dt);
   if(C.tick&&!busy())C.tick(dt,P,E);
   if(goalOn&&!busy())goalTick();
-  drawDyn();if(!pano&&!cine)cam(false);
+  drawDyn();if(!pano&&!cine)cam(false);lightTick();
   if(t-occT>90||(P.walk&&occKey)){occT=t;occlude()}
   if(t-(P.animT||0)>400){P.animT=t;H.updAnim()}
   if(arrowUntil)arrow(t)}
@@ -180,10 +235,10 @@ function make(C){
   if(bd<REACH*.8&&!g.dataset.near){g.dataset.near=1;arrowUntil=Math.min(arrowUntil,t+1200)}}
  E.hint=()=>{const left=real.filter(o=>!o.found).length;if(!left&&goalOn){arrowUntil=performance.now()+15000;const g=document.getElementById('secArr');if(g)g.remove();return true}if(!left)return false;arrowUntil=performance.now()+(left<=3?15000:9000);/* 剩 3 個以下箭頭顯示 15 秒 */const g=document.getElementById('secArr');if(g)g.remove();return true};
 
- E.start=()=>{layers();on=true;placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
+ E.start=()=>{layers();on=true;ACTIVE=E;J.on=false;J.z=0;J.rot=0;lightKey='';document.body.classList.toggle('hasJump',!!C.jump);document.body.classList.toggle('hasDark',!!C.light);placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
   if(!tipShown){tipShown=true;let seen=false;try{seen=!!localStorage.getItem('townhunt-secret-tip')}catch(_){}if(!seen&&!joy.querySelector('.jt'))joy.insertAdjacentHTML('beforeend','<div class="jt">按住拖曳，走路</div>')}
   cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop)};
- function stop(hard=true){on=false;cancelAnimationFrame(raf);closeCard(true);if(hard){clearLayers();setPano(false,true)}}
+ function stop(hard=true){on=false;if(ACTIVE===E){ACTIVE=null;document.body.classList.remove('hasJump','hasDark')}J.on=false;cancelAnimationFrame(raf);closeCard(true);if(hard){clearLayers();setPano(false,true)}}
  H.NGHOOKS.push(sc=>{if(sc!==C.n)stop(true)});
 
  /* 2026-11-11：鏡頭拉遠前先拿掉 will-change，不然 iPhone 要把放大時畫好的整張高解析度圖層留在記憶體，Safari 會當掉重新載入（玩家說「從關卡跳出去」） */
@@ -299,7 +354,7 @@ function make(C){
 
  /* 測試用 */
  H.dbg.secret=H.dbg.secret||{};H.dbg.secret[C.n]={E,P,all:()=>all,real:()=>real,flips:()=>FL,story:()=>story,clv:()=>clv,ent:()=>ent,
-  joy:(x,y)=>{JV.x=x;JV.y=y},set:(x,y)=>{P.x=x;P.y=y;cam(true);drawDyn()},tap:(x,y)=>E.tap(x,y),card:()=>card,walkable,solid,
+  joy:(x,y)=>{JV.x=x;JV.y=y},jump:()=>tryJump(),J,dir:d=>{P.dir=d;P.view=''},set:(x,y)=>{P.x=x;P.y=y;cam(true);drawDyn()},tap:(x,y)=>E.tap(x,y),card:()=>card,walkable,solid,
   screen:(x,y)=>{const v=H.view(),r=document.getElementById('stage').getBoundingClientRect();return [r.left+x*v.s+v.tx,r.top+y*v.s+v.ty]}};
  return E}
 H.SECRET={make,REACH,ZOOM};

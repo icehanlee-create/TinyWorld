@@ -39,6 +39,9 @@ addLevel({n:101,secret:true,home:5,per:3,title:'海上秘境．復活島',pre:'s
 /* 2026-11-21 秘境：樹籬迷宮（入口在第 18 關宮廷院西邊高綠籬牆的小缺口，宮廷院 2 星後小男孩會探頭；過場 RIDES.maze102；全部寫在 level102.js） */
 addLevel({n:102,secret:true,home:18,needStars:2,per:3,title:'秘境．樹籬迷宮',pre:'secret.js',file:'level102.js',c:[1390,2170],map:{x:100,y:198,ic:'🌿',name:'樹籬迷宮'},next:{btn:'鑽進樹籬迷宮',had:'綠籬牆的小缺口隨時可以鑽進去',fresh:'小男孩在綠籬的小缺口等你',ride:'maze102'},
  hint:['宮廷院西邊那面高高的綠籬牆，偶爾會沙沙作響⋯好像有人躲在裡面？','聽說宮廷院西邊的綠籬牆後面，藏著一座走不出來的迷宮！','宮廷院西邊的綠籬，底下好像被誰鑽出一個小洞⋯我還沒空補呢。']});
+/* 2026-12-03 秘境：月夜屋頂（入口在第 25 關忍者學校校舍前、升旗台旁的「夜間特訓」告示，忍者學校 2 星後才貼出來；過場 RIDES.moon103；全部寫在 level103.js） */
+addLevel({n:103,secret:true,home:25,needStars:2,per:3,title:'秘境．月夜屋頂',pre:'secret.js',file:'level103.js',c:[1290,2540],map:{x:-110,y:96,ic:'🌙',name:'月夜屋頂'},next:{btn:'跳上月夜屋頂',had:'忍者學校的夜間特訓告示隨時都在',fresh:'忍者學校升旗台旁貼出了夜間特訓的告示',ride:'moon103'},
+ hint:['忍者學校升旗台旁邊，最近貼了一張深藍色的紙，上面只畫著月亮和屋頂⋯','聽說忍者學校的老師，滿月的晚上會帶學生去山下城下町的屋頂特訓！','忍者學校校舍前面那張夜空告示，點一下，老師就會走過來說明夜間特訓的事。']});
 /* 2026-11-24 室內小關卡：沉船酒館（港口海盜酒館試做關，PRD《奇幻小鎮大搜查-酒吧PRD》）。room:true＝用 room.js 的點單圖卡玩法，控制器登記在 SECRETS[201]。
    入口在第 5 關西南小島的沙灘（小服務生＋提燈小船，寫在 level201.js 最後），過場 RIDES.boat201。 */
 addLevel({n:201,secret:true,room:true,home:5,needStars:2,per:3,title:'沉船酒館',pre:'room.js',file:'level201.js',c:[990,620],

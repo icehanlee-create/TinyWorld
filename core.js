@@ -1164,7 +1164,7 @@ const RT=(window.TH&&TH.ROOM)?(TH.ROOM.tabs?TH.ROOM.tabs(n=>secretSeen(n)):[{nam
 if(COLTAB!=='全部'&&!RN.includes(COLTAB)&&!GL.some(g=>g.name===COLTAB))COLTAB='全部';
  const tabs=['全部',...GL.map(g=>g.name),...RN].map(t=>`<button class="ctab${t===COLTAB?' on':''}" data-t="${t}">${t}</button>`).join('');
  $('#colBody').innerHTML=`<div class="ctabs">${tabs}</div><div class="colscroll">`+rows.map(r=>r.html.replace('<section ',`<section data-g="${r.g.name}"${COLTAB==='全部'||r.g.name===COLTAB?'':' hidden'} `)).join('')+RT.map(t=>`<section class="colsec dbsec" data-g="${t.name}"${COLTAB===t.name?'':' hidden'}>${t.html}</section>`).join('')+`</div>`;   /* 2026-11-22b 使用者：收集冊大小固定、表頭＋標籤列凍結，只有 .colscroll 捲動 */
- $('#colSub').textContent=`已收集 ${got} / ${tot} 種東西（每種只記一次）`;
+ $('#colSub').textContent=`已收集 ${got} / ${tot} 種東西`;
  document.querySelectorAll('#colBody .ctab').forEach(b=>b.onclick=()=>{COLTAB=b.dataset.t;document.querySelectorAll('#colBody .ctab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#colBody .colsec').forEach(x=>x.hidden=!(x.dataset.g===COLTAB||(COLTAB==='全部'&&!RN.includes(x.dataset.g))));const sc=$('#colBody .colscroll');if(sc)sc.scrollTop=0});
  if(RB&&TH.ROOM.bind)TH.ROOM.bind($('#colBody'));
  document.querySelectorAll('#colBody .colsec h4').forEach(h=>h.onclick=()=>{const sec=h.parentNode,n=+sec.dataset.n,on=sec.classList.toggle('open');h.setAttribute('aria-expanded',on);on?COLOPEN.add(n):COLOPEN.delete(n)});

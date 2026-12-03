@@ -173,8 +173,10 @@ H.GHOOK.done=()=>{const all=taken().length&&taken().every(fullC);pill();
 const PILL=document.createElement('button');PILL.id='gPill';PILL.innerHTML='📜<small>委託中</small>';PILL.setAttribute('aria-label','委託中（點了可以結束委託模式）');
 function pill(){PILL.style.display=G.mode&&H.guildOn()?'':'none';MAPB.style.display=G.found&&H.guildOn()?'':'none'}
 /* 2026-12-01d 使用者：每次都要進第 1 關走到公會太麻煩 → 找到過公會（點過接待姊姊進去一次）以後，冒險地圖表頭出現「🏰 公會」按鈕，看、收、回報都能直接做 */
-const MAPB=document.createElement('button');MAPB.id='mapToGuild';MAPB.className='mswap';MAPB.type='button';MAPB.innerHTML='🏰<small>公會</small>';MAPB.setAttribute('aria-label','打開冒險者公會');
-{const mt=document.getElementById('mapToCol')||document.getElementById('mapClose');if(mt)mt.parentNode.insertBefore(MAPB,mt)}
+/* 2026-12-03j 使用者：公會按鈕改成和「📖 收集冊」一樣的膠囊形，疊在收集冊按鈕上面（兩顆排成一直排） */
+const MAPB=document.createElement('button');MAPB.id='mapToGuild';MAPB.className='mswap';MAPB.type='button';MAPB.innerHTML='🏰 公會';MAPB.setAttribute('aria-label','打開冒險者公會');
+{const mt=document.getElementById('mapToCol');if(mt){const st=document.createElement('div');st.className='mstack';mt.parentNode.insertBefore(st,mt);st.appendChild(MAPB);st.appendChild(mt)}
+ else{const mc=document.getElementById('mapClose');if(mc)mc.parentNode.insertBefore(MAPB,mc)}}
 MAPB.onclick=()=>H.GUILD.open('map');
 PILL.onclick=()=>{const d=document.createElement('div');d.className='overlay';d.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center"><b style="font-size:20px;display:block;margin-bottom:6px">要先結束委託模式嗎？</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">收下的委託還留著，找到的數量也記得。之後在公會按「出發做委託」就能繼續。<br><small>（下一次進關卡才會變回平常的探險）</small></p><button class="pbtn" id="gpEnd">結束委託模式</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="gpKeep">繼續委託</button></div></div>`;
  document.body.appendChild(d);d.querySelector('#gpKeep').onclick=()=>d.remove();d.querySelector('#gpEnd').onclick=()=>{d.remove();G.mode=0;save();pill();H.toast('委託模式結束了，下一次進關卡就是平常的探險',2400)}};
@@ -279,7 +281,7 @@ body.gcol #guildOv{z-index:11}
 #guildOv .gTitle.on{border-color:#7d95c0;background:#eef2f8}
 #guildOv .gTitle:disabled{color:#a99c86}
 #guildOv .gTitle small{margin-left:auto;font-size:11.5px;color:#8a7454}
-#mapToGuild{padding:2px 8px!important;display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:18px}#mapToGuild small{font-size:10.5px}
+.mstack{flex:none;align-self:center;margin-left:auto;margin-right:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch}.mstack .mswap{margin:0;text-align:center;align-self:stretch}
 #guildOv .gAvWrap{position:relative;flex:none}
 #guildOv .gHeartUp{position:absolute;left:50%;top:6px;font-size:26px;color:#e8574a;transform:translateX(-50%);animation:gHeartUp 1.4s ease-out forwards;pointer-events:none}
 @keyframes gHeartUp{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
