@@ -35,7 +35,7 @@ body.secret #joy{display:block}body.secret.pano #joy,body.secret.cine #joy,body:
 .secHi{animation:secHi 1.2s ease-in-out infinite}@keyframes secHi{50%{opacity:.35}}
 #jumpBtn{position:absolute;right:16px;bottom:130px;width:78px;height:78px;z-index:7;border-radius:50%;background:#fffaf0;border:2.5px solid #2b2420;box-shadow:0 4px 0 #2b2420;display:none;touch-action:none;
  font:800 19px/1 var(--ui,sans-serif);color:#2b2420;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none}
-#jumpBtn svg{width:30px;height:24px;display:block}
+#jumpBtn svg{width:30px;height:24px;display:block}#jumpBtn svg.ji{width:74px;height:74px}
 #jumpBtn.on{transform:translateY(3px);box-shadow:0 1px 0 #2b2420}
 body.secret.hasJump #jumpBtn{display:flex}body.secret.pano #jumpBtn,body.secret.cine #jumpBtn,body:has(.overlay:not(.hide)) #jumpBtn,body:has(#ride.on) #jumpBtn,body:has(#curtain.on) #jumpBtn{visibility:hidden}
 #secDark{position:absolute;inset:0;z-index:4;pointer-events:none;display:none;transition:opacity .5s}
@@ -61,7 +61,8 @@ window.addEventListener('resize',placeJoy);
 /* ---------- 跳躍鍵（2026-12-03 月夜屋頂秘境；C.jump 有設定的秘境才出現，畫面右下角） ---------- */
 let ACTIVE=null;   /* 現在正在玩的秘境（E） */
 const jbtn=document.createElement('div');jbtn.id='jumpBtn';
-jbtn.innerHTML='<svg viewBox="0 0 30 24"><path d="M3,20 Q15,-6 27,20" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-dasharray="3 3.4" stroke-linecap="round"/><path d="M22,14 L27,20 L20,21" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>跳';
+jbtn.innerHTML='<svg viewBox="0 0 30 24"><path d="M3,20 Q15,-6 27,20" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-dasharray="3 3.4" stroke-linecap="round"/><path d="M22,14 L27,20 L20,21" fill="none" stroke="#2b2420" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const JDEF=jbtn.innerHTML;jbtn.setAttribute('aria-label','跳');   /* 2026-12-03m 使用者：按鈕上不放文字 */
 document.getElementById('app').appendChild(jbtn);
 jbtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jbtn.classList.add('on');if(ACTIVE&&ACTIVE.jump)ACTIVE.jump()});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>jbtn.addEventListener(k,()=>jbtn.classList.remove('on')));
@@ -88,7 +89,7 @@ function make(C){
  const spEl=sp=>document.querySelector(`#bg [data-n="${sp.n}"]`);
 
  /* ---- 能不能走：地形（海、湖）＋不能穿過的東西（摩艾、石台、房子…） ---- */
- const solid=(x,y,pad=9)=>{for(const s of C.solids){if(s.flip&&s.flip.open)continue;/* 2026-11-21：翻開過的東西可以跨過去 */const dx=(x-s.x)/(s.rx+pad),dy=(y-s.y)/(s.ry+pad*.6);if(dx*dx+dy*dy<1)return true}return false};
+ const solid=(x,y,pad=9)=>{for(const s of C.solids){if(s.flip&&s.flip.open)continue;if(s.off)continue;/* 2026-12-03o：暫時讓開的東西（月夜屋頂的貓） *//* 2026-11-21：翻開過的東西可以跨過去 */const dx=(x-s.x)/(s.rx+pad),dy=(y-s.y)/(s.ry+pad*.6);if(dx*dx+dy*dy<1)return true}return false};
  const walkable=(x,y)=>C.terrain(x,y)&&!solid(x,y)&&!Object.values(ent).some(e=>e.block&&!e.gone&&Math.hypot((x-e.x)/1.6,y-e.y)<12);
  E.walkable=walkable;
 
@@ -102,6 +103,8 @@ function make(C){
  function placeOne(t,reg,host,decoy){const o={t,id:t.id,decoy,r:t.r||13,rot:(Math.random()-.5)*2*(t.rot||15),sc:(C.itemSc||1)*(.9+Math.random()*.12),   /* 2026-11-21w C.itemSc：物件整體縮放（樹籬迷宮 .8） */
  found:false,hidden:false,host:null,fl:Math.random()<.5};
   if(host){const h=hostIn(reg,host);if(h){h.hold=o;o.host=h;o.hidden=true;o.x=h.x+(Math.random()-.5)*h.w*.3;o.y=h.y-4;all.push(o);return o}}
+  /* 2026-12-03k C.spotAt(reg,o)：秘境自己決定位置（例：月夜屋頂把物件放在會動的山車、船上，回傳 {x,y,...}，其他欄位會併進物件） */
+  if(C.spotAt){const q=C.spotAt(reg,o,all);if(q){Object.assign(o,q);all.push(o);return o}}
   const p=spot(reg)||spot(C.anyReg);if(!p)return null;o.x=p.x;o.y=p.y;all.push(o);return o}
  E.items=()=>{reset();
   for(const t of C.types)t.spots.forEach(([reg,host])=>{const o=placeOne(t,reg,host,false);if(o)real.push(o)});
@@ -120,7 +123,8 @@ function make(C){
 
  /* ---- 畫 ---- */
  const shadow=r=>`<ellipse cx="2" cy="${f(r*.75)}" rx="${f(r*.9)}" ry="3" fill="#000" opacity=".18" stroke="none"/>`;
- function drawItems(){const [,lI]=L();lI.innerHTML=all.map((o,i)=>o.found||o.hidden||o.held?'':`<g class="sitem" data-k="${i}" transform="translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})">${o.jig?'<g class="jig">':''}${shadow(o.r)}${ART[o.id]||C.decoyArt[o.id]}${o.jig?'</g>':''}</g>`).join('')
+ const itemG=(o,i)=>`<g class="sitem" data-k="${i}" transform="translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})">${o.jig?'<g class="jig">':''}${shadow(o.r)}${ART[o.id]||C.decoyArt[o.id]}${o.jig?'</g>':''}</g>`;
+ function drawItems(){occKey='';const [,lI]=L();lI.innerHTML=all.map((o,i)=>o.found||o.hidden||o.held?'':itemG(o,i)).join('')
   +[clv.story,clv.bonus].map(c=>c&&c.revealed&&!c.found?`<g class="cpop" transform="translate(${f(c.host.x)},${f(c.host.y-6)})">${C.clover}</g>`:'').join('')}
  function drawFlips(){const [lF]=L();lF.innerHTML=FL.filter(h=>h.open).map(h=>T(h.x,h.y,1,h.openArt||(h.openArt=C.openArt(h)),h.sp.fl)).join('')}
  function sparks(){const [,,,,lA]=L();let s='';
@@ -146,11 +150,13 @@ function make(C){
  E.ent=ent;E.addEnt=(id,o)=>{ent[id]=o;drawDyn()};E.redraw=()=>{drawDyn()};
 
  /* 角色被高的東西（摩艾、房子、樹）擋住時，把那個東西再畫一次在角色上面 */
- function occlude(){const [,,,lO]=L();const hit=H.sprites.filter(sp=>C.tall.has(sp.kind)&&sp.y>P.y+2&&P.y>sp.y-sp.h*.95&&Math.abs(P.x-sp.x)<sp.w*.5+12);
+ function occlude(){const [,,,lO]=L();const hit=H.sprites.filter(sp=>C.tall.has(sp.kind)&&!(C.skipOcc&&C.skipOcc(sp))&&sp.y>P.y+2&&P.y>sp.y-sp.h*.95&&Math.abs(P.x-sp.x)<sp.w*.5+12);
   const key=hit.map(s=>s.n).join(',');if(key!==occKey){occKey=key;
    /* 2026-11-21：擋住角色的東西重畫在上面時，站在它「前面」的東西（人、長椅⋯）也要一起重畫，不然頭會被切掉 */
    const front=hit.length?H.sprites.filter(sp=>!hit.includes(sp)&&!C.thin.has(sp.kind)&&hit.some(h=>sp.y>h.y&&sp.y-sp.h-20<h.y&&Math.abs(sp.x-h.x)<(sp.w+h.w)/2)):[];
-   lO.innerHTML=hit.concat(front).sort((a,b)=>a.y-b.y).map(s=>s.svg.replace(/data-n="\d+"/,'')).join('')+'<g id="secGhost" opacity=".38"></g>'}
+   /* 2026-12-03n：重畫在上層的高東西會把後面的物件蓋住（使用者：月夜屋頂的月兔陶偶完全看不到）→ 附近還沒找到的物件也一起重畫在最上面 */
+   const its=hit.length?all.map((o,i)=>[o,i]).filter(([o])=>!o.found&&!o.hidden&&!o.held&&hit.some(h=>Math.abs(o.x-h.x)<h.w*.5+24&&o.y<h.y+6&&o.y>h.y-h.h-30)):[];
+   lO.innerHTML=hit.concat(front).sort((a,b)=>a.y-b.y).map(s=>s.svg.replace(/data-n="\d+"/,'')).join('')+its.map(([o,i])=>itemG(o,i).replace(' data-k="'+i+'"','')).join('')+'<g id="secGhost" opacity=".38"></g>'}
   /* 被擋住時，在上面淡淡畫出角色的輪廓，才找得到自己 */
   const gh=document.getElementById('secGhost'),pe=document.getElementById('secP');if(!gh)return;
   if(hit.length&&pe){if(gh.dataset.v!==P.view){gh.dataset.v=P.view;gh.innerHTML=pe.innerHTML}gh.setAttribute('transform',pe.getAttribute('transform'))}else if(gh.innerHTML){gh.innerHTML='';gh.dataset.v=''}}
@@ -184,6 +190,9 @@ function make(C){
     太遠找不到落腳處 → 原地小跳＋提示；前面沒有巷子 → 往前小跳一步。中途撞到不能穿過的東西（solids）不跳過去。 */
  const DUV=[[1,0],[.7071,.7071],[0,1],[-.7071,.7071],[-1,0],[-.7071,-.7071],[0,-1],[.7071,-.7071]];
  function tryJump(){if(!C.jump||J.on||busy()||pano||!on)return;const cfg=C.jump,[ux,uy]=DUV[P.dir],st=5;
+  /* 2026-12-03o C.jump.custom(P,dir)：秘境自己決定這一跳（例：爬二樓屋頂、甩鉤繩）。回傳 null＝照一般規則；{fail:'提示'}＝跳不上去；{x,y,then,T,h,spin}＝跳到那裡，落地後呼叫 then() */
+  if(cfg.custom){const q=cfg.custom(P,P.dir,E);if(q){if(q.fail){Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:P.x,y1:P.y,T:.34,h:14,spin:0,rot:0,z:0,then:null});const t=performance.now();if(t-farT>1200){farT=t;H.toast(q.fail,1800)}return}
+    Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:q.x,y1:q.y,T:q.T||cfg.T||.62,h:q.h||cfg.h||46,spin:q.spin??1,rot:0,z:0,then:q.then||null});P.walk=false;try{H.tone(520,.08,'triangle',.06);H.tone(780,.1,'triangle',.05,.1)}catch(_){}if(q.start)q.start();return}}
   let gap=-1,land=null,hitSolid=false;
   for(let d=st;d<=cfg.max;d+=st){const x=P.x+ux*d,y=P.y+uy*d;
    if(!C.terrain(x,y)){if(gap<0)gap=d;continue}
@@ -193,13 +202,13 @@ function make(C){
     break}}
   if(!land&&gap<0&&!hitSolid){const d=cfg.hop||44,lx=P.x+ux*d,ly=P.y+uy*d;if(walkable(lx,ly)&&C.terrain(P.x+ux*d/2,P.y+uy*d/2))land={x:lx,y:ly,small:1}}
   const big=land&&!land.small;
-  Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:land?land.x:P.x,y1:land?land.y:P.y,T:big?(cfg.T||.62):.34,h:big?(cfg.h||46):(land?20:14),spin:big?1:0,rot:0,z:0});
+  Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:land?land.x:P.x,y1:land?land.y:P.y,T:big?(cfg.T||.62):.34,h:big?(cfg.h||46):(land?20:14),spin:big?1:0,rot:0,z:0,then:null});
   P.walk=false;try{H.tone(big?520:440,.08,'triangle',.06);if(big)H.tone(780,.1,'triangle',.05,.1)}catch(_){}
   if(!land&&gap>=0){const t=performance.now();if(t-farT>1200){farT=t;H.toast(cfg.far||'太遠了，跳不過去⋯換個地方試試',1600)}}}
  E.jump=tryJump;E.jumping=()=>J.on;
  function jumpTick(dt){J.t+=dt;const k=Math.min(1,J.t/J.T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   P.x=J.x0+(J.x1-J.x0)*e;P.y=J.y0+(J.y1-J.y0)*e;J.z=Math.sin(Math.PI*k)*J.h;J.rot=J.spin?360*e:0;J.sx=P.x;J.sy=P.y;
-  if(k>=1){J.on=false;J.z=0;J.rot=0;P.view='';if(J.spin){dust(P.x,P.y);try{H.tone(220,.08,'sine',.06)}catch(_){}if(C.jump.land)C.jump.land(P,E)}}}
+  if(k>=1){J.on=false;J.z=0;J.rot=0;P.view='';if(J.then){const th=J.then;J.then=null;th()}if(J.spin){dust(P.x,P.y);try{H.tone(220,.08,'sine',.06)}catch(_){}if(C.jump.land)C.jump.land(P,E)}}}
  function dust(x,y){const [,,,,lA]=L();if(!lA)return;const g=document.createElementNS(NSv,'g');g.setAttribute('stroke','none');lA.appendChild(g);const t0=performance.now();
   const st=t=>{const k=Math.min(1,(t-t0)/420);let s='';for(let i=0;i<5;i++){const a=Math.PI*(.85+i*.075)*(i%2?1:-1)+(i%2?0:Math.PI),dx=Math.cos(a)*(6+k*20)*(i%2?1:-1),dy=-Math.abs(Math.sin(a))*k*8;
     s+=`<circle cx="${f(x+dx)}" cy="${f(y+dy)}" r="${f(3.2*(1-k*.4))}" fill="#e8e2d4" opacity="${f(.8*(1-k))}"/>`}g.innerHTML=s;if(k<1)requestAnimationFrame(st);else g.remove()};requestAnimationFrame(st)}
@@ -235,7 +244,7 @@ function make(C){
   if(bd<REACH*.8&&!g.dataset.near){g.dataset.near=1;arrowUntil=Math.min(arrowUntil,t+1200)}}
  E.hint=()=>{const left=real.filter(o=>!o.found).length;if(!left&&goalOn){arrowUntil=performance.now()+15000;const g=document.getElementById('secArr');if(g)g.remove();return true}if(!left)return false;arrowUntil=performance.now()+(left<=3?15000:9000);/* 剩 3 個以下箭頭顯示 15 秒 */const g=document.getElementById('secArr');if(g)g.remove();return true};
 
- E.start=()=>{layers();on=true;ACTIVE=E;J.on=false;J.z=0;J.rot=0;lightKey='';document.body.classList.toggle('hasJump',!!C.jump);document.body.classList.toggle('hasDark',!!C.light);placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
+ E.start=()=>{layers();on=true;ACTIVE=E;J.on=false;J.z=0;J.rot=0;lightKey='';document.body.classList.toggle('hasJump',!!C.jump);if(C.jump)jbtn.innerHTML=C.jump.icon?`<svg class="ji" viewBox="-39 -39 78 78"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${C.jump.icon}</g></svg>`:JDEF;document.body.classList.toggle('hasDark',!!C.light);placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
   if(!tipShown){tipShown=true;let seen=false;try{seen=!!localStorage.getItem('townhunt-secret-tip')}catch(_){}if(!seen&&!joy.querySelector('.jt'))joy.insertAdjacentHTML('beforeend','<div class="jt">按住拖曳，走路</div>')}
   cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop)};
  function stop(hard=true){on=false;if(ACTIVE===E){ACTIVE=null;document.body.classList.remove('hasJump','hasDark')}J.on=false;cancelAnimationFrame(raf);closeCard(true);if(hard){clearLayers();setPano(false,true)}}
@@ -349,6 +358,8 @@ function make(C){
   const c=clv.story;sparks();
   if(c&&!c.found)H.toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我看到 🍀 幸運草藏在${C.where(g||P,c.host)}，去翻翻看！`,6500);
   else if(!c){H.game().clover=true;H.colClover(C.n);H.toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}}
+ E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
+ E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};
  E.storyState=()=>story;E.goalOn=()=>goalOn;E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=REACH;
  E.cut=v=>{cut+=v};E.busy=busy;
 

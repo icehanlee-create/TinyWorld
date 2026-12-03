@@ -604,7 +604,8 @@ const PER=()=>(LEVELS[level]&&LEVELS[level].per)||4;const PT=t=>t._n!=null?t._n:
 let RODE=[];try{const v=localStorage.getItem('townhunt-rode');RODE=v?JSON.parse(v):[...Array(prog.unlocked)].map((_,i)=>i+1);if(!v)localStorage.setItem('townhunt-rode',JSON.stringify(RODE))}catch(_){}
 /* 秘境的卡片（冒險地圖下方、收集冊）：要「確實去過」才出現——秘境檔自己給 LEVELS[n].seen()（例：復活島＝完成海圖任務並真的上島），
    沒給就看有沒有玩過的紀錄（best／stars）。2026-11-10 使用者要求，不再只看 RODE（RODE 在出發前就記了） */
-const secretSeen=n=>{const L=LEVELS[n];if(!L)return false;if(L.seen)return !!L.seen();try{return !!(localStorage.getItem('townhunt-best-L'+n)||localStorage.getItem('townhunt-stars-L'+n))}catch(_){return false}};
+/* 2026-12-03m 使用者：秘境玩過（進去過）就要有卡片，不用等過關 → 也看 townhunt-been（noteDiscover 進秘境時記的） */
+const secretSeen=n=>{const L=LEVELS[n];if(!L)return false;if(L.seen)return !!L.seen();try{return !!(localStorage.getItem('townhunt-best-L'+n)||localStorage.getItem('townhunt-stars-L'+n)||beenList().includes(n))}catch(_){return false}};
 const rodeHas=n=>n<=1||RODE.includes(n),rodeAdd=n=>{if(!RODE.includes(n)){RODE.push(n);try{localStorage.setItem('townhunt-rode',JSON.stringify(RODE))}catch(_){}}};
 let level=1;
 function setLevel(n){level=n;document.body.classList.toggle('secret',!!(LEVELS[n]&&LEVELS[n].secret));document.body.classList.toggle('room',!!(LEVELS[n]&&LEVELS[n].room));TYPES=typesFor(n);if(GHOOK.types&&LEVELS[n]&&!LEVELS[n].secret){try{const g=GHOOK.types(n);if(g){g._g=1;TYPES=g}}catch(e){console.error(e)}}renderStart();renderTray()}
