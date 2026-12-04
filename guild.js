@@ -3,13 +3,13 @@
    開放條件：H.guildOn()（level1.js；現在＝測試模式才出現，正式開放＝前 20 關完成後再改那裡）。
    設計：《未來構想-新玩法》〈二〉；台詞：《公會委託人台詞》。
    ── 玩法 ──
-   委託板每天補滿 3 張、每天可換 1 張；國王的金色委託每週 1 張（不能換，完成算 2 張）；老騎士的升階委託（3 種各 7 個）。
-   一張委託＝同一類的 2 種東西各 5～7 個，只出玩家收集冊裡已經有的東西（第 1～23 關），約 7 成是委託人家鄉的東西。
+   委託板每天補滿 3 張、每天可換 1 張；國王的金色委託每週 1 張（不能換，完成算 2 張，集點卡蓋金色王冠章）；老騎士的升階委託（隨階段變難，見 EXAMSET）。
+   一張委託＝同一類的東西，只出玩家收集冊裡已經有的東西（一般找東西的主線關卡，秘境、室內不出），難度跟著階級走（見 DTIER）。
    收下委託 →「🧭 出發做委託」打開委託模式 → 自己挑地圖上的關卡進去（不提示在哪一關）。
    委託模式（core.js GHOOK）：那一關有委託要的東西，每種放 2～4 個，物件列只列這些、顯示合計；不算星星；小故事、幸運草、干擾物照舊；找齊可以留下來繼續逛。
    回公會按「回報完成」→ 委託人道謝、集點卡蓋章、累計張數（階級）、地區／專長／委託人好感。
    ── 存檔 townhunt-guild ──（townhunt- 開頭，雲端存檔會一起上傳）
-   {v,day,wk,vis,board,gold,exam,swap,mode,seq,done,stamps,cards,reg[7],cat[8],req{},title,pass} */
+   {v,day,wk,vis,board,gold,exam,swap,mode,seq,done,stamps,cards,crown[],reg[8],cat[8],req{},title,pass}；委託 {id,k,c,w,its,t,tr 難度階,g 金色,x 升階} */
 (function(){
 const H=window.TH;if(!H||H.GUILD)return;
 const OL=H.OL||'#2b2420';
@@ -90,10 +90,11 @@ const OWLSAY=[['咕咕','今天的委託新鮮出爐！'],['咕咕','金色那�
 const KEY='townhunt-guild';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const weekOf=()=>{const d=new Date();d.setHours(0,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}; /* 這週一的日期 */
-const fresh=()=>({v:1,day:'',wk:'',vis:[],board:[],gold:null,exam:null,swap:'',mode:0,seq:0,done:0,stamps:0,cards:0,reg:REGIONS.map(()=>0),cat:[0,0,0,0,0,0,0,0],req:{},title:'',pass:0});
+const fresh=()=>({v:1,day:'',wk:'',vis:[],board:[],gold:null,exam:null,swap:'',mode:0,seq:0,done:0,stamps:0,cards:0,reg:REGIONS.map(()=>0),cat:[0,0,0,0,0,0,0,0],req:{},title:'',pass:0,crown:[]});
 let G=fresh();try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.v)G={...fresh(),...v}}catch(_){}
 /* 2026-12-02 新地區（隱之里）：舊存檔的 reg 只有 7 格，補齊 */
 while(G.reg.length<REGIONS.length)G.reg.push(0);
+if(!Array.isArray(G.crown))G.crown=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(_){}};
 
 /* ================= 委託產生 ================= */
@@ -107,30 +108,44 @@ const eligible=()=>{const E=Object.keys(P).filter(k=>!NOTVISIT.has(k)&&cleared(P
 const inReg=(id,r)=>ITEMS[id][2].some(n=>REGIONS[r][1].includes(n));
 const onBoard=()=>[...G.board,G.gold,G.exam].filter(Boolean);
 const busy=()=>new Set(onBoard().flatMap(c=>c.its.map(x=>x[0]))); /* 同一種東西不要同時出現在兩張委託 */
-function makeC(k,opt={}){const r=REGOF(P[k].n),A=avail().filter(id=>!busy().has(id)),nT=opt.n||2;
+/* 2026-12-04 使用者：每日委託難度跟著階級（考過哪一次升階委託）走；3 張裡 2 張是現在的難度，最多 1 張低一階；不在委託單上標難度。
+   sep:'lv'＝同一張的東西一定來自不同關卡（使用者選 B：分散），'rg'＝來自不同地區；home＝家鄉東西的比例。湊不到時放寬。 */
+const DTIER=[{n:2,q:[5,7]},{n:2,q:[6,7],sep:'lv'},{n:3,q:[6,6],sep:'lv'},{n:3,q:[7,7],sep:'lv',home:.5},{n:3,q:[8,8],sep:'rg'}];
+const lvOf=id=>{const L=ITEMS[id][2].filter(n=>H.LEVELS[n]&&open_(n));return L.length?L:ITEMS[id][2]};
+function makeC(k,opt={}){const T=DTIER[opt.tr||0],nT=T.n,r=REGOF(P[k].n),A=avail().filter(id=>!busy().has(id));
  const byCat=(ids)=>{const m={};ids.forEach(id=>{(m[ITEMS[id][1]]=m[ITEMS[id][1]]||[]).push(id)});return m};
  const home=byCat(A.filter(id=>inReg(id,r))),away=byCat(A.filter(id=>!inReg(id,r))),all=byCat(A);
- const ok=m=>Object.keys(m).filter(c=>m[c].length>=nT);
- let cat,pool;
- if(!opt.any&&ok(home).length&&R()<.7){cat=+pick(ok(home));pool=home[cat]}
- else if(ok(away).length){cat=+pick(ok(away));pool=away[cat]}
- else if(ok(all).length){cat=+pick(ok(all));pool=all[cat]}
- else if(opt.mix&&A.length>=nT){cat=-1;pool=A}
- else return null;
- /* 2026-12-01d 使用者選：同一張委託的東西盡量在不同關卡（要跑好幾個地方），只在一關的東西進去一次就放滿 */
- const sh=shuf(pool),ch=[];for(const id of sh){if(ch.length>=nT)break;const lv=ITEMS[id][2];if(!ch.some(c=>ITEMS[c][2].some(n=>lv.includes(n))))ch.push(id)}
- for(const id of sh){if(ch.length>=nT)break;if(!ch.includes(id))ch.push(id)}
- const its=ch.map(id=>[id,opt.q||(5+Math.floor(R()*3)),0]);
- return {id:++G.seq,k,c:cat,w:Math.floor(R()*3),its,t:0}}
+ const ok=m=>shuf(Object.keys(m).filter(c=>m[c].length>=nT));
+ const key=id=>T.sep==='rg'?[...new Set(lvOf(id).map(REGOF))]:lvOf(id);
+ const strict=pool=>{const ch=[];for(const id of shuf(pool)){if(ch.length>=nT)break;const k_=key(id);if(!ch.some(c=>key(c).some(x=>k_.includes(x))))ch.push(id)}return ch.length>=nT?ch:null};
+ /* 舊做法（見習、或嚴格條件湊不到時）：盡量不同關卡，湊不到就補 */
+ const soft=pool=>{const sh=shuf(pool),ch=[];for(const id of sh){if(ch.length>=nT)break;const lv=ITEMS[id][2];if(!ch.some(c=>ITEMS[c][2].some(n=>lv.includes(n))))ch.push(id)}
+  for(const id of sh){if(ch.length>=nT)break;if(!ch.includes(id))ch.push(id)}return ch};
+ const srcs=(!opt.any&&R()<(T.home==null?.7:T.home))?[home,away,all]:[away,all];
+ let cat=null,ch=null;
+ if(T.sep){outer:for(const m of srcs)for(const c of ok(m)){const x=strict(m[c]);if(x){cat=+c;ch=x;break outer}}}
+ if(!ch){for(const m of srcs){const cs=ok(m);if(cs.length){cat=+cs[0];ch=soft(m[cs[0]]);break}}}
+ if(!ch){if(opt.mix&&A.length>=nT){cat=-1;ch=soft(A)}else return null}
+ const qq=()=>opt.qmax?T.q[1]:T.q[0]+Math.floor(R()*(T.q[1]-T.q[0]+1));
+ const its=ch.map(id=>[id,qq(),0]);
+ return {id:++G.seq,k,c:cat,w:Math.floor(R()*3),its,t:0,tr:opt.tr||0}}
+const trOf=c=>c.tr||0;
+/* 金色委託：比現在的階級高一階（到傳奇就維持傳奇），每種取那一階的最多數量 */
+const makeGold=()=>{const c=makeC('king',{any:1,tr:Math.min(G.pass+1,4),qmax:1});if(c)c.g=1;return c};
 function newVisitors(){const E=shuf(eligible());G.vis=E.slice(0,6)}
 function refill(){
  const d=today(),w=weekOf();
- if(G.wk!==w){G.wk=w;newVisitors();if(!G.gold||!G.gold.t){G.gold=null;const c=makeC('king',{q:7,any:1});if(c){c.g=1;G.gold=c}}}
+ if(G.wk!==w){G.wk=w;newVisitors();if(!G.gold||!G.gold.t){G.gold=null;G.gold=makeGold()}}
  const newDay=G.day!==d;if(newDay)G.day=d; /* 2026-12-01f 使用者：每天限定次數 → 委託板只在換日時補滿 3 張，當天做完就沒有新的 */
- if(!G.gold&&G.goldDone!==w){const c=makeC('king',{q:7,any:1});if(c){c.g=1;G.gold=c}}
+ if(!G.gold&&G.goldDone!==w)G.gold=makeGold();
  const used=new Set(G.board.map(c=>c.k).concat(G.last?[G.last]:[]));let tries=0; /* 剛回報完的委託人這次先不要再來 */
+ const cur=G.pass;
+ if(newDay){ /* 升階之後：還沒收下、又比現在低的舊委託，只留 1 張低一階的，其他換成現在的難度（同一位委託人） */
+  let low=0;G.board=G.board.map(c=>{if(c.t||trOf(c)>=cur)return c;if(trOf(c)===cur-1&&!low){low=1;return c}const n=makeC(c.k,{tr:cur});return n||c});}
+ let low=G.board.filter(c=>trOf(c)<cur).length;
  while(newDay&&G.board.length<3&&tries++<20){let cand=G.vis.filter(k=>!used.has(k)&&P[k]);if(!cand.length)cand=eligible().filter(k=>!used.has(k));if(!cand.length)break;
-  const k=pick(cand),c=makeC(k);if(!c){used.add(k);continue}G.board.push(c);used.add(k)}
+  const tr=cur>0&&!low&&R()<.5?cur-1:cur;
+  const k=pick(cand),c=makeC(k,{tr});if(!c){used.add(k);continue}if(tr<cur)low++;G.board.push(c);used.add(k)}
  examCheck();save()}
 /* 升階：累計張數到這一大階的第Ⅲ小階門檻、而且還沒考過 → 老騎士出題（3 種各 7 個，不能換） */
 function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<3;j++){if(G.done>=RANKN[i][j]&&i<=G.pass){r=i;s=j}}return{r,s}}
@@ -152,13 +167,27 @@ const taken=()=>onBoard().filter(c=>c.t);
 const fullC=c=>c.its.every(x=>x[2]>=x[1]);
 const need=()=>{const m={};taken().forEach(c=>c.its.forEach(([id,q,h])=>{if(h<q)m[id]=1}));return m};
 const tally=id=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{if(x[0]===id){h+=Math.min(x[2],x[1]);q+=x[1]}}));return[h,q]};
-H.GHOOK.types=n=>{if(!G.mode||n<1||n>99||!H.guildOn())return null;const L=H.LEVELS[n];if(!L||!L.types)return null;const nd=need();
+/* 2026-12-04 使用者：委託模式下藏起「重新開始」（不然可以一直重刷物件位置，等好找的出現） */
+/* 2026-12-04 使用者選 A：同一天、同一關，委託物件的位置固定（離開再進來、從地圖重選都一樣，明天才換）。
+   G.pl={day,L:{關卡:[[物件,個數]…]（依第一次出現的順序）},F:{關卡:[[x,y]…]（今天在這一關找到的位置）}}；core.js newGame 用 GHOOK.plan 固定亂數種子擺放，再用 GHOOK.gone 拿掉找過的。 */
+const plDay=()=>{const d=today();if(!G.pl||G.pl.day!==d)G.pl={day:d,L:{},F:{}};return G.pl};
+const strSeed=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const gmodeCls=n=>document.body.classList.toggle('gmode',!!(G.mode&&H.guildOn()&&n>=1&&n<=99));
+H.GHOOK.types=n=>{gmodeCls(n);if(!G.mode||n<1||n>99||!H.guildOn())return null;const L=H.LEVELS[n];if(!L||!L.types)return null;const nd=need();
  const ts=Object.keys(nd).map(id=>{const own=L.types.find(t=>t.id===id);if(own)return own;const T_=H.typeOf&&H.typeOf(id);return {...(T_||{id,name:ITEMS[id][0],short:ITEMS[id][0],r:15,rot:10}),regions:[],_none:1}}).map(t=>{if(t._none)return {...t,_n:0};const [h,q]=tally(t.id),rem=Math.max(1,q-h),nl=ITEMS[t.id]?ITEMS[t.id][2].filter(m=>H.LEVELS[m]&&open_(m)).length:1;
-  return {...t,_n:nl<=1?Math.min(rem,8):Math.min(rem,2+Math.floor(R()*3))}}); /* 只在這一關有的：一次放滿還差的數量；好幾關都有的：2～4 個 */return ts.length?ts:null}; /* 2026-12-01e 使用者：委託模式下每一關都直接找，物件列列出全部委託要的東西（這一關沒有的放 0 個），不透露在不在這一關 */
+  return {...t,_n:nl<=1?Math.min(rem,8):Math.min(rem,2+Math.floor(R()*3))}}); /* 只在這一關有的：一次放滿還差的數量；好幾關都有的：2～4 個 */
+ const pl=plDay(),PL=pl.L[n]||(pl.L[n]=[]);let ch=0;
+ ts.forEach(t=>{const e=PL.find(x=>x[0]===t.id);if(e)t._n=e[1];else{PL.push([t.id,t._n]);ch=1}});if(ch)save(); /* 今天第一次在這一關出現的物件才決定個數，之後固定 */
+ return ts.length?ts:null};
+/* core.js newGame：委託模式時照今天的計畫擺放（固定種子）；計畫裡已經不需要的物件、今天找過的位置，擺完再拿掉 */
+H.GHOOK.plan=n=>{if(!G.mode||n<1||n>99)return null;const pl=plDay(),PL=pl.L[n],L=H.LEVELS[n];if(!PL||!L||!L.types)return null;
+ const types=PL.map(([id,c])=>{const own=L.types.find(t=>t.id===id);return own?{...own,_n:c}:null}).filter(Boolean);
+ return types.length?{seed:strSeed(pl.day+'|'+n),types}:null};
+H.GHOOK.gone=(n,it)=>{const F=(plDay().F[n])||[];return F.some(p=>Math.abs(p[0]-it.x)<1&&Math.abs(p[1]-it.y)<1)}; /* 2026-12-01e 使用者：委託模式下每一關都直接找，物件列列出全部委託要的東西（這一關沒有的放 0 個），不透露在不在這一關 */
 /* 路人會提公會（還沒進過公會時）：和秘境、新地方的提示放在同一個籤筒 */
 H.GHOOK.hints=()=>G.found||!H.guildOn()?[]:['聽說小鎮東邊小路轉角那座藍屋頂的石頭塔樓，開了一間冒險者公會！','冒險者公會的接待姊姊說，鎮上好多人都有事情想拜託冒險者呢。','你去過冒險者公會了嗎？就在小鎮東邊、羊圈前面那座塔樓。'];
 H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.max(0,q-h)};H.GHOOK.counts=()=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{h+=Math.min(x[2],x[1]);q+=x[1]}));return[h,q]};H.GHOOK.allDone=()=>taken().length>0&&taken().every(fullC);
-H.GHOOK.found=id=>{const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
+H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
  if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
 H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};
 H.GHOOK.tip=t=>{const [h,q]=tally(t.id);return h>=q?`${t.name}：委託要的都湊齊了 ✓`:`${t.name}：委託找到 ${h} / ${q}`};
@@ -171,7 +200,7 @@ H.GHOOK.done=()=>{const all=taken().length&&taken().every(fullC);pill();
 
 /* 委託中的小牌子（地圖、關卡上都看得到；點了可以結束委託模式） */
 const PILL=document.createElement('button');PILL.id='gPill';PILL.innerHTML='📜<small>委託中</small>';PILL.setAttribute('aria-label','委託中（點了可以結束委託模式）');
-function pill(){PILL.style.display=G.mode&&H.guildOn()?'':'none';MAPB.style.display=G.found&&H.guildOn()?'':'none'}
+function pill(){PILL.style.display=G.mode&&H.guildOn()?'':'none';try{gmodeCls(H.level())}catch(_){}MAPB.style.display=G.found&&H.guildOn()?'':'none'}
 /* 2026-12-01d 使用者：每次都要進第 1 關走到公會太麻煩 → 找到過公會（點過接待姊姊進去一次）以後，冒險地圖表頭出現「🏰 公會」按鈕，看、收、回報都能直接做 */
 /* 2026-12-03j 使用者：公會按鈕改成和「📖 收集冊」一樣的膠囊形，疊在收集冊按鈕上面（兩顆排成一直排） */
 const MAPB=document.createElement('button');MAPB.id='mapToGuild';MAPB.className='mswap';MAPB.type='button';MAPB.innerHTML='🏰 公會';MAPB.setAttribute('aria-label','打開冒險者公會');
@@ -220,6 +249,7 @@ body.gcol #guildOv{z-index:11}
 #guildOv .gScroll{position:relative;background:#fbf3e0;border-radius:6px;margin:6px 4px 18px;padding:14px 14px 12px;box-shadow:0 3px 0 rgba(51,65,94,.18);border-left:1.5px solid #e6d3a8;border-right:1.5px solid #e6d3a8}
 #guildOv .gScroll:before,#guildOv .gScroll:after{content:'';position:absolute;left:-8px;right:-8px;height:12px;background:#efe0bd;border:1.5px solid #cdb586;border-radius:7px}
 #guildOv .gScroll:before{top:-8px}#guildOv .gScroll:after{bottom:-8px}
+body.gmode #restartBtn{display:none!important}
 #guildOv .gScroll.gold{background:#fdebb3}#guildOv .gScroll.gold:before,#guildOv .gScroll.gold:after{background:#f3d27a;border-color:#c99b34}
 #guildOv .gScroll.exam{background:#eef1f6}#guildOv .gScroll.exam:before,#guildOv .gScroll.exam:after{background:#d5dcea;border-color:#8f9db8}
 #guildOv .gTag{position:absolute;top:6px;right:10px;font-size:11px;padding:2px 8px;border-radius:10px;background:#c9483a;color:#fff}
@@ -367,7 +397,7 @@ function tabCard(){const {r,s}=rankOf(),top=r===4&&s===2;
   <button class="gCap" data-titles="1">${esc(G.title||'還沒有掛稱號')} ▾</button></div></div>
   <div class="gH3">升階進度</div>
   <div class="gBarRow"><div class="gBar"><i style="width:${pc}%"></i></div><b>${num}</b></div>
-  <div class="gH3">集點卡</div><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i===G.stamps-1&&popStamp?' pop':''}">${i<G.stamps?seal(0,''):''}</div>`).join('')}</div>
+  <div class="gH3">集點卡</div><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i===G.stamps-1&&popStamp?' pop':''}">${i<G.stamps?seal(G.crown[i],''):''}</div>`).join('')}</div>
   <div class="gNote" style="margin-top:6px">完成一張委託蓋一格（金色委託蓋兩格）．漏掉幾天也不會歸零</div></div>
   ${G.exam?'':`<div class="gCard"><div class="gReq">${av('knight')}<div><b>老騎士公會長</b><small>公會長</small></div></div><p class="gSay"><em>「${esc(G.pass>=4?'傳說冒險者！⋯⋯你的名字比我的還大了，我不服氣。':KNIGHTSAY[(G.done+new Date().getDate())%KNIGHTSAY.length])}」</em></p></div>`}`}
 /* 老騎士平常只說勉勵的話（使用者：不透露還差幾張才出升階委託） */
@@ -396,7 +426,7 @@ function pop(html,onClose){const d=document.createElement('div');d.className='gP
  d.onclick=e=>{const t=e.target.closest('[data-ok],[data-pick],[data-swapk]');if(e.target===d||t&&t.dataset.ok){d.remove();if(onClose)onClose();return}
   if(t&&t.dataset.pick!=null){G.title=t.dataset.pick;save();d.remove();render()}
   if(t&&t.dataset.swapk){const i=G.board.findIndex(c=>c.id===+t.dataset.swapk);if(i>=0){const old=G.board[i];G.board.splice(i,1);const used=new Set(G.board.map(c=>c.k).concat(old.k));
-   let cand=G.vis.filter(k=>!used.has(k));if(!cand.length)cand=eligible().filter(k=>!used.has(k));let c=null;for(const k of shuf(cand)){c=makeC(k);if(c)break}
+   let cand=G.vis.filter(k=>!used.has(k));if(!cand.length)cand=eligible().filter(k=>!used.has(k));let c=null;for(const k of shuf(cand)){c=makeC(k,{tr:trOf(old)});if(c)break}
    if(c)G.board.splice(i,0,c);else G.board.splice(i,0,old);G.swap=today();save();tone(500,.06,'square',.03)}d.remove();render()}};return d}
 const tone=(...a)=>{try{H.tone&&H.tone(...a)}catch(_){}};
 
@@ -422,30 +452,32 @@ const fxRank=(r)=>next=>{fxLayer(`<div class="gRays"></div><div class="gFxBig">$
  tone(196,.5,'triangle',.05);setTimeout(bell,700);setTimeout(()=>{tone(523,.12,'triangle',.06);tone(659,.12,'triangle',.06,.12);tone(784,.12,'triangle',.06,.24);tone(1047,.4,'triangle',.06,.36)},1500)};
 const fxBadge=(name,t,icon)=>next=>{fxLayer(`<div class="gFxBadge"><div class="gBadge"><div class="gB t${t}">${icon}</div></div><div class="gFxSub">拿到「${esc(name)}」徽章！</div><small>${['','銅','銀','金'][t]}徽章</small></div>${confetti(20)}<div class="gFxTap">點一下繼續</div>`,'fxBadge',0,next);
  tone(880,.1,'triangle',.05);tone(1175,.18,'triangle',.05,.1)};
-const fxCard=(n)=>next=>{fxLayer(`<div class="gFxStampCard"><div class="gStamps">${Array.from({length:10},()=>`<div class="gStamp">${seal(0,'')}</div>`).join('')}</div></div><div class="gFxSub gFxCardTxt">集點卡集滿了！（第 ${n} 張）<br><small>收進口袋，換一張新的</small></div><div class="gFxTap">點一下繼續</div>`,'fxCard',0,next);
+const fxCard=(n,cr)=>next=>{fxLayer(`<div class="gFxStampCard"><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp">${seal(cr&&cr[i],'')}</div>`).join('')}</div></div><div class="gFxSub gFxCardTxt">集點卡集滿了！（第 ${n} 張）<br><small>收進口袋，換一張新的</small></div><div class="gFxTap">點一下繼續</div>`,'fxCard',0,next);
  tone(784,.08,'triangle',.05);tone(988,.08,'triangle',.05,.08);tone(1319,.2,'triangle',.05,.16)};
 
 function finish(c){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
  const r0=rankOf(),tier=n=>n>=30?3:n>=15?2:n>=5?1:0,rr=REGOF(p.n),rt0=tier(G.reg[rr]),ct0=c.c>=0?tier(G.cat[c.c]):0;
  const before=G.req[c.k]||0,hb=HEARTN.filter(t=>before>=t).length;
- G.done+=w;G.req[c.k]=before+1;const ha=HEARTN.filter(t=>G.req[c.k]>=t).length;
+ /* 2026-12-04 使用者：升階委託還沒考過時，張數停在下一階的門檻（地區、專長、好感、集點卡照算） */
+ const cap=G.pass<4?RANKN[G.pass+1][0]:Infinity;G.done=Math.max(G.done,Math.min(G.done+w,cap));G.req[c.k]=before+1;const ha=HEARTN.filter(t=>G.req[c.k]>=t).length;
  if(c.c>=0)G.cat[c.c]++;G.reg[rr]++;
- let full=0;for(let i=0;i<w;i++){G.stamps++;if(G.stamps>=10){G.stamps=0;G.cards++;full=1}}
+ /* 2026-12-04 使用者：金色委託的章是金色王冠章（G.crown 記集點卡上哪幾格是王冠） */
+ let full=0,fullCr=null;const shown=[];for(let i=0;i<w;i++){G.crown[G.stamps]=kd==='gold'?1:0;G.stamps++;shown.push(G.stamps-1);if(G.stamps>=10){fullCr=G.crown.slice(0,10);G.stamps=0;G.crown=[];G.cards++;full=1}}
  G.last=c.k;if(kd==='gold'){G.gold=null;G.goldDone=G.wk}else if(kd==='exam'){G.exam=null;G.pass++}else G.board=G.board.filter(x=>x.id!==c.id);
  if(!taken().some(x=>!fullC(x)))G.mode=0;
  refill();popStamp=1;pill();
  const r1=rankOf(),Q=[];
- if(full)Q.push(fxCard(G.cards));
+ if(full)Q.push(fxCard(G.cards,fullCr));
  const rt1=tier(G.reg[rr]);if(rt1>rt0)Q.push(fxBadge(REGIONS[rr][2][rt1-1],rt1,'🗺️'));
  if(c.c>=0){const ct1=tier(G.cat[c.c]);if(ct1>ct0)Q.push(fxBadge(CAT[c.c]+['新手','達人','大師'][ct1-1],ct1,'⭐'))}
  if(r1.r>r0.r)Q.push(fxRank(r1.r));else if(r1.s>r0.s)Q.push(fxSub(r1.r,r1.s));
  tone(523,.1,'triangle',.06);tone(659,.1,'triangle',.06,.1);tone(784,.16,'triangle',.06,.2);
  if(kd==='exam'){fxRun(Q,()=>render());return} /* 升階：直接播老騎士頒發大徽章 */
- const said=ha>hb?p.h[ha-1]:'幫了大忙了！';const st=full?10:G.stamps;
+ const said=ha>hb?p.h[ha-1]:'幫了大忙了！';const st=full?10:G.stamps,crS=full?fullCr:G.crown;
  const newHeart=ha>hb;if(newHeart)setTimeout(()=>{tone(988,.12,'sine',.05);tone(1319,.2,'sine',.05,.12)},500);
  pop(`<div class="gReq"><div class="gAvWrap">${av(c.k,56)}${newHeart?'<span class="gHeartUp">♥</span>':''}</div><div><b>${esc(p.name)}</b><small class="gHs">好感 ${Array.from({length:3},(_,i)=>i<ha?`<span class="${newHeart&&i===ha-1?'hnew':''}">♥</span>`:'♡').join('')}${newHeart?'（新的一顆心！）':''}</small></div></div>
   <p class="gSay"><em>「${newHeart?'':'謝謝你！'}${esc(said)}」</em></p>
-  <div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i>=st-w&&i<st?' pop':''}">${i<st?seal(0,''):''}</div>`).join('')}</div>
+  <div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i>=st-w&&i<st?' pop':''}">${i<st?seal(crS[i],''):''}</div>`).join('')}</div>
   <div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn pri" data-ok="1">太好了</button></div>`,()=>{if(Q.length)fxRun(Q,()=>render())})}
 
 ov.onclick=e=>{const t=e.target.closest('button,[data-owl]');if(!t||t.closest('.gPop'))return;const ds=t.dataset;
@@ -468,5 +500,6 @@ let paused=0;
 try{const co=document.getElementById('colOv');if(co)new MutationObserver(()=>document.body.classList.toggle('gcol',!co.classList.contains('hide'))).observe(co,{attributes:true,attributeFilter:['class']})}catch(_){}
 function close(){ov.classList.add('hide');try{const g=H.game();if(paused&&g&&g.running){g.t0+=performance.now()-paused}}catch(_){}paused=0}
 H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();owlI=Math.floor(Math.random()*OWLSAY.length);tab=0;lastTab=-1;render();ov.classList.remove('hide');try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
- G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P};
+ G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P,
+ dbg:{refill,finish,makeC,makeGold,DTIER,newDay(){G.day='';G.swap='';refill()}}}; /* 測試用 */
 })();

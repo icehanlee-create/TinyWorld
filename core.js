@@ -321,6 +321,13 @@ function placeItems(){
  }
  if(om){om.innerHTML='';OM.sprites=null} /* 量完就清掉，手機上不留一堆看不見的圖形 */
 }
+/* 2026-12-04 委託模式：同一天同一關物件位置固定（guild.js GHOOK.plan／gone）。場景本來就固定（loadScene 用 mulberry32），只要擺放時用固定種子 */
+function gPlace(){let P_=null;try{P_=TYPES._g&&GHOOK.plan?GHOOK.plan(level):null}catch(e){console.error(e)}
+ if(!P_){placeItems();return}
+ const keep=TYPES,R0=Math.random;TYPES=P_.types;Math.random=mulberry32(P_.seed);
+ try{placeItems()}finally{Math.random=R0;TYPES=keep}
+ items=items.filter(it=>{const t=TYPES.find(x=>x.id===it.t.id);if(!t)return false;it.t=t;try{return !(GHOOK.gone&&GHOOK.gone(level,it))}catch(_){return true}});
+ TYPES.forEach(t=>{if(!t._none)t._n=items.filter(it=>it.t.id===t.id).length})}
 const itemsL=$('#itemsL'),marks=$('#marks'),fx=$('#fx');
 /* ---- 小故事：每關一位頭上有「？」的角色，幫他找到東西就送幸運草 ---- */
 const qBubble=(x,y,t)=>`<g class="sq" transform="translate(${x},${y})"><path d="M-11,-10 h22 q4,0 4,4 v9 q0,4 -4,4 h-9 l-5,5 v-5 h-8 q-4,0 -4,-4 v-9 q0,-4 4,-4z" fill="#fff7d6" stroke-width="1.6"/><text x="0" y="1.5" text-anchor="middle" font-size="12" font-weight="800" fill="${t==='♥'?'#d8413a':OL}" stroke="none" font-family="PingFang TC,Noto Sans TC,sans-serif">${t}</text></g>`;
@@ -643,7 +650,7 @@ let testMode=false;try{testMode=localStorage.getItem('townhunt-test')==='1'}catc
 function setHintUI(){const b=$('#hintBtn');$('#hintN').textContent=testMode?'∞':st.hintsLeft;b.disabled=(!testMode&&st.hintsLeft<=0)||hintLock||!!TYPES._g} /* 委託模式不能用提示（會透露東西在不在這一關） */
 function applyTestUI(){document.querySelectorAll('.tbtn').forEach(b=>b.style.display=testMode?'':'none');$('#testBadge').style.display=testMode?'':'none';$('#winBtn').style.display=testMode?'':'none';{const pb=$('#panoBtn');if(pb)pb.style.display=testMode?'':'none';if(!testMode&&PANO)panoSet(false)}$('#resetBtn').style.display=testMode?'':'none';setHintUI()}
 function newGame(keepView){cloudTick(1);if(PANO)panoSet(false);WINGO=0;const S=SEC();
- if(S){items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{placeItems();placeClover();renderItems()}
+ if(S){items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
  reunionReset();story={step:0,done:false};storyBubble();renderTray();updateCounts();
  st={running:true,t0:performance.now(),hintsLeft:HINTS,misses:0,clover:false,bonus:false};setHintUI();
  measure();if(S)S.start();else if(!keepView){const c=LEVELS[level].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base}}clampV();apply();reveal(true);clearInterval(timer);timer=setInterval(tick,250);tick();
@@ -681,7 +688,7 @@ function onTap(sx,sy){if(!st.running||PANO)return;const wx=(sx-view.tx)/view.s,w
  for(const it of items){if(!isRevealed(it.x,it.y))continue;const d=Math.hypot(it.x-wx,it.y-wy),lim=Math.max(it.r*it.sc+3,13/view.s);if(d<lim){if(it.found)near=true;else if(d<bd){best=it;bd=d}}}
  if(best)found(best);else if(!near)miss(wx,wy)}
 function svgEl(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GHOOK.found(it.t.id)}catch(e){console.error(e)}it.el.classList.add('got');const rr=it.r*it.sc+8;
+function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GHOOK.found(it.t.id,it)}catch(e){console.error(e)}it.el.classList.add('got');const rr=it.r*it.sc+8;
  if(it.occ){it.el.parentNode.appendChild(it.el)}
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
  burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.short} ${GHOOK.chip(it.t)}`:n?`${it.t.short} 還有 ${n}`:`${it.t.short} 全部找到！`);updateCounts(it.t.id);
@@ -1335,6 +1342,7 @@ window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuf
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
  ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
+ itemsNow:()=>items,foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 測試模式：選單列出測試中的關卡（編號 900 以上、還沒接上主線的主線關卡），在 Claude 作品裡也能直接玩（2026-11-12） */
 LEVELS.forEach((L_,n)=>{if(!L_||((n<900||L_.secret)&&!L_.room)||document.getElementById('tLv'+n))return; /* 2026-11-24h 室內小關卡（還沒有入口）也列在測試選單 */const b=document.createElement('button');b.id='tLv'+n;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>🧪 測試中的關卡：${L_.title}</span>`;
