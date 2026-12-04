@@ -116,7 +116,7 @@ body.cine #world .an,body.pano #world .an,body.cine .drift{animation-play-state:
 .testrow{display:flex;flex-direction:column;align-items:center;gap:6px}#testBadge{margin:0;color:var(--ok);font-size:13px}
 .mapc{background:var(--parch);padding:14px 12px 16px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.mhead b{font-size:26px;font-weight:400;display:block}.mhead span{font-size:13px;color:var(--muted)}
-#mapSvg{position:relative;flex:none;height:auto;aspect-ratio:462/430;min-height:0;   /* 2026-11-21w 使用者：不要土黃色底，框的寬高＝地圖原本的寬高（renderMap 依地圖範圍設 aspect-ratio） */overflow:hidden;border-radius:0;background:var(--parch);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+#mapSvg{position:relative;flex:none;height:auto;aspect-ratio:4/3;min-height:0;   /* 2026-12-04 使用者：框固定 寬:高＝4:3（原本＝地圖範圍的比例，太高）；地圖超出的部分拖曳看 */overflow:hidden;border-radius:0;background:var(--parch);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
 #mapSvg svg{display:block;position:absolute;left:-30%;top:-30%;width:160%;height:160%;transform-origin:50% 50%;will-change:transform;-webkit-backface-visibility:hidden}#mapSvg svg.far .inreg .mlab{display:none}#mapSvg svg:not(.far) .rlab{display:none}
 /* 2026-11-20 使用者：拿掉「手指拖曳、兩指放大縮小」提示；表頭（標題＋關閉鍵）固定在上面，像凍結窗格 */.mapc>.mhead{position:sticky;top:-14px;z-index:6;background:var(--parch);margin:-14px -12px 0;padding:14px 12px 8px;border-radius:20px 20px 0 0;border-bottom:2px dashed #d8c69e}
 #mapCards{display:flex;flex-direction:column;gap:8px;padding-top:6px}

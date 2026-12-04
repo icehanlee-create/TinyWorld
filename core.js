@@ -649,7 +649,10 @@ function clockRun(reset){if(!st.running)return;if(reset)st.t0=performance.now();
 let testMode=false;try{testMode=localStorage.getItem('townhunt-test')==='1'}catch(_){}if(location.hash==='#test')testMode=true;
 function setHintUI(){const b=$('#hintBtn');$('#hintN').textContent=testMode?'∞':st.hintsLeft;b.disabled=(!testMode&&st.hintsLeft<=0)||hintLock||!!TYPES._g} /* 委託模式不能用提示（會透露東西在不在這一關） */
 function applyTestUI(){document.querySelectorAll('.tbtn').forEach(b=>b.style.display=testMode?'':'none');$('#testBadge').style.display=testMode?'':'none';$('#winBtn').style.display=testMode?'':'none';{const pb=$('#panoBtn');if(pb)pb.style.display=testMode?'':'none';if(!testMode&&PANO)panoSet(false)}$('#resetBtn').style.display=testMode?'':'none';setHintUI()}
-function newGame(keepView){cloudTick(1);if(PANO)panoSet(false);WINGO=0;const S=SEC();
+/* 2026-12-04 使用者：記住上次玩到哪一關，開遊戲時回到那裡（不是一律停在已解鎖的最後一關）。秘境、室內記它的出發地。
+   存成文字 'lv12'（雲端合併時文字取新上傳那份；數字會取大的）。 */
+function rememberLv(n){try{if(testMode||window.TEST_LEVEL)return;const L=LEVELS[n];if(!L)return;const m=(L.secret||L.room)?L.home:n;if(m&&LEVELS[m]&&!LEVELS[m].secret&&!LEVELS[m].room)localStorage.setItem('townhunt-lastlv','lv'+m)}catch(_){}}
+function newGame(keepView){cloudTick(1);rememberLv(level);if(PANO)panoSet(false);WINGO=0;const S=SEC();
  if(S){items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
  reunionReset();story={step:0,done:false};storyBubble();renderTray();updateCounts();
  st={running:true,t0:performance.now(),hintsLeft:HINTS,misses:0,clover:false,bonus:false};setHintUI();
@@ -924,7 +927,7 @@ function renderMap(){const U=prog.unlocked,ink='#2b2420',FN='Huninn,PingFang TC,
  /* 各關名牌加上 mlab（縮放時保持看得清楚）；屬於大區的關卡，遠看時名牌藏起來 */
  document.querySelectorAll('#mapSvg .mnode').forEach(m=>{const n=+m.dataset.n;if(MAPREGIONS.some(r=>r.ids.includes(n)))m.classList.add('inreg');
   m.querySelectorAll('g').forEach(e=>{if(e.querySelector(':scope>rect')&&e.querySelector(':scope>text')){e.classList.add('mlab');e.dataset.t=e.getAttribute('transform')||''}})});
- $('#mapSvg').style.aspectRatio=`${MAPVB.w}/${MAPVB.h}`;   /* 框的比例＝地圖範圍的比例 */
+ $('#mapSvg').style.aspectRatio='4/3'; /* 2026-12-04 使用者：框固定 寬:高＝4:3，寬度跟著螢幕；地圖比框高的部分自己拖曳看 */   /* 框的比例＝地圖範圍的比例 */
  if($('#mapSvg').clientWidth)mapSetup();
  const OM=openMain();$('#mapSub').textContent=U<=1?`這一關拿到 ${NEED_STARS} 顆星，地圖上就會出現新的路`:linNext(U)?`已走過 ${OM.length} 個地方，下一段路要拿到 ${NEED_STARS} 顆星才會出現`:(FIND_IDS.some(canFind)||SECRET_IDS.some(n=>{const L=LEVELS[n];return L&&L.hint&&L.hint.length&&!(bestOf(n)>0)&&(!L.cond||L.cond())&&(L.needStars?starsOf(L.home)>=L.needStars:bestOf(L.home)>0)}))/* 2026-12-01 地圖副標：還沒去過、路人會提的秘境也算 */?`已走過 ${OM.length} 個地方。聽說還有沒去過的地方⋯問問頭上有「…」的人吧`:`已走過 ${OM.length} 個地方`;
  /* 2026-11-21w 使用者選明信片（B）＋地點索引（C）的「地圖飛過去、圖釘閃一下」：
@@ -1018,7 +1021,7 @@ let COLTAB=null;   /* 收集冊：選中的分頁 */
 const COLOPEN=new Set();   /* 收集冊：展開的關卡 */
 let MAPVB=null,MV=null;
 function mapSetup(){const box=$('#mapSvg'),svg=box.querySelector('svg');if(!svg||!MAPVB||!box.clientWidth)return;
- const W=box.clientWidth,H_=box.clientHeight,vb=MAPVB,kMin=Math.min(W/vb.w,H_/vb.h),here=HERE[level]||[100,150];
+ const W=box.clientWidth,H_=box.clientHeight,vb=MAPVB,kMin=Math.max(W/vb.w,H_/vb.h),here=HERE[level]||[100,150];
  MV={vb,W,H:H_,kMin,kMax:Math.max(kMin*4,2.6),k:kMin,cx:here[0],cy:here[1]+20,svg,labs:[...svg.querySelectorAll('.mlab,.rlab,.mpin')],ls:0};
  mapApply()}
 /* 2026-11-18e：地圖縮放卡卡 → 手指移動時只用 CSS transform 移動「已經畫好的圖」（iPhone 交給 GPU，很順），
@@ -1344,6 +1347,7 @@ if(TL){const L=LEVELS[TL];if(!L){$('#loading').textContent=`levels.js 裡沒有�
 if(!TL){const before=prog.unlocked;while(linNext(prog.unlocked)&&starsOf(prog.unlocked)>=NEED_STARS)prog.unlocked++;
  if(prog.unlocked>before){saveProg();setTimeout(()=>{const m=MAPNODES.find(m=>m.n===prog.unlocked);toast(`新地點開放：${m?m.name:'新地點'}，打開冒險地圖出發吧！`,3600)},1200)}}
 level=Math.min(prog.unlocked,LEVELS.length-1);
+if(!TL){try{const v=+String(localStorage.getItem('townhunt-lastlv')||'').replace(/\D/g,'');const L_=LEVELS[v];if(v&&L_&&!L_.secret&&!L_.room&&isOpen(v))level=v}catch(_){}} /* 上次玩到的那一關（go() 還會檢查 rodeHas、檔案有沒有載到） */
 /* 給 level{n}.js、secret.js 使用的工具與資料 */
 window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuffle,limb,shade,wob,OL,SNOW,SKIN,HAIR,SHIRT,PANTS,HATS,kid,chibi,act,wrapAn,heart,bubble,noteM,peekHead,faceHead,headOnly,
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
