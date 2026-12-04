@@ -375,7 +375,7 @@ function onSpriteTap(sp){const S=STORIES[scene];
    :(story.step<2?'（看起來正在忙⋯也許之後會需要幫忙）':'已經幫過你囉！');
   toast(hint,3200);if(story.step===0&&role==='giver')story.step=1;return true}
  for(const c of [clovers.story,clovers.bonus]){if(c&&!c.revealed&&!c.found&&sp===c.host){if(c.kind==='story'&&!(story&&story.done))return false;revealClover(c);return true}}
- if(sp.say){toast(sp.say,1800);return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
+ if(sp.say){toast(sp.say,1800);talkTick();return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
  return false}
 /* ---- 小故事團聚（2026-11-24，使用者選 A＋D；先在極光山頂試）：STORIES[n].reunion={fly?:true,prints?:'paw'|'shoe',dur?:秒,card?:()=>SVG,say?:'…'}
    第 4 步（點目標第二次）之後：目標從原地沿路走／飛回提問的人身邊（畫面跟著，走路會留腳印）→ 到了冒愛心 → 跳出「團聚小卡」特寫（約 2.6 秒，可點掉）
@@ -693,9 +693,9 @@ function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GH
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
  burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.short} ${GHOOK.chip(it.t)}`:n?`${it.t.short} 還有 ${n}`:`${it.t.short} 全部找到！`);updateCounts(it.t.id);
  if(n===0)sfx.typeDone();else sfx.found();if(TYPES._g){if(GHOOK.allDone&&GHOOK.allDone()&&GHOOK.done)GHOOK.done()}else if(leftOf()===0)win()} /* 委託模式：全部委託湊齊才跳窗，不透露這一關找完了沒 */
-function miss(wx,wy){if(tapSecretHint(wx,wy))return;if(tapExit(wx,wy))return;
+function miss(wx,wy){if(tapSecretHint(wx,wy)){talkTick();return}if(tapExit(wx,wy))return;
  const onStory=[storySp.target,storySp.giver,storySp.helper].some(sp=>sp&&Math.abs(wx-sp.x)<Math.max(sp.w*.6,14)&&wy<=sp.y+6&&wy>=sp.y-sp.h-4); /* 2026-11-18 修：故事角色站在彩蛋範圍裡（例如滑沙場的斜坡）時，先算點到故事角色 */
- if(!onStory&&TAPHOOKS[scene]&&TAPHOOKS[scene](wx,wy))return; /* 場景裡的小互動（例如第 4 關圖騰眨眼），不算點錯 */
+ if(!onStory&&TAPHOOKS[scene]&&TAPHOOKS[scene](wx,wy)){talkTick();return} /* 場景裡的小互動（例如第 4 關圖騰眨眼），不算點錯 */
  st.misses++;sfx.miss();
  let hit=null;for(let i=sprites.length-1;i>=0;i--){const sp=sprites[i],sc=(sp.s||1);if(['bird','balloon'].includes(sp.kind))continue;if(Math.abs(wx-sp.x)<sp.w*.5&&wy<=sp.y+4&&wy>=sp.y-sp.h){hit=i;break}}
  /* 故事角色、走失的動物、藏幸運草的東西優先判定（就算前面有別人擋著） */
@@ -1071,7 +1071,7 @@ let COL={i:{},c:{},s:{},b:{}};try{const v=JSON.parse(localStorage.getItem('townh
 const saveCol=()=>{try{localStorage.setItem('townhunt-col',JSON.stringify(COL))}catch(_){}};
 /* 收集冊不分關卡：同一種物件只記一次（舊的「關卡:id」記錄自動轉回 id） */
 Object.keys(COL.i).forEach(k=>{if(k.includes(':')){COL.i[k.split(':')[1]]=1;delete COL.i[k]}});
-function colAdd(id){if(!COL.i[id]){COL.i[id]=1;saveCol()}}
+function colAdd(id){try{if(CL&&CL.lv)CL.f=(CL.f||0)+1}catch(_){}if(!COL.i[id]){COL.i[id]=1;saveCol()}} /* CL.f：這局找到幾個（流水帳「類型」用；主線、秘境、室內都經過這裡） */
 function colClover(n){if(!COL.c[n]){COL.c[n]=1;saveCol()}}
 function colBonus(n){if(!COL.b[n]){COL.b[n]=1;saveCol()}}
 function colStory(n){if(!COL.s[n]){COL.s[n]=1;saveCol()}}
@@ -1251,11 +1251,18 @@ const statOf=n=>STATS.L[n]||(STATS.L[n]={s:0,w:0,t:0,h:0});
 let CL={lv:0,t0:0,h:0};
 /* 把這一局到現在的時間、提示加進記錄；end＝這一局結束了 */
 function cloudTick(end,won){const run=CL.lv&&cloudOn()&&typeof st!=='undefined'&&st&&st.running;if(run&&!document.hidden){const now=performance.now(),R=statOf(CL.lv),dt=(now-CL.t0)/1000;if(dt>0&&dt<7200){R.t=Math.round((R.t+dt)*10)/10;CL.sec=(CL.sec||0)+dt}const hu=st.hintsUsed||0;if(hu>CL.h)R.h+=hu-CL.h;CL.t0=now;CL.h=hu;saveStats()}
- if(end&&run&&!won)logPush({t:Date.now(),lv:CL.lv,r:'離開',s:Math.round(CL.sec||0),h:CL.h,st:0}); /* 2026-11-28d 流水帳：沒過關就換關、重新開始 */
+ if(end&&run&&!won)logPush({t:Date.now(),lv:CL.lv,r:'離開',s:Math.round(CL.sec||0),h:CL.h,st:0,m:gMode(),k:gKind(0)}); /* 2026-11-28d 流水帳：沒過關就換關、重新開始 */
  if(end)CL.lv=0}
-function cloudStart(){if(!cloudOn()){CL.lv=0;return}CL={lv:level,t0:performance.now(),h:0,sec:0};statOf(level).s++;saveStats()}
+/* 2026-12-04 使用者：流水帳加「模式」（一般／委託）和「類型」（找東西／找線索／路過），分出只進來找路人問路的局。
+   CL.c＝這局點了幾次會說話的人（路人台詞、找路提示的「…」路人、入口角色等場景互動）。類型：過關或找到 3 個以上＝找東西；
+   找到 0～2 個、有對話＝找線索；沒對話、不到 30 秒＝路過；其他（待超過 30 秒、沒對話、找到 0～2 個）＝找東西。 */
+const gMode=()=>CL.m||(TYPES&&TYPES._g?'委託':'一般'); /* cloudStart 時記下（換關時 setLevel 會先改掉 TYPES） */
+function gKind(won){if(won)return '找東西';const f=CL.f||0;
+ if(f>=3)return '找東西';if(CL.c>0)return '找線索';if((CL.sec||0)<30)return '路過';return '找東西'}
+const talkTick=()=>{if(CL&&CL.lv)CL.c=(CL.c||0)+1};
+function cloudStart(){if(!cloudOn()){CL.lv=0;return}CL={lv:level,t0:performance.now(),h:0,sec:0,c:0,f:0,m:TYPES&&TYPES._g?'委託':'一般'};statOf(level).s++;saveStats()}
 let CLEV=null;
-function cloudWin(){CLEV=null;if(!cloudOn()||!CL.lv)return;const n=CL.lv;cloudTick(1,1);statOf(n).w++;saveStats();CLEV={t:Date.now(),lv:n,r:'過關',s:Math.round(CL.sec||0),h:CL.h,st:0}}
+function cloudWin(){CLEV=null;if(!cloudOn()||!CL.lv)return;const n=CL.lv;cloudTick(1,1);statOf(n).w++;saveStats();CLEV={t:Date.now(),lv:n,r:'過關',s:Math.round(CL.sec||0),h:CL.h,st:0,m:gMode(),k:'找東西'}}
 /* 流水帳（2026-11-28d 使用者）：每一局結束（過關、沒過關就換關／重新開始）記一筆，存在 thlog，上傳成功就清掉；最多留 300 筆。
    直接關掉遊戲時那一局不會記（開始次數還是有算）。 */
 let LOG=[];try{const v=JSON.parse(localStorage.getItem('thlog')||'[]');if(Array.isArray(v))LOG=v}catch(_){}
