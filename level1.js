@@ -225,7 +225,40 @@ H.TAPHOOKS[1]=(x,y)=>{if(!H.guildOn()||!GT1.on)return false;
 function askGuild(){let ov=document.getElementById('guildAsk');if(!ov){ov=document.createElement('div');ov.id='guildAsk';ov.className='overlay hide';document.body.appendChild(ov)}
  ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center"><div style="width:90px;margin:0 auto 4px"><svg viewBox="-24 -66 48 70"><g stroke="${H.OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${greeter()}</g></svg></div><b style="font-size:21px;display:block;margin-bottom:6px">要進去冒險者公會嗎？</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">接待姊姊：「歡迎！今天的委託板已經貼好了，進來看看吧！」</p><button class="pbtn" id="gaGo">進去公會</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="gaNo">等一下再來</button></div></div>`;
  ov.classList.remove('hide');try{H.tone(660,.08,'triangle',.05)}catch(_){}
- ov.querySelector('#gaGo').onclick=()=>{ov.classList.add('hide');H.openGuild()};ov.querySelector('#gaNo').onclick=()=>ov.classList.add('hide')}
+ ov.querySelector('#gaGo').onclick=()=>{ov.classList.add('hide');enterGuild()};ov.querySelector('#gaNo').onclick=()=>ov.classList.add('hide')}
+/* 2026-12-04 使用者選 B「接待姊姊帶路」：鏡頭拉近 → 姊姊走到門口 → 木門往內打開、透出暖光 → 姊姊走進光裡、鏡頭跟進 → 畫面變暗「咚」→ 公會（guild.js 再接貓頭鷹打招呼）。
+   點畫面任何地方直接跳到公會。姊姊用複本畫在門的上面（原本的 sprite 先藏起來），結束後還原。 */
+function enterGuild(){H.loadGuild();const NSv='http://www.w3.org/2000/svg',il=document.getElementById('itemsL');
+ const sp=(H.sprites||[]).find(s=>s.kind==='guildGreeter'),orig=sp&&document.querySelector('#bg [data-n="'+sp.n+'"]');
+ let lo=null,cl=null,done=false;const T=[],later=(ms,f)=>T.push(setTimeout(f,ms));
+ const blk=document.createElement('div');blk.id='gEnter';blk.style.cssText='position:fixed;inset:0;z-index:9000;background:#1f1a17;opacity:0;transition:opacity .2s';
+ const glow=document.createElement('div');glow.style.cssText='position:fixed;inset:0;z-index:8999;background:radial-gradient(circle at 50% 50%,#fff6cf,#ffd36b 70%);opacity:0;transition:opacity .45s;pointer-events:none';
+ document.body.appendChild(glow);document.body.appendChild(blk);blk.style.pointerEvents='auto';blk.style.background='transparent';blk.style.opacity='1';
+ const cleanup=()=>{T.forEach(clearTimeout);if(lo)lo.remove();if(orig)orig.style.opacity='';glow.remove()};
+ const finish=()=>{if(done)return;done=true;cleanup();blk.style.transition='none';blk.style.background='#1f1a17';blk.style.opacity='1';
+  try{H.tone(110,.28,'square',.05);H.tone(82,.35,'sine',.08,.02)}catch(_){} /* 咚 */
+  try{const b=H.scr().base;H.tweenTo(b*1.6,GT1.x,GT1.y-50,10)}catch(_){}
+  setTimeout(()=>{H.loadGuild(()=>{H.GUILD&&H.GUILD.open('tower');requestAnimationFrame(()=>{blk.style.transition='opacity .3s';blk.style.opacity='0';setTimeout(()=>blk.remove(),350)})})},320)};
+ blk.onclick=finish;
+ if(!il||!orig){finish();return}
+ lo=document.createElementNS(NSv,'g');lo.id='gEnterL';['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>lo.setAttribute(a,il.getAttribute(a)));il.parentNode.insertBefore(lo,il);
+ const k=GT1.k,x0=GT1.x-17*k,x1=GT1.x+17*k,yb=GT1.y,yt=GT1.y-30*k,r=17*k,hw=17*k;
+ lo.innerHTML=`<path class="gl" d="M${x0},${yb} V${yt} A${r},${r} 0 0 1 ${x1},${yt} V${yb}Z" fill="#ffd36b" opacity="0" stroke="none"/>`
+  +`<g class="lf"><path d="M${x0},${yb} V${yt} A${r},${r} 0 0 1 ${GT1.x},${yt-r} V${yb}Z" fill="#8a5a34"/></g>`
+  +`<g class="rf"><path d="M${GT1.x},${yb} V${yt-r} A${r},${r} 0 0 1 ${x1},${yt} V${yb}Z" fill="#8a5a34"/><circle cx="${GT1.x+6*k}" cy="${yb-18*k}" r="${1.8*k}" fill="#e0b44a" stroke="none"/></g>`
+  +`<ellipse class="gp" cx="${GT1.x}" cy="${yb+3}" rx="${hw*1.3}" ry="${5*k}" fill="#ffd36b" opacity="0" stroke="none"/>`;
+ const gl=lo.querySelector('.gl'),lf=lo.querySelector('.lf'),rf=lo.querySelector('.rf'),gp=lo.querySelector('.gp');
+ cl=orig.cloneNode(true);cl.removeAttribute('data-n');const wrap=document.createElementNS(NSv,'g');wrap.appendChild(cl);lo.appendChild(wrap);orig.style.opacity='0';
+ const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const run=(ms,f,cb)=>{const t0=performance.now();const st=()=>{if(done)return;const t=Math.min(1,(performance.now()-t0)/ms);f(ease(t),t);if(t<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)};
+ const dx=GT1.x-GG1.x,dy=(GT1.y+6)-GG1.y;
+ try{const b=H.scr().base;H.tweenTo(b*2.4,GT1.x-8,GT1.y-40,600)}catch(_){}
+ run(650,(e,t)=>{wrap.setAttribute('transform',`translate(${dx*e},${dy*e+Math.abs(Math.sin(t*Math.PI*4))*-3})`)},()=>{
+  try{H.tone(300,.18,'triangle',.03);H.tone(240,.22,'triangle',.03,.12)}catch(_){} /* 門咿呀 */
+  run(380,e=>{const sx=1-.72*e;lf.setAttribute('transform',`translate(${x0},0) scale(${sx},1) translate(${-x0},0)`);rf.setAttribute('transform',`translate(${x1},0) scale(${sx},1) translate(${-x1},0)`);gl.setAttribute('opacity',e);gp.setAttribute('opacity',.6*e)},()=>{
+   try{const b=H.scr().base;H.tweenTo(b*4,GT1.x,GT1.y-28,650)}catch(_){}
+   glow.style.opacity='.9';
+   run(520,e=>{wrap.setAttribute('transform',`translate(${dx},${dy-12*e}) `);cl.setAttribute('opacity',1-e)},()=>later(120,finish))})})}
 /* guild.js 只有公會開放時才載入：開機後背景先載（委託模式的 GHOOK、「委託中」小牌子要先在），點接待姊姊時沒載完就等它 */
 H.loadGuild=H.loadGuild||(cb=>{if(H.GUILD){cb&&cb();return}(H._gCb=H._gCb||[]).push(cb);if(H._gLoad)return;H._gLoad=1;
  const sc=document.createElement('script');sc.src=window.vsrc?window.vsrc('guild.js'):'guild.js';

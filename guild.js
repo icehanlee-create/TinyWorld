@@ -84,7 +84,7 @@ const P={
  knight:{name:'老騎士公會長',n:1,o:{skin:'#efc8a6',hair:'#e6e2da',shirt:'#8c9099',hs:0,beard:1},say:'年輕人，想當年我⋯⋯喵？！哪來的貓！'}
 };
 const NOTVISIT=new Set(['king','knight']);
-const OWLSAY=[['咕咕','今天的委託新鮮出爐！'],['咕咕','金色那張是國王的，不要弄皺喔！'],['嚕嚕','回報完成？讓我看看⋯⋯（頭轉了一整圈）沒問題！'],['咕咕','咕咕！歡迎光臨！⋯⋯咦，你什麼時候站在那裡的？'],['嚕嚕','核對完畢。⋯⋯等等，我眼鏡呢？——喔，在頭上。']];
+const OWLSAY=[['咕咕','歡迎回來！今天的委託新鮮出爐！'],['嚕嚕','歡迎光臨。委託單我都核對過了⋯⋯應該吧。'],['咕咕','今天的委託新鮮出爐！'],['咕咕','金色那張是國王的，不要弄皺喔！'],['嚕嚕','回報完成？讓我看看⋯⋯（頭轉了一整圈）沒問題！'],['咕咕','咕咕！歡迎光臨！⋯⋯咦，你什麼時候站在那裡的？'],['嚕嚕','核對完畢。⋯⋯等等，我眼鏡呢？——喔，在頭上。']];
 
 /* ================= 存檔 ================= */
 const KEY='townhunt-guild';
@@ -236,6 +236,25 @@ const css=document.createElement('style');css.textContent=`
 #guildOv{position:fixed;inset:0;z-index:13;display:flex;justify-content:center;background:#2f3a4a}
 #guildOv.hide{display:none}
 body.gcol #guildOv{z-index:11}
+/* 2026-12-04 進公會的打招呼（使用者選 D）：石牆＋櫃台 → 兩隻貓頭鷹跳上櫃台 → 對話框打字機逐字出現 → 淡掉，委託卷一張張落下 */
+#gIntro{position:absolute;inset:0;z-index:60;overflow:hidden;background:#b2b9c5 ${wall};background-size:390px 400px;transition:opacity .3s}
+#gIntro.out{opacity:0;pointer-events:none}
+#gIntro .giCnt{position:absolute;left:0;right:0;bottom:0;height:30%;background:#8a5a34;border-top:10px solid #a8714a;box-shadow:inset 0 3px 0 #2b2420}
+#gIntro .giOwls{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;gap:6px;margin-bottom:-6px}
+#gIntro .giOwls span{display:block;transform-origin:50% 100%;animation:giHop .5s cubic-bezier(.3,1.5,.5,1) both}
+#gIntro .giOwls svg{width:92px;height:104px}
+#gIntro .giOwls .o1{animation-delay:.12s}#gIntro .giOwls .o2{animation-delay:.28s}
+@keyframes giHop{0%{transform:translateY(-140px) scale(.9,1.1);opacity:0}60%{transform:translateY(0) scale(1.12,.88);opacity:1}100%{transform:none;opacity:1}}
+#gIntro .giBub{position:absolute;left:50%;bottom:calc(30% + 118px);transform:translateX(-50%);width:min(84%,330px);box-sizing:border-box;background:#fff;border:2px solid #2b2420;border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.55;color:#2b2420;min-height:76px;animation:giPop .25s .5s both}
+#gIntro .giBub:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:2px solid #2b2420;border-bottom:2px solid #2b2420;transform:translateX(-50%) rotate(45deg)}
+#gIntro .giBub b{color:#33415e}
+#gIntro .giCur{font-style:normal;color:#c9483a;animation:giBlink .6s steps(1) infinite}
+#gIntro.typed .giCur{display:none}
+@keyframes giPop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes giBlink{50%{opacity:0}}
+#guildOv.gDrop .gScroll{animation:giDrop .45s cubic-bezier(.3,1.4,.5,1) both}
+#guildOv.gDrop .gScroll:nth-of-type(2){animation-delay:.12s}#guildOv.gDrop .gScroll:nth-of-type(3){animation-delay:.24s}#guildOv.gDrop .gScroll:nth-of-type(4){animation-delay:.36s}#guildOv.gDrop .gScroll:nth-of-type(5){animation-delay:.48s}
+@keyframes giDrop{from{transform:translateY(-60px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
 #guildOv .gw{position:relative;width:100%;max-width:600px;height:100%;background:#b2b9c5 ${wall};background-size:390px 400px;display:flex;flex-direction:column;font-family:var(--ui);color:#33415e;overflow:hidden}
 #guildOv .gHd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px}
 #guildOv .gHd h2{margin:0;font-size:22px;letter-spacing:2px;color:#33415e;text-shadow:0 1px 0 #e4e8ee}
@@ -499,7 +518,18 @@ let paused=0;
 /* 從公會打開收集冊時，收集冊要蓋在公會上面；關掉收集冊公會再回到最上面 */
 try{const co=document.getElementById('colOv');if(co)new MutationObserver(()=>document.body.classList.toggle('gcol',!co.classList.contains('hide'))).observe(co,{attributes:true,attributeFilter:['class']})}catch(_){}
 function close(){ov.classList.add('hide');try{const g=H.game();if(paused&&g&&g.running){g.t0+=performance.now()-paused}}catch(_){}paused=0}
-H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();owlI=Math.floor(Math.random()*OWLSAY.length);tab=0;lastTab=-1;render();ov.classList.remove('hide');try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
+function playIntro(){const gw=ov.querySelector('.gw')||ov;const old=gw.querySelector('#gIntro');if(old)old.remove();
+ const [who,line]=OWLSAY[owlI%OWLSAY.length],chars=[...line];
+ const d=document.createElement('div');d.id='gIntro';
+ d.innerHTML=`<div class="giCnt"></div><div class="giOwls"><span class="o1">${owl(0)}</span><span class="o2">${owl(1)}</span></div><div class="giBub"><b>${esc(who)}</b>：<span class="giT"></span><i class="giCur">▌</i></div>`;
+ gw.appendChild(d);ov.classList.remove('gDrop');const tEl=d.querySelector('.giT');let i=0,timer=0,end=false,t1=0;
+ setTimeout(()=>{tone(523,.06,'sine',.04);tone(659,.08,'sine',.04,.16)},120);
+ const out=()=>{if(end)return;end=true;clearInterval(timer);clearTimeout(t1);d.classList.add('out');void ov.offsetWidth;ov.classList.add('gDrop');
+  [0,.12,.24].forEach(w=>tone(330,.05,'triangle',.03,w+.1));setTimeout(()=>d.remove(),330);setTimeout(()=>ov.classList.remove('gDrop'),1300)};
+ const typed=ms=>{clearInterval(timer);tEl.textContent=line;d.classList.add('typed');clearTimeout(t1);t1=setTimeout(out,ms)};
+ t1=setTimeout(()=>{timer=setInterval(()=>{if(end)return;if(i>=chars.length){typed(700);return}tEl.textContent+=chars[i++];if(i%2)tone(1180+Math.random()*160,.025,'square',.012)},48)},560);
+ d.onclick=e=>{e.stopPropagation();if(d.classList.contains('typed'))out();else typed(450)}}
+H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();owlI=Math.floor(Math.random()*OWLSAY.length);tab=0;lastTab=-1;render();ov.classList.remove('hide');if(src!=='quiet')playIntro();try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
  G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P,
  dbg:{refill,finish,makeC,makeGold,DTIER,newDay(){G.day='';G.swap='';refill()}}}; /* 測試用 */
 })();
