@@ -112,7 +112,7 @@ function make(C){
   placeClovers();return real};
 
  function reset(){stop(false);all=[];real=[];FL=C.flips;FL.forEach(h=>{h.open=false;h.hold=null;h.clover=null;const el=spEl(h.sp);if(el)el.style.display=''});
-  goalOn=false;clv={story:null,bonus:null};story={step:0,done:false};Object.keys(ent).forEach(k=>delete ent[k]);arrowUntil=0;P.x=C.start.x;P.y=C.start.y;P.dir=C.startDir??2;P.frame=-1;P.view='';J.on=false;J.z=0;J.rot=0;
+  goalOn=false;clv={story:null,bonus:null};story={step:0,done:false};Object.keys(ent).forEach(k=>delete ent[k]);arrowUntil=0;P.x=C.start.x;P.y=C.start.y;P.dir=C.startDir??2;P.frame=-1;P.view='';P.cz=0;P.fr=null;J.on=false;J.z=0;J.rot=0;
   C.story&&C.story.reset&&C.story.reset(E)}
 
  /* ---- 幸運草：每局各藏一株在可翻開的東西底下（故事幸運草要完成小故事才翻得出來） ---- */
@@ -138,10 +138,10 @@ function make(C){
    lD.innerHTML=list.map(o=>o.id==='P'?(C.jump?`<ellipse id="secPS" rx="11" ry="3.4" fill="#000" opacity="0" stroke="none"/>`:'')+`<g id="secP"></g>`:`<g id="secE-${o.id}"></g>`).join('');P.frame=-1;P.view='';Object.values(ent).forEach(e=>e.drawn=null)}
   for(const [id,e] of Object.entries(ent)){if(e.gone)continue;const el=document.getElementById('secE-'+id);if(!el)continue;
    const art=(e._a||(e._a=e.art()))+(e.bub?bubble(e.bub,e.bh||-74):'');if(e.drawn!==art){el.innerHTML=art;e.drawn=art}el.setAttribute('transform',`translate(${f(e.x)},${f(e.y)})${e.fl?' scale(-1,1)':''}`)}
-  const pe=document.getElementById('secP');if(!pe)return;const [v,fl]=DIRV[P.dir],fr=J.on&&J.spin?'j':P.walk?(Math.floor(P.ph*7)%2):-1,k=v+fl+fr;
+  const pe=document.getElementById('secP');if(!pe)return;const [v,fl]=DIRV[P.dir],fr=P.fr!=null?P.fr:J.on&&J.spin?'j':P.walk?(Math.floor(P.ph*7)%2):-1,k=v+fl+fr;
   if(P.view!==k){P.view=k;pe.innerHTML=C.playerArt(v,fr)}
   /* 跳的時候：往上抬 z、翻一圈（rot，繞身體中間）；地上留影子 */
-  const z=J.on?J.z:0,rot=J.on?J.rot:0;
+  const z=J.on?J.z:(P.cz||0),rot=J.on?J.rot:0;   /* P.cz：爬高時離地的高度（2026-12-04b 火見櫓梯子） */
   pe.setAttribute('transform',`translate(${f(P.x)},${f(P.y-z-(P.walk&&fr===1?1.6:0))})${fl<0?' scale(-1,1)':''}${rot?` rotate(${f(rot)} 0 ${-(C.jump&&C.jump.cy||24)})`:''}`);
   const ps=document.getElementById('secPS');if(ps){if(J.on){const q=Math.max(.45,1-z/120);ps.setAttribute('cx',f(J.sx));ps.setAttribute('cy',f(J.sy));ps.setAttribute('rx',f(11*q));ps.setAttribute('ry',f(3.4*q));ps.setAttribute('opacity',f(.32*q))}else if(ps.getAttribute('opacity')!=='0')ps.setAttribute('opacity','0')}}
  /* 頭上的想念泡泡（2026-11-11 改成和主線一樣的 B）：'' 不畫；♥ 畫愛心；其他就畫「下一步要找的」 */
@@ -162,7 +162,7 @@ function make(C){
   if(hit.length&&pe){if(gh.dataset.v!==P.view){gh.dataset.v=P.view;gh.innerHTML=pe.innerHTML}gh.setAttribute('transform',pe.getAttribute('transform'))}else if(gh.innerHTML){gh.innerHTML='';gh.dataset.v=''}}
  /* ---- 鏡頭 ---- */
  function cam(snap){const v=H.view(),sc=H.scr(),Pd=H.pads(),s=sc.base*ZOOM;v.s=s;
-  const cy=Pd.t+(sc.h-Pd.t-Pd.b)*.5;const tx=sc.w/2-P.x*s,ty=cy-(P.y-28)*s;
+  const cy=Pd.t+(sc.h-Pd.t-Pd.b)*.5;const tx=sc.w/2-P.x*s,ty=cy-(P.y-(P.cz||0)-28)*s;
   if(snap){v.tx=tx;v.ty=ty}else{if(Math.abs(tx-v.tx)<.3&&Math.abs(ty-v.ty)<.3)return;v.tx+=(tx-v.tx)*.18;v.ty+=(ty-v.ty)*.18}H.clampV();H.apply()}
 
  /* ---- 會移動的生物（海裡游的、天上飛的）：在自己的範圍裡亂逛，碰到邊界就轉彎 ---- */
@@ -189,7 +189,7 @@ function make(C){
     朝主角面對的方向找：先遇到「不能走的地形」（巷子）→ 再遇到能站的地方 → 跳過去（翻一圈）；
     太遠找不到落腳處 → 原地小跳＋提示；前面沒有巷子 → 往前小跳一步。中途撞到不能穿過的東西（solids）不跳過去。 */
  const DUV=[[1,0],[.7071,.7071],[0,1],[-.7071,.7071],[-1,0],[-.7071,-.7071],[0,-1],[.7071,-.7071]];
- function tryJump(){if(!C.jump||J.on||busy()||pano||!on)return;const cfg=C.jump,[ux,uy]=DUV[P.dir],st=5;
+ function tryJump(){if(!C.jump||J.on||busy()||pano||!on||P.cz)return;const cfg=C.jump,[ux,uy]=DUV[P.dir],st=5;
   /* 2026-12-03o C.jump.custom(P,dir)：秘境自己決定這一跳（例：爬二樓屋頂、甩鉤繩）。回傳 null＝照一般規則；{fail:'提示'}＝跳不上去；{x,y,then,T,h,spin}＝跳到那裡，落地後呼叫 then() */
   if(cfg.custom){const q=cfg.custom(P,P.dir,E);if(q){if(q.fail){Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:P.x,y1:P.y,T:.34,h:14,spin:0,rot:0,z:0,then:null});const t=performance.now();if(t-farT>1200){farT=t;H.toast(q.fail,1800)}return}
     Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:q.x,y1:q.y,T:q.T||cfg.T||.62,h:q.h||cfg.h||46,spin:q.spin??1,rot:0,z:0,then:q.then||null});P.walk=false;try{H.tone(520,.08,'triangle',.06);H.tone(780,.1,'triangle',.05,.1)}catch(_){}if(q.start)q.start();return}}
@@ -215,7 +215,7 @@ function make(C){
  /* ---- 亮光圈：C.light={r,dark,color,lights:()=>[{x,y,r}]}（主角＋畫面內的燈） ---- */
  let lightKey='';
  function lightTick(){if(!C.light)return;const v=H.view(),L_=C.light,R=L_.r*v.s;
-  const pts=[{x:P.x*v.s+v.tx,y:(P.y-(J.on?J.z:0)-26)*v.s+v.ty,r:R}];
+  const pts=[{x:P.x*v.s+v.tx,y:(P.y-(J.on?J.z:(P.cz||0))-26)*v.s+v.ty,r:R}];
   if(L_.lights){const sc=H.scr();for(const l of L_.lights()){const x=l.x*v.s+v.tx,y=l.y*v.s+v.ty,r=l.r*v.s;if(x>-r&&x<sc.w+r&&y>-r&&y<sc.h+r)pts.push({x,y,r});if(pts.length>=7)break}}
   const key=pts.map(p=>(p.x|0)+','+(p.y|0)+','+(p.r|0)).join(';');if(key===lightKey)return;lightKey=key;
   const m=pts.map(p=>`radial-gradient(circle at ${p.x|0}px ${p.y|0}px, transparent ${(p.r*.42)|0}px, rgba(0,0,0,.55) ${(p.r*.72)|0}px, #000 ${p.r|0}px)`).join(',');
@@ -224,6 +224,8 @@ function make(C){
  function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!on)return;
   let vx=JV.x,vy=JV.y;const kv=keyVec();if(kv){vx=kv.x;vy=kv.y}const m=Math.hypot(vx,vy);
   if(J.on){P.walk=false;jumpTick(dt)}
+  /* 2026-12-04b C.move(vx,vy,dt,P,E)：秘境自己接管這一格的移動（例：爬火見櫓的梯子），回傳 true 就不照一般方式走 */
+  else if(C.move&&!busy()&&!pano&&C.move(m<.15?0:vx,m<.15?0:vy,dt,P,E)){}
   else if(busy()||pano||m<.15){P.walk=false}else{
    const sp=C.speed*Math.min(1,m),ux=vx/m,uy=vy/m,nx=P.x+ux*sp*dt,ny=P.y+uy*sp*dt;
    if(walkable(nx,ny)){P.x=nx;P.y=ny}else if(walkable(nx,P.y)){P.x=nx}else if(walkable(P.x,ny)){P.y=ny}else{P.bump=(P.bump||0)+dt}
@@ -261,7 +263,7 @@ function make(C){
     E.cineEnd(done) 慢慢回到角色。日出、瞭望點用 */
  E.cine=()=>cine>0;
  E.cineStart=()=>{liteLayer(true);cine++;document.body.classList.add('cine');JV.x=0;JV.y=0;P.walk=false;H.rezoom()};
- E.cineEnd=(done)=>{const sc=H.scr(),Pd=H.pads();H.tweenTo(sc.base*ZOOM,P.x,P.y-40,700,()=>{cine=Math.max(0,cine-1);if(!cine){document.body.classList.remove('cine');liteLayer(false)}H.rezoom();cam(true);if(done)done()})};
+ E.cineEnd=(done)=>{const sc=H.scr(),Pd=H.pads();H.tweenTo(sc.base*ZOOM,P.x,P.y-(P.cz||0)-40,700,()=>{cine=Math.max(0,cine-1);if(!cine){document.body.classList.remove('cine');liteLayer(false)}H.rezoom();cam(true);if(done)done()})};
 
  /* ---- 點擊 ---- */
  /* 2026-11-21：C.canReach(px,py,x,y)＝中間有沒有擋住（樹籬迷宮：隔著牆拿不到） */
@@ -335,10 +337,10 @@ function make(C){
  /* ---- 找到 ---- */
  function found(o){o.found=true;H.colAdd(o.id);drawItems();H.burst(o.x,o.y);const left=real.filter(x=>x.id===o.id&&!x.found).length;
   H.floatText(o.x,o.y-26,left?o.t.short+'！':o.t.short+' 找齊了！');H.updateCounts(o.id);if(left)H.sfx.found();else H.sfx.typeDone();
-  if(!real.some(x=>!x.found)){if(C.goal&&!atGoal()){goalOn=true;arrowUntil=0;setTimeout(()=>H.toast(C.goal.msg,4200),600)}else setTimeout(()=>H.win(),500)}}
+  if(!real.some(x=>!x.found)){if(C.goal&&(C.goal.manual||!atGoal())){goalOn=true;arrowUntil=0;setTimeout(()=>H.toast(C.goal.msg,4200),600)}else setTimeout(()=>H.win(),500)}}
  /* 2026-11-21 樹籬迷宮：C.goal={x,y,r,msg,arrive}＝東西找齊後，還要走到這個地方才過關（沒有 C.goal 的秘境照舊：找齊就過關） */
  const atGoal=()=>C.goal&&Math.hypot(P.x-C.goal.x,(P.y-C.goal.y)*1.3)<C.goal.r;
- function goalTick(){if(!goalOn||!atGoal())return;goalOn=false;arrowUntil=0;if(C.goal.arrive)H.toast(C.goal.arrive,2400);H.burst(C.goal.x,C.goal.y-60);setTimeout(()=>H.win(),900)}
+ function goalTick(){if(!goalOn||C.goal.manual||!atGoal())return;   /* C.goal.manual：秘境自己決定什麼時候過關（月夜屋頂要爬上火見櫓） */goalOn=false;arrowUntil=0;if(C.goal.arrive)H.toast(C.goal.arrive,2400);H.burst(C.goal.x,C.goal.y-60);setTimeout(()=>H.win(),900)}
 
  /* ---- 連環小故事（5 步：提問的人 → 目標 → 幫手 → 目標 → 提問的人） ---- */
  function roleTap(role){const S=STORIES[C.n];if(!S)return;
@@ -360,12 +362,12 @@ function make(C){
   else if(!c){H.game().clover=true;H.colClover(C.n);H.toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}}
  E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
  E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};
- E.storyState=()=>story;E.goalOn=()=>goalOn;E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=REACH;
+ E.storyState=()=>story;E.goalOn=()=>goalOn;E.goalDone=()=>{goalOn=false;arrowUntil=0};E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=REACH;
  E.cut=v=>{cut+=v};E.busy=busy;
 
  /* 測試用 */
  H.dbg.secret=H.dbg.secret||{};H.dbg.secret[C.n]={E,P,all:()=>all,real:()=>real,flips:()=>FL,story:()=>story,clv:()=>clv,ent:()=>ent,
-  joy:(x,y)=>{JV.x=x;JV.y=y},jump:()=>tryJump(),J,dir:d=>{P.dir=d;P.view=''},set:(x,y)=>{P.x=x;P.y=y;cam(true);drawDyn()},tap:(x,y)=>E.tap(x,y),card:()=>card,walkable,solid,
+  joy:(x,y)=>{JV.x=x;JV.y=y},jump:()=>tryJump(),J,dir:d=>{P.dir=d;P.view=''},set:(x,y)=>{P.x=x;P.y=y;cam(true);drawDyn()},tap:(x,y)=>E.tap(x,y),card:()=>card,walkable,solid,found:o=>found(o),
   screen:(x,y)=>{const v=H.view(),r=document.getElementById('stage').getBoundingClientRect();return [r.left+x*v.s+v.tx,r.top+y*v.s+v.ty]}};
  return E}
 H.SECRET={make,REACH,ZOOM};

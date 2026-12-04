@@ -58,13 +58,13 @@ const RW=[
  /* 第 1 排（火見櫓在中間那塊） */
  [380,640,56,[[560,880],[950,1300],[1370,1760],[1830,2240]]],
  /* 第 2 排 */
- [750,1010,56,[[540,760],[840,1180],[1250,1560],[1640,1900],[1980,2260]]],
+ [750,1010,56,[[540,760],[840,1180],[1250,1520],[1700,1900],[1980,2260]]],   /* 12-04b 中間那條巷子加寬到 180（跳不過，從北邊火見櫓那塊屋頂繞） */
  /* 大街（200，跳不過去） */
  [1210,1480,56,[[560,900],[970,1340],[1420,1700],[1780,2250]]],
  [1590,1880,60,[[540,1060,84],[1140,1450],[1530,1880],[1950,2260]]],   /* 西邊那塊是寺廟大屋頂（牆比較高） */
  /* 水道（210，跳不過去） */
  [2090,2350,56,[[560,880],[950,1260],[1330,1700],[1780,2240,0,2200]]],   /* 東邊那塊往南退：水道比較寬，要船跳船（2026-12-03o） */
- [2460,2640,56,[[540,1000],[1080,1500],[1580,1900],[1980,2260]]]];
+ [2460,2640,56,[[540,1000],[1080,1440],[1640,1900],[1980,2260]]]];   /* 12-04b 起點那塊東邊的巷子加寬到 200（跳不過，從北邊那排繞） */
 const BLK=[];RW.forEach(([y0,y1,h,xs],ri_)=>xs.forEach(([x0,x1,hh,yo],ci)=>BLK.push({x0,x1,y0:(yo||y0)+((ci*37+ri_*11)%3-1)*6,y1,h:hh||h,row:ri_,temple:!!hh})));
 /* 2026-12-03k 使用者：橋都拿掉 → 大街、水道上改成會來回走的踏腳點（PLAT，見下面「會動的踏腳點」） */
 const BRIDGE=[];
@@ -170,7 +170,11 @@ const HAT_HERO=HATS.push(hoodHat('#3f8a7a',{kid:true,tc:'#f0c040'}))-1;
 const HERO={top:'long',bottom:'pants',shirt:'#2f3a4a',pants:'#2f3a4a',boots:'#262a36',hair:'#2f3a4a',hs:0,hat:HAT_HERO,skin:SKIN[0],belt:'#f0c040',plain:true,mood:2};
 const HS=.9;   /* 主角大小 */
 const PCACHE={};
-function playerArt(v,fr){/* 12-04a 使用者：滑降繩時雙手舉高抓著竹筒（ZIPON） */const zp=typeof ZIPON!=='undefined'&&ZIPON;const key=v+fr+(zp?'z':'');if(PCACHE[key])return PCACHE[key];const pose=zp||fr==='j'?'up2':fr===0?'walk':'stand';
+function playerArt(v,fr){/* 12-04a 使用者：滑降繩時雙手舉高抓著竹筒（ZIPON） */const zp=typeof ZIPON!=='undefined'&&ZIPON;const key=v+fr+(zp?'z':'');if(PCACHE[key])return PCACHE[key];
+ /* 12-04b 爬火見櫓：c0／c1 背面一手往上抓（左右交替）；top 站上瞭望台雙手舉高；look 站著看月亮 */
+ if(fr==='c0'||fr==='c1')return PCACHE[key]=`<g transform="scale(${fr==='c1'?-HS:HS},${HS})">${kid({...HERO,view:'back',pose:'up',legs:fr==='c1'?'walk':undefined,mood:2})}</g>`;
+ if(fr==='top'||fr==='look')return PCACHE[key]=`<g transform="scale(${HS})">${kid({...HERO,view:'back',pose:fr==='top'?'up2':'stand',mood:3})}</g>`;
+ const pose=zp||fr==='j'?'up2':fr===0?'walk':'stand';
  return PCACHE[key]=`<g transform="scale(${HS})">${kid({...HERO,view:v,pose,mood:fr==='j'?3:2})}</g>`}
 /* 城下町的人：夜晚的浴衣＋忍者 */
 const KIMC=['#5a6a8a','#8a6a4a','#4a6a6a','#7a5a7a','#a8885a','#6a7a9a','#c47a8a','#3f5a7a'],OBI=['#3a3550','#8a2f2f','#c9a45e','#2f4a3a','#d8a040'];
@@ -354,10 +358,14 @@ function addTier(sp,x,y,w,hook){const u={kind:'tier',sp,x,y,w,x0:x-w/2+16,x1:x+w
 const inFront=(u,x,y)=>u.kind==='tier'&&x>u.x-u.w/2-6&&x<u.x+u.w/2+6&&y>u.y-60&&y<u.y+12;
 const lowerOK=(x,y,E)=>{const sv=PL.up;PL.up=null;const ok=E.walkable(x,y);PL.up=sv;return ok};
 let ROPE=null;   /* 甩鉤繩的時候畫一條繩子 */
+/* 2026-12-04b 使用者：左右移動太順 → 兩條巷子加寬到跳不過去，要繞路（row＝第幾排，xa～xb＝巷子的範圍，go＝往哪邊繞） */
+const WIDE=[{row:1,xa:1520,xb:1700,go:'北'},{row:5,xa:1440,xb:1640,go:'北'}];
+const wideAt=(x,y)=>WIDE.find(w=>{const bs=BLK.filter(b=>b.row===w.row);const y0=Math.min(...bs.map(b=>b.y0)),y1=Math.max(...bs.map(b=>b.y1));return x>w.xa-2&&x<w.xb+2&&y>y0-8&&y<y1+4})||null;
 function jumpCustom(P,dir,E){const [ux,uy]=DUV8[dir],cur=PL.up;
  /* 1. 站在天水桶上、面向北邊 → 跳上那一塊二樓屋頂 */
  if(cur&&cur.kind==='step'&&uy<-.5){const u=cur.tier;return {x:clampN(P.x,u.x0+8,u.x1-8),y:u.y1-8,h:60,then:()=>{PL.up=u}}}
  /* 2. 在一樓屋頂：前面是天水桶 → 跳上水桶；前面是二樓的牆 → 有台階或鉤繩才上得去 */
+ if(!cur&&Math.abs(uy)<.5){for(let d=20;d<=90;d+=10){const w=wideAt(P.x+ux*d,P.y);if(w)return {fail:`這條巷子好寬⋯跳不過去！\n從${w.go}邊的屋頂繞過去吧`}}}
  if(!cur){for(let d=8;d<=84;d+=6){const x=P.x+ux*d,y=P.y+uy*d;
    const st=UP.find(s=>s.kind==='step'&&Math.abs(x-s.bx)<20&&y>s.by-16&&y<s.by+10);
    if(st)return {x:st.bx,y:st.by-34,h:40,spin:0,T:.42,then:()=>{PL.up=st}};
@@ -397,7 +405,7 @@ const WATCH={b:null,x:0,y:0,dir:1,wait:0,say:0};
 const watchArt=()=>act(0,0,1,{view:'side',pose:'hold',top:'long',bottom:'pants',shirt:'#3a3f52',pants:'#3a3f52',hat:HT.kasa,skin:SKIN[1],plain:true,mood:1})+`<g transform="translate(16,-22)"><path d="M0,-12 V-8" stroke-width="1"/>${glow(0,0,16,.4)}<ellipse rx="6" ry="8" fill="#fbf6ea" stroke-width="1.2"/><path d="M-5,-3 h10 M-5,2 h10" stroke="#c8b898" stroke-width=".8"/></g>`;
 const WSAY=['夜巡人：這麼晚了還在屋頂上？小心別掉下去喔。','夜巡人：小心火燭～⋯⋯今晚月亮真亮，燈籠都快用不著了。','夜巡人：我走過去你再過，屋脊很窄的。','夜巡人：剛剛是不是有一隻貓頭鷹飛過去？'];
 /* 每局：二樓的人物、貓、夜巡人重新放好 */
-function featReset(E){PL.up=null;ROPE=null;ZIPT=null;
+function featReset(E){PL.up=null;ROPE=null;ZIPT=null;P_=E.P;climbReset();
  if(CATB.solid){CATB.solid.off=false;CATB.awayT=0}
  const ent=E.ent;
  if(CATB.bi){ent.cats103={x:(CATB.x0+CATB.x1)/2,y:CATB.y,w:CATB.x1-CATB.x0,h:30,art:()=>catsArt(false)}}
@@ -432,7 +440,48 @@ function featTap(x,y,E){
 function spotUp(reg,o,all){if(reg!=='@up')return null;const T=UP.filter(u=>u.kind==='tier');if(!T.length)return null;const n=u=>all.filter(q=>q.up===u).length;T.sort((a,b)=>n(a)-n(b)||r()-.5);const u=T[0];
  return {x:sr(u.x0+14,u.x1-14),y:sr(u.y0+16,u.y1-10),up:u}}
 
-H.dbg.feat103={UP,PL,CATB,WATCH,ZIP,zipRide:E_=>zipRide(E_)};
+/* ================= 2026-12-04b 登高望月：找齊後走到火見櫓的梯子下，搖桿往上真的爬上去 → 瞭望台上賞月演出 → 過關 ================= */
+const LAD={x:TOWER.x,y:TOWER.y+10,top:200,sp:80};   /* 梯子腳（主角站的位置）、爬到多高算到頂、每秒爬多少 */
+const CL={on:false,top:false,ph:0,msgT:0,rung:0};
+function climbMove(vx,vy,dt,P,E){
+ if(CL.top)return true;   /* 在瞭望台上：演出中，不能走 */
+ if(!CL.on){
+  if(vy<-.45&&Math.abs(vx)<.8&&!PL.up&&Math.abs(P.x-LAD.x)<26&&P.y>TOWER.y&&P.y<TOWER.y+48){
+   if(!E.goalOn()){const t=performance.now();if(t-CL.msgT>2600){CL.msgT=t;H.toast('（火見櫓的梯子⋯東西都找齊了，再爬上去賞月吧！）',2000)}return false}
+   CL.on=true;CL.ph=0;CL.rung=0;P.x=LAD.x;P.y=LAD.y;P.dir=6;P.cz=0;P.fr='c0';P.view='';return true}
+  return false}
+ P.walk=false;P.dir=6;
+ if(Math.abs(vy)>.15){P.cz=clampN(P.cz-vy*LAD.sp*dt,0,LAD.top);CL.ph+=dt*Math.abs(vy);const fr=Math.floor(CL.ph*4.5)%2?'c1':'c0';if(P.fr!==fr){P.fr=fr;P.view=''}
+  const rg=Math.floor(P.cz/14);if(rg!==CL.rung){CL.rung=rg;try{H.tone(300+rg*18,.05,'triangle',.035)}catch(_){}}}
+ if(P.cz<=0&&vy>.3){CL.on=false;P.cz=0;P.fr=null;P.view='';P.y=LAD.y+8;P.dir=2;return true}   /* 往下爬回地上 */
+ if(P.cz>=LAD.top){CL.top=true;P.cz=LAD.top;P.fr='top';P.view='';moonView(E)}
+ return true}
+/* 賞月演出：鏡頭往上拉到月亮和火見櫓中間、暗色拿掉（月光照亮整座城下町）、月暈、流星；完成小故事的話咕咕從月亮前面飛過 */
+function moonView(E){E.goalDone();E.pause();
+ try{[523,659,784,1047].forEach((n,i)=>H.tone(n,.45,'sine',.05,i*.16))}catch(_){}
+ H.burst(LAD.x,LAD.y-LAD.top-30);H.toast('🌕 爬上火見櫓了！',1400);
+ setTimeout(()=>{P_.fr='look';P_.view='';E.cineStart();const sc=H.scr();
+  H.tweenTo(sc.base*1.1,(LAD.x+MOON.x)/2,(LAD.y-LAD.top-30+MOON.y)/2+10,1900);   /* 不拉太遠（iPhone 記憶體），月亮和瞭望台上的主角都看得到 */
+  const LS=document.getElementById('secS');const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='moonFx103';g.setAttribute('stroke','none');
+  const st=E.storyState&&E.storyState(),owl=st&&st.done;
+  g.innerHTML=`<circle cx="${MOON.x}" cy="${MOON.y}" r="${MOON.r+10}" fill="none" stroke="#fff6c8" stroke-width="3" opacity="0"><animate attributeName="r" values="${MOON.r+6};${MOON.r+70}" dur="2.6s" begin=".6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="2.6s" begin=".6s" repeatCount="indefinite"/></circle>`+
+   `<circle cx="${MOON.x}" cy="${MOON.y}" r="${MOON.r+40}" fill="#fff6c8" opacity="0"><animate attributeName="opacity" values="0;.16" dur="1.6s" begin=".4s" fill="freeze"/></circle>`+
+   `<g opacity="0"><path d="M0,0 L-70,-26" stroke="#fffbe6" stroke-width="3" stroke-linecap="round"/><circle r="3.4" fill="#fffbe6"/><animateMotion path="M${MOON.x-330},${MOON.y-70} L${MOON.x-520},${MOON.y+40}" dur="1.1s" begin="2.2s" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.7;1" dur="1.1s" begin="2.2s" fill="freeze"/></g>`+
+   (owl?`<g><g transform="scale(1.3)">${owlArt(false)}</g><animateMotion path="M${MOON.x+260},${MOON.y+120} Q${MOON.x},${MOON.y-60} ${MOON.x-150},${MOON.y+10} T${LAD.x-10},${LAD.y-LAD.top-70}" dur="3.4s" begin="1.4s" fill="freeze"/></g>`:'');
+  if(LS)LS.appendChild(g);
+  const cap=document.createElement('div');cap.id='moonCap103';
+  cap.style.cssText='position:fixed;left:0;right:0;bottom:11%;z-index:40;text-align:center;color:#fff8e6;text-shadow:0 2px 10px rgba(0,0,0,.8);opacity:0;transition:opacity 1.4s;pointer-events:none';
+  cap.innerHTML=`<b style="display:block;font-size:24px;letter-spacing:5px;margin-bottom:8px">月夜的城下町</b><span style="font-size:15px;line-height:1.7">滿月就在眼前，<br>整座城下町的燈火都在腳下⋯${owl?'<br>咕咕也飛來一起賞月了！':''}</span><div id="moonTap103" style="margin-top:18px;font-size:13px;opacity:0;transition:opacity 1s">點一下畫面，繼續</div>`;
+  const cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;z-index:39';
+  document.body.append(cover,cap);setTimeout(()=>{cap.style.opacity=1},900);
+  const t0=performance.now();let done=false;
+  const end=()=>{if(done)return;done=true;cap.style.opacity=0;cover.remove();setTimeout(()=>{cap.remove();g.remove();E.cineEnd(()=>{E.resume();H.win()})},700)};
+  setTimeout(()=>{const t=document.getElementById('moonTap103');if(t)t.style.opacity=.85},3200);
+  cover.onclick=()=>{if(performance.now()-t0>2600)end()};setTimeout(end,9000)},750)}
+let P_=null;   /* 主角（E.P），在 C 建好之後才拿得到 */
+function climbReset(){CL.on=false;CL.top=false;CL.ph=0;if(P_){P_.cz=0;P_.fr=null}['moonFx103','moonCap103'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
+
+H.dbg.feat103={UP,PL,CATB,WATCH,ZIP,zipRide:E_=>zipRide(E_),CL,LAD};
 /* ================= 場景設定（secret.js） ================= */
 const NAMES=[['r1w103','北邊屋頂的西側'],['r1e103','北邊屋頂的東側'],['r2w103','大街北邊屋頂的西側'],['r2e103','大街北邊屋頂的東側'],['r3w103','大街南邊屋頂的西側'],['r3e103','大街南邊屋頂的東側'],
  ['r4w103','寺廟那一排屋頂的西側'],['r4e103','寺廟那一排屋頂的東側'],['r5w103','水道南邊屋頂的西側'],['r5e103','水道南邊屋頂的東側'],['r6_103','最南邊的屋頂']];
@@ -443,7 +492,7 @@ const C={n:N,movers:[],start:{x:START.x,y:START.y},startDir:6,speed:185,terrain,
  thin:new Set(['moss103','shard103']),
  tall:new Set(['tower103','hoshi103','tensui103','yashiro103','grp103','cat103','bonsai103','tier103','ladder103','pots103']),
  itemSc:.5,skipOcc:sp=>!!(PL.up&&PL.up.sp===sp),   /* 2026-12-03m 使用者：物件（含干擾物）縮成原本的 1/2 */
- playerArt,story:STORY,tick:(dt,P,E)=>{platTick(dt,P,E);featTick(dt,P,E)},spotAt:(reg,o,all)=>spotUp(reg,o,all)||spotAt(reg,o,all),
+ playerArt,story:STORY,move:(vx,vy,dt,P,E_)=>climbMove(vx,vy,dt,P,E_),tick:(dt,P,E)=>{platTick(dt,P,E);featTick(dt,P,E)},spotAt:(reg,o,all)=>spotUp(reg,o,all)||spotAt(reg,o,all),
  /* 2026-12-03 使用者：右下「跳」按鈕，朝面對的方向跳；跳的樣子 C 翻一圈落地 */
  /* 2026-12-03m 使用者：跳躍鍵不放文字，圖示用 B 跳起來的小忍者（左下往右上斜斜跳，左下角速度線） */
  jump:{custom:jumpCustom,icon:`<g transform="translate(5,0) rotate(-35) scale(.74) translate(0,27)">${kid({...HERO,view:'side',pose:'up2',legs:'run',mood:2})}</g><g stroke="${OL}" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M-15,14 l-11,11"/><path d="M-7,19 l-9,9"/><path d="M-21,7 l-8,8"/></g>`,max:150,margin:18,hop:44,T:.64,h:52,cy:24*HS,far:'太遠了，跳不過去⋯\n大街、水道要等山車、板車或船靠過來再跳！'},
@@ -458,14 +507,14 @@ const C={n:N,movers:[],start:{x:START.x,y:START.y},startDir:6,speed:185,terrain,
  /* 拿不拿得到：隔著巷子、大街不行；二樓屋頂上的東西要爬上去才拿得到（站在二樓也拿不到一樓的東西） */
  canReach:(px,py,x,y)=>{const u=UP.find(u=>u.kind==='tier'&&inUp(u,x,y))||null;if((PL.up&&PL.up.kind==='tier'?PL.up:null)!==u)return false;const n=Math.ceil(Math.hypot(x-px,y-py)/8);for(let i=1;i<n;i++){const k=i/n;const qx=px+(x-px)*k,qy=py+(y-py)*k;if(!(PL.up?(inUp(PL.up,qx,qy)||(PL.up.kind==='step')):lowerT(qx,qy)))return false}return true},
  blockMsg:'拿不到⋯要先跳過去或爬上去才行！',
- goal:{x:GOAL.x,y:GOAL.y,r:GOAL.r,msg:'東西都找齊了！\n爬到北邊最高的火見櫓上，一起賞月吧！',arrive:'🌕 爬上火見櫓，滿月就在眼前⋯整座城下町都在腳下！'},
+ goal:{x:GOAL.x,y:GOAL.y,r:GOAL.r,manual:true,msg:'東西都找齊了！\n走到北邊火見櫓的梯子下，搖桿往上推，爬上去賞月吧！'},   /* 12-04b manual：要真的爬上梯子才過關（climbMove） */
  tapScene:(x,y,E_)=>{if(featTap(x,y,E_||E))return true;const s=H.view().s,tol=Math.max(0,14/s-10);
   for(const m of C.movers){if(Math.abs(x-m.x)<(m.w||24)*.6+tol&&y<=m.y+10+tol&&y>=m.y-(m.h||20)-10-tol){if(m.jig)m.jig();H.toast(m.sky?'🦇 蝙蝠拍拍翅膀，飛到月亮前面去了！':pk(SAYS.cat),2000);try{H.tone(880,.06,'triangle',.05)}catch(_){}return true}}
   for(const sp of H.sprites){if(!sp.say)continue;if(Math.abs(x-sp.x)<sp.w*.5+tol&&y<=sp.y+8+tol&&y>=sp.y-sp.h-8-tol){H.toast(sp.say,3400);try{H.tone(660,.08,'triangle',.05)}catch(_){}return true}}
   if(Math.hypot(x-MOON.x,y-MOON.y)<MOON.r+10){H.toast('🌕 好大的滿月⋯仔細看，裡面好像有一隻兔子在搗麻糬？',2800);return true}
   return false},
- how:`<div><b style="font-size:22px">🕹️</b>左下角搖桿<br>走路</div><div><b style="font-size:22px">⤴️</b>右下按鈕<br>跳過窄巷、跳上船</div><div><b style="font-size:22px">🪣</b>站上天水桶<br>再跳上二樓</div><div><b style="font-size:22px">🌕</b>找齊後爬上<br>北邊火見櫓</div>`,
- rule:'屋頂之間的窄巷按右下的按鈕跳過去；大街和水道要先跳到來回走的山車、板車或屋形船上。二樓屋頂要先站上天水桶再跳；屋簷有木樑的高屋頂，要撿到鉤繩才爬得上去。火見櫓旁邊有一條滑降繩，可以滑到大街南邊。全部找齊後，爬上北邊的火見櫓就過關。<br>幫頭上有「！」的人完成小故事，他會告訴你 🍀 幸運草藏在哪裡。（聽說還藏著別的秘密⋯）',
+ how:`<div><b style="font-size:22px">🕹️</b>左下角搖桿<br>走路</div><div><b style="font-size:22px">⤴️</b>右下按鈕<br>跳過窄巷、跳上船</div><div><b style="font-size:22px">🪣</b>站上天水桶<br>再跳上二樓</div><div><b style="font-size:22px">🌕</b>找齊後在梯子下<br>往上推爬火見櫓</div>`,
+ rule:'屋頂之間的窄巷按右下的按鈕跳過去；大街和水道要先跳到來回走的山車、板車或屋形船上。二樓屋頂要先站上天水桶再跳；屋簷有木樑的高屋頂，要撿到鉤繩才爬得上去。火見櫓旁邊有一條滑降繩，可以滑到大街南邊。有兩條巷子特別寬，跳不過去，要從別的屋頂繞過去。全部找齊後，走到北邊火見櫓的梯子下面，把搖桿往上推爬上去賞月就過關。<br>幫頭上有「！」的人完成小故事，他會告訴你 🍀 幸運草藏在哪裡。（聽說還藏著別的秘密⋯）',
  homeBtn:'回到忍者學校',homeNote:'忍者學校升旗台旁的夜間特訓告示，隨時可以再去'};
 const E=H.SECRET.make(C);
 
