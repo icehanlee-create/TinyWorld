@@ -337,9 +337,10 @@ H.SCATOK.sk6Path=(x,y)=>Math.abs(x-PX)<PW/2-24;
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 
 /* ================= 7. 連環小故事「追風箏的小柴犬」 ================= */
-function shibaBundle(){let s=`<ellipse cx="2" cy="1" rx="18" ry="3.4" fill="#000" opacity=".15" stroke="none"/>`+shibaArt('#d9884a',PA_WH,{collar:'#4f9a5a'});
- s+=`<path d="M-9.4,-17 Q-12.6,-28.6 -1,-29.6 Q10.6,-28.6 8.4,-17 Q0,-13 -9.4,-17Z" fill="#4f9a5a"/><path d="M-6.6,-24 Q-1,-20.6 4.6,-24 M-7.6,-20.6 Q-1,-17.4 5.4,-20.4" fill="none" stroke="#7fc08a" stroke-width="1.2"/><circle cx="-4" cy="-22.4" r=".9" fill="#7fc08a" ${PA_NS}/><circle cx="2.6" cy="-26" r=".9" fill="#7fc08a" ${PA_NS}/><circle cx="3" cy="-19.4" r=".9" fill="#7fc08a" ${PA_NS}/>`;
- s+=`<path d="M-4,-29.4 q-3.6,-5 .6,-6.4 q3.4,-.2 1.2,6.2 M-1.2,-29.4 q4.4,-4.4 6.6,-1 q-1,3.2 -6.6,1" fill="#4f9a5a" stroke-width="1.3"/><circle cx="-1.6" cy="-29.4" r="1.4" fill="#3f8a4a" stroke-width="1"/>`;
+/* 第 6 關：背綠色包袱的小柴犬（v2） */
+function shibaBundle(){let s=`<ellipse cx="2" cy="1" rx="18" ry="3.4" fill="#000" opacity=".15" stroke="none"/>`+shibaArt('#d9884a',{collar:'#4f9a5a'});
+ s+=ptG(`<path d="M-9.4,-16.6 C-12.6,-28.2 -1,-29.6 0,-29.6 C10.6,-28.6 8.4,-17 8.4,-16.6 C0,-12.8 -9.4,-16.6 -9.4,-16.6Z" fill="#4f9a5a"/><path d="M-6.6,-23.6 Q-1,-20.4 4.6,-23.6 M-7.6,-20.2 Q-1,-17.2 5.4,-20" fill="none" stroke="#7fc08a" stroke-width="1.1"/><circle cx="-4" cy="-22.2" r=".9" fill="#7fc08a" stroke="none"/><circle cx="2.6" cy="-25.6" r=".9" fill="#7fc08a" stroke="none"/><circle cx="3" cy="-19.2" r=".9" fill="#7fc08a" stroke="none"/>`+
+  `<path d="M-4,-29.2 q-3.6,-5 .6,-6.4 q3.4,-.2 1.2,6.2 M-1.2,-29.2 q4.4,-4.4 6.6,-1 q-1,3.2 -6.6,1" fill="#4f9a5a" stroke-width="1.2"/><circle cx="-1.6" cy="-29.2" r="1.4" fill="#3f8a4a" stroke-width="1"/>`);
  return s}
 const kiteBoy=()=>act(0,0,1,{view:'side',pose:'hold',hat:-1,shirt:'#5a86b0',pants:'#4a5a78',extra:`<path d="M10,-22 Q16,-34 22,-40" fill="none" stroke-width=".9"/><g transform="translate(24,-48)"><path d="M0,-12 L9,0 L0,12 L-9,0Z" fill="#d8413a"/><path d="M0,-12 V12 M-9,0 H9" fill="none" stroke-width="1"/><path d="M0,12 q4,5 0,9 q-4,4 0,8" fill="none" stroke="#f5c842" stroke-width="1.6"/></g>`});
 STORIES[N]={title:'追風箏的小柴犬',who:'賞花阿嬤',

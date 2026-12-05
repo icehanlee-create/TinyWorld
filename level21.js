@@ -59,34 +59,54 @@ OUTFITS[N]=o=>{if(o.top)return o;const S=SKIN;
 /* ================= 3. 動物：雪橇犬（A 灰白、B 黑白）、馴鹿（A 褐、D 淺褐小一號）、雪兔 ================= */
 const DOGC=[{c:'#8e959c',l:'#fbf9f3',eye:'#5aa8d8'},{c:'#3d3833',l:'#fbf9f3',eye:'#5aa8d8',c2:'#4a4440'}];
 /* 側面、面向右、原點在腳底；頭在 .hd21 裡（嚎叫時會仰頭） */
-function husky(o){const c=o.c,l=o.l||'#fbf9f3',e=o.eye||'#3d3833';let g='';
- g+=`<ellipse cx="2" cy="1" rx="20" ry="3" fill="#b4c4d2" opacity=".6" ${PA_NS}/>`;
- const lg=(d,cc)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="5.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${cc}" stroke-width="3.4" stroke-linecap="round"/>`;
- g+=lg(o.splay?'M-11,-12 L-18,-1 M8,-12 L13,-1':'M-11,-12 L-13,0 M8,-12 L10,0',o.c2||c);
- /* 蓬鬆捲尾巴：外面灰黑、裡面白 */
- g+=`<path d="M-13,-18 Q-25,-21 -22.6,-32 Q-20.6,-38.6 -14,-37.4 Q-9.4,-35.6 -11,-31 Q-14.6,-31.4 -15,-28 Q-14,-23.6 -9,-22Z" fill="${c}"/><path d="M-12.6,-20.4 Q-21,-23 -19.4,-30.6 Q-17.4,-34.6 -13.6,-33.6 Q-17,-31 -16.6,-27.6 Q-15.4,-23.4 -11,-21.6Z" fill="${l}" ${PA_NS}/>`;
- g+=`<path d="M-16,-14 Q-17,-24 -6,-24 L8,-25 Q16,-25 17,-17 Q17,-9 8,-9 L-8,-9 Q-16,-9 -16,-14Z" fill="${c}"/><path d="M-12,-10 Q-2,-14 9,-10 Q14,-11 16,-15 Q16,-9 8,-9 L-8,-9 Q-12,-9 -12,-10Z" fill="${l}" ${PA_NS}/>`;
- g+=lg(o.splay?'M-7,-11 L-3,-1 M12,-12 L20,-2':'M-7,-11 L-6,0 M12,-12 L14,0',l);
- if(o.harness)g+=`<path d="M3,-25 Q5,-17 3,-9 M3,-17 H16" fill="none" stroke="${o.harness}" stroke-width="2.6"/>`;
- let hd=`<path d="M9,-22 Q12,-30 18,-31 Q22,-24 17,-16Z" fill="${c}" ${NS_}/><path d="M10.3,-24.9 Q13.2,-30.2 18,-31 M18,-31 Q22,-24 17,-16" fill="none"/><path d="M11.8,-35.6 L12.8,-46.4 L18.2,-38Z M17,-37 L21.2,-46.4 L23.2,-35Z" fill="${c}"/><path d="M13.8,-38 L14.2,-43.4 L16.6,-38.6Z M19.4,-37.2 L21,-42.6 L21.8,-36Z" fill="#f2c8c0" ${PA_NS}/>`;
- /* 臉：灰黑頭頂＋白色面具（眉毛白點、眼下到嘴邊全白） */
- hd+=`<ellipse cx="18" cy="-31" rx="8" ry="7" fill="${c}"/><path d="M14,-31 Q15.6,-35.4 19,-33.2 Q22.2,-35.6 25,-31 L30,-28 Q30,-24 25,-23 Q18,-22 14,-27Z" fill="${l}"/>`;
- hd+=`<ellipse cx="21.6" cy="-34" rx="1.5" ry=".9" fill="${l}" ${PA_NS}/>`;
- hd+=`<path d="M29,-28.6 Q30.6,-29.2 31.2,-27.6 Q30.8,-25.8 29,-26.6Z" fill="#2b2420"/>`+(o.howl?`<ellipse cx="27.6" cy="-24.6" rx="1.6" ry="1.2" fill="#b5403a" stroke-width=".8"/>`:o.sad?`<path d="M26.6,-24.2 Q28,-25 29.4,-24" fill="none" stroke-width="1"/>`:`<path d="M26.6,-24.6 Q28,-23 29.8,-24.2" fill="none" stroke-width="1"/>`+`<path d="M27.4,-23.8 q.3,2 1.4,2 q1,0 1,-1.8Z" fill="${PA_TONG}" stroke-width=".7"/>`);
- hd+=o.sad?`<path d="M19.4,-31.6 Q21,-30 22.6,-31.4" fill="none" stroke-width="1.2"/><path d="M19.6,-34.4 l2.6,.8" fill="none" stroke-width=".9"/>`:`<ellipse cx="21" cy="-30.6" rx="1.7" ry="2" fill="${OL}" ${PA_NS}/><ellipse cx="21.2" cy="-30.4" rx="1.2" ry="1.4" fill="${e}" ${PA_NS}/><circle cx="20.8" cy="-30.4" r=".55" fill="${OL}" ${PA_NS}/><circle cx="21.7" cy="-31.3" r=".55" fill="#fff" ${PA_NS}/>`;
- if(o.collar)hd+=`<path d="M12,-25 Q15,-22 19,-22" fill="none" stroke="${OL}" stroke-width="4.4" stroke-linecap="round"/><path d="M12,-25 Q15,-22 19,-22" fill="none" stroke="${o.collar}" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="-19.6" r="2.3" fill="#e0b44a" stroke-width="1"/><path d="M16,-19 h2" fill="none" stroke-width=".7"/>`;
- return g+`<g class="hd21">${hd}</g>`};
+/* 第 21 關：哈士奇（站，v2）——選項照舊：c,l,eye,c2,splay,harness,collar,howl,sad；頭在 .hd21 */
+function husky(o){const c=o.c,l=o.l||'#fbf9f3',e=o.eye||'#5aa8d8',dk=o.c2||shade(c,-.18),NS='stroke="none"';
+ const SW=1.7,G=s=>`<g stroke="${OL}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+ const lg=(x,top,col,sock,sp=0)=>{const d=`M${x-2},${top} C${x-2.2},${top+4} ${x-2+sp*.6},-3 ${x-1.9+sp},-1 Q${x-1.9+sp},.6 ${x+sp},.6 Q${x+2.1+sp},.6 ${x+2+sp},-1 C${x+2+sp*.6},-3 ${x+2.2},${top+4} ${x+2},${top}`;
+  return `<path d="${d}Z" fill="${col}" ${NS}/>`+(sock?`<path d="M${x-1.95+sp*.9},-2.8 Q${x+sp},-3.5 ${x+2+sp*.9},-2.8 L${x+2+sp},-1 Q${x+2.1+sp},.6 ${x+sp},.6 Q${x-1.9+sp},.6 ${x-1.9+sp},-1Z" fill="${sock}" ${NS}/>`:'')+`<path d="${d}" fill="none"/>`};
+ const S=o.splay?1:0;
+ let g=`<ellipse cx="2" cy="1" rx="20" ry="3" fill="#b4c4d2" opacity=".6" ${NS}/>`;
+ let s=lg(-8.8,-12,dk,l,S?-4:0)+lg(10.6,-12,l,0,S?4:0);
+ /* 鐮刀形蓬鬆尾巴：往上翹、尖端往前彎，內側和尾尖白 */
+ s+=`<path d="M-11.6,-21 C-17.6,-22 -20.6,-27.6 -19,-32.4 C-17.6,-36.6 -12.8,-38.2 -10,-35.8 C-8.6,-34.6 -8.8,-32.6 -10.4,-32.2 L-11.2,-33.2 L-11.6,-31.8 C-13.4,-31.6 -14.6,-30 -14.4,-27.8 C-14.2,-25.4 -12,-23.8 -9.6,-23.4Z" fill="${c}"/>`+
+  `<path d="M-10.6,-32.4 C-12.8,-32.6 -14.6,-30.4 -14.4,-27.8 C-14.2,-25.4 -12,-23.8 -9.8,-23.6 L-10.6,-25.6 C-12.4,-26.4 -12.8,-28.4 -12.4,-29.8 C-12,-31 -11,-31.4 -10.6,-32.4Z M-10.2,-35.9 C-8.7,-34.6 -8.9,-32.7 -10.4,-32.3 L-11,-33.4 C-10.6,-34.4 -10.6,-35.2 -10.2,-35.9Z" fill="${l}" ${NS}/>`+
+  `<path d="M-17.4,-31 l-1.4,.2 M-16.6,-34.4 l-1,-.8 M-13.8,-36.8 l-.4,-1.2" fill="none" stroke-width=".6"/>`;
+ s+=`<path d="M13.4,-23 C6,-25.6 -8,-25.6 -13.4,-21.8 C-17,-19 -16.4,-12 -12.4,-10 C-4,-8.6 5,-8.6 11.2,-10 C15,-12 16,-19 13.4,-23Z" fill="${c}"/>`;
+ s+=`<path d="M-12.2,-10.6 C-4,-9.1 5,-9.1 11,-10.4 C13.6,-12 14.6,-15.6 14.2,-19.2 C10,-15.2 4,-13.4 -2,-13.6 C-6,-13.8 -10,-13 -12.2,-10.6Z" fill="${l}" ${NS}/>`;
+ s+=`<path d="M-13.6,-17.4 C-10.6,-18.4 -8.4,-16 -8.8,-12.8" fill="none" stroke="${dk}" stroke-width=".8"/>`;
+ s+=lg(-12,-12,c,l,S?-5:0)+lg(7.4,-11,l,0,S?6:0);
+ if(o.harness)s+=`<path d="M3,-25 Q5,-17 3,-9.6 M3,-17 H14.6" fill="none" stroke="${o.harness}" stroke-width="2.4"/>`;
+ s+=`<path d="M12.6,-29.6 C11,-27.4 9.6,-25.8 7.6,-24.8 L14.6,-15.6 C16.8,-18.4 18.4,-21.6 19.2,-24.6Z" fill="${c}" ${NS}/><path d="M16.2,-25.2 C17.8,-25 18.8,-24.9 19.2,-24.6 C18.4,-21.6 16.8,-18.4 14.6,-15.6 C14,-18.8 14.8,-22.4 16.2,-25.2Z" fill="${l}" ${NS}/><path d="M12.6,-29.6 C11,-27.4 9.6,-25.8 7.6,-24.8 M19.2,-24.6 C18.4,-21.6 16.8,-18.4 14.6,-15.6" fill="none"/>`;
+ let hd=`<path d="M13.6,-34 C13.4,-38.2 14,-41.8 15.2,-43.6 C17.4,-41.2 18.8,-38.6 19.2,-35.6Z" fill="${dk}"/><path d="M14.7,-35.6 C14.7,-38.2 15.1,-40.4 15.6,-41.6 C16.9,-40 17.6,-38.2 17.9,-36.2Z" fill="#f2c8c0" ${NS}/>`;
+ hd+=`<path d="M11.8,-30.2 C11.6,-35.8 15.4,-38.2 19,-38 C22.6,-37.8 24.6,-35.2 24.6,-32.6 L29.8,-30.2 C31.2,-29.2 30.8,-26.8 28.8,-26.2 C25.8,-25 22.4,-24.6 19.4,-25 C14.6,-25.6 12,-27.2 11.8,-30.2Z" fill="${c}"/>`;
+ hd+=`<path d="M19.4,-37.2 C20.6,-40.2 22.2,-42.6 23.6,-44 C24.6,-41 24.4,-37.8 23.6,-34.8Z" fill="${c}"/><path d="M20.5,-37.2 C21.3,-39.4 22.3,-41.2 23.1,-42 C23.6,-40.2 23.5,-38.2 23.1,-36.4Z" fill="#f2c8c0" ${NS}/>`;
+ hd+=`<path d="M13.6,-28.8 C14.8,-31.8 17.8,-32.6 19.4,-31.4 C20.6,-33.4 22.8,-33.8 24.6,-32.4 L29.8,-30 C30.8,-29 30.4,-26.8 28.8,-26.3 C25.8,-25.1 22.4,-24.7 19.4,-25.1 C15.6,-25.6 13.6,-26.8 13.6,-28.8Z" fill="${l}" ${NS}/>`;
+ hd+=`<path d="M19.6,-31.6 C19.2,-33.6 19.4,-35.6 20.4,-37.2 C21.2,-35.6 21.2,-33.6 20.6,-31.6Z" fill="${l}" ${NS}/><ellipse cx="22.6" cy="-34.4" rx="1.15" ry=".7" fill="${l}" ${NS}/>`;
+ hd+=o.sad?`<path d="M21,-31 Q22.4,-29.8 23.8,-31" fill="none" stroke-width=".9"/><path d="M21.2,-33.4 l2.4,.8" fill="none" stroke-width=".8"/>`:
+  `<ellipse cx="22.4" cy="-31.2" rx="1.55" ry="1.7" fill="${OL}" ${NS}/><ellipse cx="22.5" cy="-31.1" rx="1.1" ry="1.25" fill="${e}" ${NS}/><circle cx="22.6" cy="-31" r=".5" fill="${OL}" ${NS}/><circle cx="23" cy="-31.8" r=".45" fill="#fff" ${NS}/>`;
+ hd+=`<ellipse cx="29.6" cy="-29.6" rx="1.3" ry="1.05" fill="${OL}" ${NS}/><ellipse cx="29.3" cy="-30" rx=".45" ry=".25" fill="#fff" opacity=".7" ${NS}/>`;
+ hd+=o.howl?`<ellipse cx="27.4" cy="-26.4" rx="1.6" ry="1.2" fill="#b5403a" stroke-width=".8"/>`:o.sad?`<path d="M28.6,-27.4 C27.6,-27.8 26.4,-27.6 25.6,-27" fill="none" stroke-width=".8"/>`:`<path d="M29.2,-28.4 C28.6,-27 26.8,-26.6 25.2,-27.4" fill="none" stroke-width=".8"/>`;
+ hd+=`<ellipse cx="21" cy="-28" rx="1.2" ry=".7" fill="#f4a0a0" opacity=".55" ${NS}/>`;
+ if(o.collar)hd+=`<path d="M12.4,-27.8 C13.8,-25.4 15.8,-24.4 18.4,-24.4" fill="none" stroke="${OL}" stroke-width="3.4"/><path d="M12.4,-27.8 C13.8,-25.4 15.8,-24.4 18.4,-24.4" fill="none" stroke="${o.collar}" stroke-width="1.9"/><circle cx="15.8" cy="-23.6" r="1.6" fill="#e0b44a" stroke-width=".8"/>`;
+ return g+G(s+`<g class="hd21">${hd}</g>`)}
 /* 第 21 關：趴著的雪橇犬 */
 const dogOf=k=>({...DOGC[k]});H.husky21=husky;
 /* 趴著的雪橇犬（側面、面向右）：給狗屋前、入口用 */
-function lyingDog(o,cls=''){const c=o.c,l=o.l||'#fbf9f3',e=o.eye||'#3d3833';
- return `<ellipse cx="0" cy="1" rx="22" ry="3" fill="#b4c4d2" opacity=".6" ${PA_NS}/>`+
- `<g class="${cls?'wag21':''}"><path d="M-16,-6 Q-27.6,-5 -27,-14.6 Q-25,-21.6 -18.6,-17 Q-21.4,-12.6 -16,-11Z" fill="${c}"/><path d="M-16.4,-7.4 Q-24.6,-7 -24.4,-13.4 Q-23,-17 -20.4,-15.6 Q-21.4,-11 -16.4,-9.6Z" fill="${l}" ${PA_NS}/></g>`+
- `<path d="M-18,-2 Q-20,-14 -4,-15 L8,-14 Q14,-13 14,-6 L14,0 H-14 Q-18,0 -18,-2Z" fill="${c}"/><path d="M-12,0 Q0,-5 12,-2 L13,0Z" fill="${l}" ${PA_NS}/>`+
- `<path d="M6,0 H22 Q25,0 24,-3 Q20,-4 6,-4Z" fill="${l}"/><path d="M20.6,-.4 v-1.6 M22.6,-.4 v-1.4" fill="none" stroke-width=".6"/>`+
- `<g class="${cls}"><path d="M8,-12 Q12,-22 20,-22 Q28,-21 29,-15 L33,-13 Q33,-9 28,-9 Q18,-8 10,-8Z" fill="${c}"/><path d="M16,-20 L17,-29 L21,-21Z M21,-21 L25,-29 L26,-19Z" fill="${c}"/><path d="M17.6,-21 L18,-26 L20,-21.4Z M22.4,-21 L24.4,-26.4 L25,-20.6Z" fill="#f2c8c0" ${PA_NS}/>`+
- `<path d="M19,-15 Q21.6,-18.6 26,-15.4 L33,-13 Q33,-9 28,-9 Q22,-8 19,-11Z" fill="${l}"/><ellipse cx="24.6" cy="-18.6" rx="1.2" ry=".7" fill="${l}" ${PA_NS}/>`+
- `<path d="M31.6,-14.6 Q33.2,-15.2 33.6,-13.4 Q32.8,-11.8 31.4,-12.6Z" fill="#2b2420"/><ellipse cx="24" cy="-16" rx="1.4" ry="1.7" fill="${OL}" ${PA_NS}/><ellipse cx="24.1" cy="-15.9" rx="1" ry="1.2" fill="${e}" ${PA_NS}/><circle cx="24.5" cy="-16.6" r=".45" fill="#fff" ${PA_NS}/></g>`}
+/* 第 21 關：趴著的雪橇犬（v2）；尾巴在 .wag21（cls 有值時），頭在 cls */
+function lyingDog(o,cls=''){const c=o.c,l=o.l||'#fbf9f3',e=o.eye||'#5aa8d8',dk=shade(c,-.18),NS='stroke="none"';
+ const G=s=>`<g stroke="${OL}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+ let s=`<ellipse cx="0" cy="1" rx="22" ry="3" fill="#b4c4d2" opacity=".6" ${NS}/>`;
+ s+=`<g class="${cls?'wag21':''}"><path d="M-15.6,-5.4 C-22.6,-5 -26.6,-8.6 -26.4,-13.4 C-26.2,-17 -23,-19 -20.4,-17.6 C-19.2,-16.8 -19.6,-15.2 -20.8,-15 L-21.8,-15.6 L-22,-14.4 C-23.4,-13.2 -22.8,-10.6 -20.6,-9.6 C-19,-9 -16.8,-9.2 -15,-9.8Z" fill="${c}"/><path d="M-21,-15 C-22.8,-14 -22.8,-11 -20.6,-9.8 C-19,-9.2 -17,-9.4 -15.2,-9.8 L-15.6,-8.2 C-18,-7.2 -21.6,-7.6 -22.8,-10.4 C-23.6,-12.6 -22.6,-14.4 -21,-15Z M-20.4,-17.6 C-19.2,-16.8 -19.6,-15.2 -20.8,-15 L-21.4,-16.6Z" fill="${l}" ${NS}/></g>`;
+ s+=`<path d="M-18,-2 C-20,-9 -16,-15.4 -6,-15.4 L7,-14.6 C13,-14 14.6,-10 14.4,-6 L14,0 H-14 C-16.6,0 -17.6,-.8 -18,-2Z" fill="${c}"/><path d="M-12,0 C-6,-3.6 6,-3.6 12.6,-1.2 L13,0Z" fill="${l}" ${NS}/>`;
+ s+=`<path d="M-14.6,-8 C-12,-9.6 -9.4,-8 -9.6,-4.6" fill="none" stroke="${dk}" stroke-width=".8"/>`;
+ s+=`<path d="M5,0 H22.6 C25.4,0 25.6,-3.6 23,-3.8 L5,-4.2Z" fill="${l}"/><path d="M21,-.4 v-1.4 M22.8,-.4 v-1.4" fill="none" stroke-width=".5" opacity=".6"/>`;
+ let h=`<path d="M17.4,-19.4 C18.2,-22.6 19.6,-25.2 21,-26.6 C22.4,-24.2 22.6,-21.6 22.2,-19.2Z" fill="${dk}"/><path d="M18.6,-19.8 C19.2,-22 20.2,-23.8 20.9,-24.6 C21.6,-23 21.6,-21.4 21.4,-20Z" fill="#f2c8c0" ${NS}/>`;
+ h+=`<path d="M9.4,-11.8 C9.4,-17.6 13.4,-20.6 17.8,-20.4 C21.6,-20.2 23.8,-17.8 24,-15 L30.2,-13 C31.6,-12 31.2,-9.6 29.2,-9 C26,-8 22,-7.8 18.4,-8 C13.2,-8.4 9.6,-9.4 9.4,-11.8Z" fill="${c}"/>`;
+ h+=`<path d="M22.6,-19.6 C23.6,-22.4 25,-24.8 26.4,-26 C27.4,-23.4 27.4,-20.6 26.6,-18Z" fill="${c}"/><path d="M23.6,-19.8 C24.4,-21.8 25.4,-23.6 26,-24.2 C26.6,-22.6 26.6,-20.8 26.2,-19.2Z" fill="#f2c8c0" ${NS}/>`;
+ h+=`<path d="M14.6,-11.6 C15.8,-14.4 18.6,-15.4 20.4,-14.2 C21.6,-16 23.6,-16.4 25.2,-15 L30.2,-12.8 C31,-11.8 30.8,-9.8 29.2,-9.2 C26,-8.2 22,-8 18.4,-8.2 C15.8,-8.6 14.6,-9.8 14.6,-11.6Z" fill="${l}" ${NS}/><path d="M20.6,-14.4 C20.4,-16.4 20.8,-18.2 21.6,-19.6 C22.2,-18 22.2,-16.2 21.6,-14.4Z" fill="${l}" ${NS}/><ellipse cx="23.6" cy="-17.2" rx="1" ry=".6" fill="${l}" ${NS}/>`;
+ h+=`<ellipse cx="23.4" cy="-14.2" rx="1.4" ry="1.55" fill="${OL}" ${NS}/><ellipse cx="23.5" cy="-14.1" rx="1" ry="1.1" fill="${e}" ${NS}/><circle cx="23.6" cy="-14" r=".45" fill="${OL}" ${NS}/><circle cx="24" cy="-14.7" r=".4" fill="#fff" ${NS}/>`;
+ h+=`<ellipse cx="30" cy="-12.4" rx="1.25" ry="1" fill="${OL}" ${NS}/><path d="M29.6,-11.2 C29,-10 27.4,-9.6 26,-10.2" fill="none" stroke-width=".8"/>`;
+ return G(s+`<g class="${cls}">${h}</g>`)}
 function deer(o){const c=o.c,l=o.l||'#f4eee2',a=o.ant||'#a88a64';let g=`<g transform="scale(${o.big||1})">`;
  g+=`<ellipse cx="2" cy="1" rx="26" ry="3.4" fill="#b4c4d2" opacity=".6" ${NS_}/>`;
  const lg=d=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="5.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
@@ -637,9 +657,7 @@ const H=window.TH;if(!H)return;const N=21;const {T,f,OL,SNOW}=H;
 const EX={x:1960,y:540};
 (H.RESERVE[10]||(H.RESERVE[10]=[])).push([EX.x,EX.y+6,150,110]);
 const dog={c:'#8e959c',l:'#fbf9f3',eye:'#5aa8d8'};
-const lie=`<ellipse cx="0" cy="1" rx="22" ry="3" fill="#b4c4d2" opacity=".6" stroke="none"/><g class="wag21"><path d="M-16,-6 Q-26,-6 -26,-14 Q-24,-20 -19,-16 Q-21,-12 -16,-11Z" fill="${dog.c}"/></g>`+
- `<path d="M-18,-2 Q-20,-14 -4,-15 L8,-14 Q14,-13 14,-6 L14,0 H-14 Q-18,0 -18,-2Z" fill="${dog.c}"/><path d="M-12,0 Q0,-5 12,-2 L13,0Z" fill="${dog.l}" stroke="none"/><path d="M6,0 H22 Q25,0 24,-3 Q20,-4 6,-4Z" fill="${dog.l}"/>`+
- `<g class="lift21"><path d="M8,-12 Q12,-22 20,-22 Q28,-21 29,-15 L33,-13 Q33,-9 28,-9 Q18,-8 10,-8Z" fill="${dog.c}"/><path d="M16,-20 L17,-29 L21,-21Z M21,-21 L25,-29 L26,-19Z" fill="${dog.c}"/><path d="M19,-15 Q22,-18 26,-15 L33,-13 Q33,-9 28,-9 Q22,-8 19,-11Z" fill="${dog.l}"/><path d="M31.6,-14.4 Q33,-15 33.4,-13.4 Q32.8,-12 31.4,-12.6Z" fill="#2b2420"/><ellipse cx="24" cy="-16" rx="1.3" ry="1.6" fill="${dog.eye}" stroke="none"/></g>`;
+const lie=H.L21.lyingDog(dog,'lift21');
 const house=`<ellipse cx="2" cy="2" rx="38" ry="6" fill="#7a8a9a" opacity=".14" stroke="none"/><rect x="-24" y="-38" width="48" height="38" fill="#a8452f"/><path d="M-24,-26 H24 M-24,-14 H24" fill="none" stroke="#7a2e1e" stroke-width="1.2"/><path d="M-12,0 V-18 Q0,-32 12,-18 V0Z" fill="#3d3833"/>`+
  `<path d="M-30,-34 L0,-58 L30,-34Z" fill="#7a4e2e"/><path d="M-32,-33 L0,-60 L32,-33 L26,-33 L0,-52 L-26,-33Z" fill="${SNOW}"/>`;
 const css=`<style>.lift21{animation:lift21 7s ease-in-out infinite;transform-box:fill-box;transform-origin:10% 90%}@keyframes lift21{0%,76%,100%{transform:rotate(0)}82%,94%{transform:rotate(-20deg)}}`+

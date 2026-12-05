@@ -173,7 +173,7 @@ function cat13(){const c='#e8a45a',st='#b8702f';
  s+=`<path d="M-1.6,-6.8 L0,-5.2 L1.6,-6.8Z" fill="#e0808a" stroke-width="1"/><path d="M0,-5.2 v1 M-2,-3.4 q1,1 2,-.2 q1,1.2 2,.2" fill="none" stroke-width=".85"/>`+paBlush(-7,-6.4,1.4)+paBlush(7,-6.4,1.4);
  s+=`<path d="M-6.4,-5.4 H-14 M6.4,-5.4 H14 M-6.2,-3.8 L-13,-1.4 M6.2,-3.8 L13,-1.4" fill="none" stroke-width=".8"/>`;
  s+=`<path d="M-10,2 Q0,7 10,2 L9,6 Q0,11 -9,6Z" fill="#e4b53e" stroke-width="1.6"/><circle cx="-5.4" cy="5.4" r="1.2" fill="#3a6ab8" stroke-width=".7"/><circle cx="5.4" cy="5.4" r="1.2" fill="#3a6ab8" stroke-width=".7"/><circle cx="0" cy="8.2" r="2.6" fill="#fbe08a" stroke-width="1.2"/><circle cx="0" cy="8.2" r="1" fill="#3a6ab8" ${PA_NS}/>`;
- return s}
+ return ptG(s)}
 const jarPile=()=>`<ellipse cx="0" cy="2" rx="38" ry="6" fill="#000" opacity=".14" stroke="none"/>`+
  `<g transform="translate(23,0)">${jar('#a8501f',1.1)}</g><g transform="translate(-25,1)">${jar('#d27a3a',1)}</g>`+T(0,-29,1,cat13())+`<g transform="translate(1,3)">${jar('#c4642f',.86)}</g>`;
 /* 金字塔入口門洞前的守護像（用在 structures） */

@@ -282,25 +282,117 @@ const paTongue=(x,y)=>`<path d="M${x},${y} q.3,2.6 1.6,2.6 q1.3,0 1.4,-2.4Z" fil
 /* ---------- 第 103 關：屋頂的貓（坐、背影、走、睡）——c＝毛色 ---------- */
 const paSt103=c=>shade(c,c==='#3a3a44'?.28:-.3);
 const paTab103=c=>c==='#c98a4a'||c==='#8a8a92';
-function cat(c,eye,big){const dk=c===OL||c==='#3a3433',b=dk?'#36323c':c,tab=PA_TABBY.includes(c),org=PA_ORANGE.includes(c),st=shade(b,-.32);
- const ln=dk?'#8a8892':OL,e=eye||(dk?'#f5c842':null);
- let s=limb('M6,-3 Q16,-3 15,-12 Q14.5,-17.4 11.4,-17.6',b,3.2);
- if(tab)s+=`<path d="M14.6,-6.2 l2,-1.2 M15.6,-10.6 l2.2,.2" fill="none" stroke="${st}" stroke-width="1.1"/>`;
- s+=`<path d="M-8,0 Q-10,-9 -6,-13.6 Q0,-15.6 6,-13.6 Q10,-9 8,0Z" fill="${b}"/>`;
- if(org||dk)s+=`<path d="M-3.4,-13.4 Q0,-6.4 3.4,-13.4Z" fill="${dk?'#4a4652':PA_WH}" ${PA_NS}/>`;
- if(tab)s+=`<path d="M-7.8,-7.4 q2.2,.2 2.8,1.8 M7.8,-7.4 q-2.2,.2 -2.8,1.8 M-8.2,-3.6 q1.9,0 2.5,1.4 M8.2,-3.6 q-1.9,0 -2.5,1.4" fill="none" stroke="${st}" stroke-width="1.1"/>`;
- s+=`<ellipse cx="-3.3" cy="-1.3" rx="2.7" ry="1.9" fill="${b}" stroke-width="1.3"/><ellipse cx="3.3" cy="-1.3" rx="2.7" ry="1.9" fill="${b}" stroke-width="1.3"/>`+
-    `<path d="M-3.9,-.4 v-1.1 M-2.6,-.4 v-1.1 M2.6,-.4 v-1.1 M3.9,-.4 v-1.1" fill="none" stroke="${ln}" stroke-width=".7"/>`;
- s+=`<path d="M-7.7,-21 L-7.3,-29.3 L-1.8,-25.3Z M7.7,-21 L7.3,-29.3 L1.8,-25.3Z" fill="${b}"/><path d="M-6.6,-23.2 L-6.4,-27.4 L-3.6,-25.3Z M6.6,-23.2 L6.4,-27.4 L3.6,-25.3Z" fill="${PA_PINK}" ${PA_NS}/>`;
- s+=`<ellipse cx="0" cy="-19.4" rx="8.3" ry="7.2" fill="${b}"/>`;
- if(tab)s+=`<path d="M-2.4,-26.2 l.5,2.4 M0,-26.6 v2.6 M2.4,-26.2 l-.5,2.4 M-8,-19.6 l1.8,.3 M8,-19.6 l-1.8,.3" fill="none" stroke="${st}" stroke-width="1.15"/>`;
- if(org)s+=`<ellipse cx="0" cy="-16.3" rx="3.4" ry="2.2" fill="${PA_WH}" ${PA_NS}/>`;
- const ex=3.1,ey=-19.8;
- s+=e?paEyeC(-ex,ey,big?2:1.75,big?2.4:2.1,e)+paEyeC(ex,ey,big?2:1.75,big?2.4:2.1,e):paEye(-ex,ey,big?1.9:1.6,big?2.3:1.95)+paEye(ex,ey,big?1.9:1.6,big?2.3:1.95);
- if(!dk)s+=paBlush(-5.1,-16.6)+paBlush(5.1,-16.6);
- s+=`<path d="M-1.1,-17.2 h2.2 l-1.1,1.2Z" fill="#f08a80" ${PA_NS}/><path d="M-1.7,-15.5 q.85,.95 1.7,0 q.85,.95 1.7,0" fill="none" stroke="${ln}" stroke-width=".75"/>`;
- s+=`<path d="M-6.3,-17.6 h-4.4 M-6.3,-16.2 l-4,1.3 M6.3,-17.6 h4.4 M6.3,-16.2 l4,1.3" fill="none" stroke="${ln}" stroke-width=".55"/>`;
- return s}
+/* ---------- 貓狗 v2（2026-12-05f）：外框 1.7、比例圓潤、各品種尾巴不同 ---------- */
+const PT_SW=1.7,PT_NS='stroke="none"',PT_PINK='#f4a8a0',PT_CR='#f6e4cc',PT_TONG='#e8707e';
+const ptG=s=>`<g stroke="${OL}" stroke-width="${PT_SW}" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+const ptEye=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${OL}" ${PT_NS}/><circle cx="${f(x+rx*.32)}" cy="${f(y-ry*.4)}" r="${f(rx*.42)}" fill="#fff" ${PT_NS}/><circle cx="${f(x-rx*.35)}" cy="${f(y+ry*.42)}" r="${f(rx*.18)}" fill="#fff" ${PT_NS}/>`;
+const ptEyeC=(x,y,rx,ry,iris)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${iris}" stroke-width=".8"/><ellipse cx="${x}" cy="${y}" rx="${f(rx*.42)}" ry="${f(ry*.7)}" fill="${OL}" ${PT_NS}/><circle cx="${f(x+rx*.36)}" cy="${f(y-ry*.4)}" r="${f(rx*.36)}" fill="#fff" ${PT_NS}/>`;
+const ptBlush=(x,y,r=1.4)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f(r*.6)}" fill="#f4a0a0" opacity=".55" ${PT_NS}/>`;
+const ptNose=(x,y,rx=1.25,ry=1)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${OL}" ${PT_NS}/><ellipse cx="${f(x-.3)}" cy="${f(y-.4)}" rx=".45" ry=".25" fill="#fff" opacity=".7" ${PT_NS}/>`;
+/* 腿：填色 → 襪子 → 外框（襪子不蓋外框）；top＝腿根 y */
+const ptLeg=(x,top,col,sock,wd=2)=>{const d=`M${f(x-wd)},${top} C${f(x-wd-.2)},${f(top+4)} ${f(x-wd)},-3 ${f(x-wd+.1)},-1 Q${f(x-wd+.1)},.6 ${x},.6 Q${f(x+wd+.1)},.6 ${f(x+wd)},-1 C${f(x+wd)},-3 ${f(x+wd+.2)},${f(top+4)} ${f(x+wd)},${top}`;
+ return `<path d="${d}Z" fill="${col}" ${PT_NS}/>`+(sock?`<path d="M${f(x-wd+.05)},-2.8 Q${x},-3.5 ${f(x+wd)},-2.8 L${f(x+wd)},-1 Q${f(x+wd+.1)},.6 ${x},.6 Q${f(x-wd+.1)},.6 ${f(x-wd+.1)},-1Z" fill="${sock}" ${PT_NS}/>`:'')+`<path d="${d}" fill="none"/>`+`<path d="M${f(x-.5)},.3 v-1 M${f(x+.6)},.3 v-1" fill="none" stroke-width=".5" opacity=".6"/>`};
+/* 粗細漸細的尾巴（狗）：外框＋顏色兩層 */
+const ptTail=(d,c,w=2.4)=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${f(w+PT_SW*2)}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+/* 柴犬的捲尾巴：圓圈＋內側白色漩渦 */
+const ptCurl=(cx,cy,r,c,w)=>`<path d="M${f(cx+r*.5)},${f(cy+r*.95)} C${f(cx-r*.4)},${f(cy+r*1.15)} ${f(cx-r*1.1)},${f(cy+r*.5)} ${f(cx-r)},${f(cy-r*.2)} C${f(cx-r*.9)},${f(cy-r*.9)} ${f(cx-r*.1)},${f(cy-r*1.15)} ${f(cx+r*.5)},${f(cy-r*.85)} C${f(cx+r*1.05)},${f(cy-r*.5)} ${f(cx+r*1.05)},${f(cy+r*.2)} ${f(cx+r*.7)},${f(cy+r*.5)}Z" fill="${c}"/>`+
+ `<path d="M${f(cx+r*.35)},${f(cy+r*.35)} C${f(cx-r*.5)},${f(cy+r*.55)} ${f(cx-r*.75)},${f(cy-r*.2)} ${f(cx-r*.35)},${f(cy-r*.55)} C${f(cx)},${f(cy-r*.8)} ${f(cx+r*.5)},${f(cy-r*.55)} ${f(cx+r*.35)},${f(cy-r*.15)}" fill="none" stroke="${w}" stroke-width="${f(r*.42)}"/>`;
+/* 項圈（脖子前面的一段弧＋小牌子） */
+const ptCollar=(d,c,tx,ty,tag='#e8c050')=>`<path d="${d}" fill="none" stroke="${OL}" stroke-width="${f(1.8+PT_SW*.9)}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8"/>`+(tag?`<circle cx="${tx}" cy="${ty}" r="1.05" fill="${tag}" stroke-width=".6"/>`:'');
+const PT_TABBY=['#e8913a','#d9a05a','#c9c2b6','#c98a4a','#e8a45a','#8a8a92'],PT_ORANGE=['#e8913a','#d9a05a','#c98a4a','#e8a45a'];
+
+/* ---------- 路人的貓（坐、正面）：腳在 y=0，頭心 (0,-19.6)，耳尖到 -29.6 ---------- */
+function cat(c,eye,big){const dk=c===OL||c==='#3a3433',b=dk?'#36323c':c,tab=PT_TABBY.includes(c),org=PT_ORANGE.includes(c),st=shade(b,-.3),sh=shade(b,dk?.12:-.1);
+ const ln=dk?'#8a8892':OL,e=eye||(dk?'#f5c842':null),wh='#fbf6ea';
+ const tl='M6,-2.4 C11.8,-1.6 15.4,-5.2 14.8,-10.4 C14.4,-13.4 12.6,-15.4 10.6,-15.2';
+ let s=`<path d="${tl}" fill="none" stroke="${OL}" stroke-width="${f(2.4+PT_SW*2)}"/><path d="${tl}" fill="none" stroke="${b}" stroke-width="2.4"/>`;
+ if(tab)s+=`<path d="M13.4,-3.6 l1.2,1.6 M15,-7.6 l1.8,.6 M14.4,-12.4 l1.8,-.6" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<ellipse cx="-5.8" cy="-3.6" rx="3.8" ry="3.4" fill="${b}"/><ellipse cx="5.8" cy="-3.6" rx="3.8" ry="3.4" fill="${b}"/>`;
+ s+=`<path d="M-6.2,-.6 C-8.2,-5.4 -7.4,-11 -4.4,-13.4 L4.4,-13.4 C7.4,-11 8.2,-5.4 6.2,-.6 Q0,.6 -6.2,-.6Z" fill="${b}"/>`;
+ if(org||dk)s+=`<path d="M-3.2,-13 C-2.6,-8.6 2.6,-8.6 3.2,-13Z" fill="${dk?'#4a4652':wh}" ${PT_NS}/>`;
+ else s+=`<path d="M-3,-12 C-2,-9 2,-9 3,-12" fill="none" stroke="${sh}" stroke-width=".7"/>`;
+ if(tab)s+=`<path d="M-7.4,-8 q2,.2 2.6,1.6 M7.4,-8 q-2,.2 -2.6,1.6 M-8.6,-4.6 q1.8,-.2 2.6,1 M8.6,-4.6 q-1.8,-.2 -2.6,1" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<ellipse cx="-2.6" cy="-1" rx="2.4" ry="1.7" fill="${b}"/><ellipse cx="2.6" cy="-1" rx="2.4" ry="1.7" fill="${b}"/><path d="M-3.2,-.1 v-1 M-2,-.1 v-1 M2,-.1 v-1 M3.2,-.1 v-1" fill="none" stroke="${ln}" stroke-width=".55"/>`;
+ s+=`<path d="M-8.8,-21.6 C-9.2,-25 -8.8,-28 -7.6,-29.6 C-5.6,-28.4 -3.6,-26.8 -2.4,-25.4Z M8.8,-21.6 C9.2,-25 8.8,-28 7.6,-29.6 C5.6,-28.4 3.6,-26.8 2.4,-25.4Z" fill="${b}"/><path d="M-7.6,-23.4 C-7.8,-25.4 -7.6,-27 -7,-28 C-5.8,-27.2 -4.8,-26.4 -4,-25.4Z M7.6,-23.4 C7.8,-25.4 7.6,-27 7,-28 C5.8,-27.2 4.8,-26.4 4,-25.4Z" fill="${PT_PINK}" ${PT_NS}/>`;
+ s+=`<ellipse cx="0" cy="-19.6" rx="9" ry="7.4" fill="${b}"/>`;
+ if(tab)s+=`<path d="M-2.2,-26.6 l.4,2.4 M0,-27 v2.6 M2.2,-26.6 l-.4,2.4 M-9,-20.4 l2,.3 M-9,-18.6 l1.8,.5 M9,-20.4 l-2,.3 M9,-18.6 l-1.8,.5" fill="none" stroke="${st}" stroke-width="1"/>`;
+ if(org)s+=`<ellipse cx="0" cy="-16.2" rx="3.6" ry="2.3" fill="${wh}" ${PT_NS}/>`;
+ const ex=3.5,ey=-19.8,rx=big?1.85:1.55,ry=big?2.2:1.85;
+ s+=e?ptEyeC(-ex,ey,rx+.2,ry+.1,e)+ptEyeC(ex,ey,rx+.2,ry+.1,e):ptEye(-ex,ey,rx,ry)+ptEye(ex,ey,rx,ry);
+ if(!dk)s+=ptBlush(-5.8,-16.8)+ptBlush(5.8,-16.8);
+ s+=`<path d="M-1,-17.6 Q0,-17.9 1,-17.6 Q.7,-16.7 0,-16.5 Q-.7,-16.7 -1,-17.6Z" fill="#f08a90" stroke-width=".5"/><path d="M0,-16.5 v.5 M-1.6,-15.6 Q-.8,-14.9 0,-15.9 Q.8,-14.9 1.6,-15.6" fill="none" stroke="${ln}" stroke-width=".7"/>`;
+ s+=`<path d="M-8.6,-17.8 h-3.8 M-8.4,-16.4 l-3.6,1 M8.6,-17.8 h3.8 M8.4,-16.4 l3.6,1" fill="none" stroke="${ln}" stroke-width=".5"/>`;
+ return ptG(s)}
+
+/* ---------- 狗：面向右、腳在 y=0，回傳 {svg,cx,cy}（項圈點給牽繩） ---------- */
+/* 臘腸狗：長身短腿、長垂耳、細長微翹的尾巴 */
+function dachshund(){const c=pk(['#a0623a','#8a4e2e','#3a3433']),bt=c==='#3a3433',tan='#c98a52',dk=shade(c,-.2),ear=shade(c,-.32);
+ let s=ptLeg(-12.4,-6,dk,bt?tan:0,1.7)+ptLeg(10,-6,dk,bt?tan:0,1.7);
+ s+=ptTail('M-16.4,-10.4 C-20,-12 -22.4,-14.6 -23.4,-18.6',c,2);
+ s+=`<path d="M12,-13.8 C6,-15.6 -10,-15.6 -16,-13.2 C-19.4,-11.6 -19.4,-6.8 -16,-5.2 C-8,-4 6,-4 12,-5.2 C15,-6.8 15,-11.8 12,-13.8Z" fill="${c}"/>`;
+ s+=bt?`<path d="M6,-5.2 C9,-5 11.4,-5.6 12.6,-6.8 C13.4,-8.6 12.8,-10.6 11.4,-11.6 C9,-9.6 7,-7.4 6,-5.2Z" fill="${tan}" ${PT_NS}/>`:`<path d="M-13,-6 C-5,-4.8 4,-4.8 10.4,-5.8" fill="none" stroke="${shade(c,.2)}" stroke-width="1"/>`;
+ s+=`<path d="M-15.6,-9.4 C-13.6,-11 -11.6,-9.6 -11.6,-7.6" fill="none" stroke="${dk}" stroke-width=".8"/>`;
+ s+=ptLeg(-15.4,-6,c,bt?tan:0,1.8)+ptLeg(7,-6,c,bt?tan:0,1.8);
+ s+=`<path d="M12.8,-17.4 C11.8,-16 10.6,-15 8.6,-14.4 L11.4,-6 C13.4,-8.2 14.6,-11 14.8,-13.4Z" fill="${c}" ${PT_NS}/><path d="M12.8,-17.4 C11.8,-16 10.6,-15 8.6,-14.4" fill="none"/>`;
+ s+=`<path d="M12.4,-15.6 C12.4,-19.6 15.4,-21.4 18.6,-21.2 C21.6,-21 23,-19 23.4,-17 L29.6,-14.6 C31,-13.8 30.8,-11.4 29,-10.8 C26,-10 22,-9.8 19,-10.2 C15,-10.8 12.6,-12.6 12.4,-15.6Z" fill="${c}"/>`;
+ if(bt)s+=`<path d="M21.6,-13.6 C24,-14.6 27,-14.4 29.6,-13.2 C30.4,-12.2 30,-11.2 29,-10.8 C26,-10 22,-9.8 19.6,-10.4 C19.6,-11.8 20.2,-13 21.6,-13.6Z" fill="${tan}" ${PT_NS}/><ellipse cx="19.6" cy="-19.2" rx=".9" ry=".6" fill="${tan}" ${PT_NS}/>`;
+ s+=ptCollar('M12.4,-14.8 C13.4,-12.4 14.6,-10.8 16.2,-10.2','#c4473c',14.6,-9.8,0);
+ s+=`<path d="M15.4,-19.6 C12.8,-18.6 12.2,-14.8 13,-11.2 C13.8,-9 16.4,-9.4 17.2,-11.6 C17.8,-14.6 17.6,-17.8 15.4,-19.6Z" fill="${ear}"/>`;
+ s+=ptEye(20.6,-16.8,1.1,1.35)+ptNose(29.8,-13.4)+`<path d="M29.4,-12.2 C28.6,-11 26.8,-10.8 25.4,-11.4" fill="none" stroke-width=".8"/>`;
+ return{cx:14,cy:-11,svg:ptG(s)}};
+
+/* 柯基：大立耳、白口吻和額頭白線、短腿、沒有尾巴（蓬鬆白色愛心屁股） */
+function corgi(){const c='#d98c46',w='#fbf6ea',dk=shade(c,-.18);
+ let s=ptLeg(-8,-8,dk,w,1.9)+ptLeg(9,-8,dk,w,1.9);
+ s+=`<path d="M11,-20 C5,-22.4 -8,-22.4 -13,-19.4 C-16.6,-17 -16.4,-9.6 -12.6,-7.4 C-5,-6 4,-6 9.6,-7.6 C13.4,-9.4 14,-16 11,-20Z" fill="${c}"/>`;
+ s+=`<path d="M-11.6,-8.2 C-4,-6.6 4,-6.6 9,-8 C5,-10 -4,-10.4 -11.6,-8.2Z" fill="${w}" ${PT_NS}/><path d="M8.4,-17.8 C6.4,-14.4 7,-10.4 9.4,-8.2 C11.8,-9.6 13,-13 12.6,-16.8Z" fill="${w}" ${PT_NS}/>`;
+ s+=`<path d="M-12.6,-19.6 C-16.4,-19.8 -18.4,-16.2 -17.4,-12.8 C-16.6,-10 -13.6,-9 -12,-10.8 C-11,-12 -11.6,-13.4 -12.8,-13.6 C-11.6,-14.8 -11.4,-17.6 -12.6,-19.6Z" fill="${w}"/>`;
+ s+=ptLeg(-11.4,-8,c,w,1.9)+ptLeg(6,-8,c,w,1.9);
+ s+=`<path d="M11.4,-25 C10.4,-23.4 9.2,-22.2 7.4,-21.4 L11,-13 C12.6,-15.4 13.6,-18 14,-20.6Z" fill="${c}" ${PT_NS}/><path d="M11.4,-25 C10.4,-23.4 9.2,-22.2 7.4,-21.4" fill="none"/>`;
+ s+=`<path d="M11.6,-27 C10.8,-31.6 11.2,-35.6 12.4,-37.6 C14.8,-35.6 16.6,-32.6 17.2,-29.2Z" fill="${dk}"/><path d="M12.8,-28.6 C12.4,-31.6 12.6,-34 13.2,-35.4 C14.6,-34 15.6,-32 16,-29.8Z" fill="${PT_PINK}" ${PT_NS}/>`;
+ s+=`<path d="M9.8,-22 C9.6,-27.4 13,-29.6 16.4,-29.4 C20,-29.2 21.8,-26.6 21.6,-23.8 L25,-21.6 C26,-20.6 25.6,-18.4 23.6,-17.8 C21,-16.8 18.4,-16.4 15.8,-16.6 C12.2,-16.8 10,-18.6 9.8,-22Z" fill="${c}"/>`;
+ s+=`<path d="M17.6,-29 C18.8,-32.6 20.6,-35.6 22.4,-37 C23.4,-33.6 23,-30 21.8,-26.8Z" fill="${c}"/><path d="M18.8,-28.8 C19.8,-31.4 21,-33.4 22,-34.4 C22.4,-32 22.2,-29.8 21.6,-27.8Z" fill="${PT_PINK}" ${PT_NS}/>`;
+ s+=`<path d="M12.6,-19.6 C14.2,-21.8 17.4,-22.4 19.8,-21.6 L25,-21.4 C25.8,-20.4 25.6,-18.6 23.6,-18 C21,-17 18.4,-16.6 15.8,-16.7 C13.8,-16.9 12.6,-18 12.6,-19.6Z M16.8,-21.8 C16.4,-24.4 16.6,-27 17.4,-28.8 C18.2,-27 18.4,-24.4 18,-21.8Z" fill="${w}" ${PT_NS}/>`;
+ s+=ptEye(19.8,-24,1.25,1.5)+ptBlush(18,-20.2,1.2)+ptNose(25,-21.2);
+ s+=`<path d="M24.6,-20 C24,-18.8 22.4,-18.4 21,-19" fill="none" stroke-width=".8"/><path d="M21.8,-18.8 q.2,2 1.2,2 q1,0 1.1,-1.8Z" fill="${PT_TONG}" stroke-width=".55"/>`;
+ s+=ptCollar('M10.8,-21.6 C12,-19.2 13.8,-17.6 15.8,-17.2','#5a86b0',13.8,-16.6);
+ return{cx:13,cy:-17,svg:ptG(s)}};
+
+/* 拉布拉多：腿比較長、垂耳、粗粗的水獺尾往後平伸 */
+function labrador(){const c=pk(['#e6c27a','#e6c27a','#7a4e32','#3a3433']),dk=shade(c,-.18),ear=shade(c,-.26),mz=c==='#e6c27a'?'#f2dca8':shade(c,.14);
+ let s=ptLeg(-9,-12,dk,0,2.1)+ptLeg(9.4,-12,dk,0,2.1);
+ s+=ptTail('M-13.4,-19.4 C-17.6,-19.4 -20.8,-18 -23,-15.6',c,3.2);
+ s+=`<path d="M10,-24 C4,-26.4 -9,-26.4 -13.6,-23 C-17,-20.6 -16.6,-13.6 -12.8,-11.6 C-5,-10.2 4,-10.2 9.6,-11.6 C13.4,-13.4 13.6,-20 10,-24Z" fill="${c}"/>`;
+ s+=`<path d="M-11.4,-12.6 C-4,-11.2 4,-11.2 9,-12.4" fill="none" stroke="${dk}" stroke-width=".8"/><path d="M-13.4,-19.8 C-10.6,-20.8 -8.4,-18.4 -8.8,-15.2" fill="none" stroke="${dk}" stroke-width=".8"/>`;
+ s+=ptLeg(-11.8,-12,c,0,2.1)+ptLeg(6.4,-12,c,0,2.1);
+ s+=`<path d="M10.6,-29.4 C9.6,-27.8 8.4,-26.6 6.6,-25.8 L10.4,-16 C12,-18.6 13.2,-21.6 13.6,-24.6Z" fill="${c}" ${PT_NS}/><path d="M10.6,-29.4 C9.6,-27.8 8.4,-26.6 6.6,-25.8" fill="none"/>`;
+ s+=`<path d="M10.4,-27 C10.2,-32.4 13.6,-34.6 17,-34.4 C20.6,-34.2 22.4,-31.6 22.2,-28.8 L27.6,-27 C28.8,-26 28.4,-23.4 26.4,-22.8 C23.4,-21.8 20,-21.4 17,-21.8 C13,-22.4 10.6,-24 10.4,-27Z" fill="${c}"/>`;
+ s+=`<path d="M19,-27.6 C21.6,-28.8 25,-28.6 27.6,-27 C28.6,-26 28.2,-23.6 26.4,-23 C23.4,-22 20.6,-21.8 18.6,-22.4 C17.6,-24 17.8,-26.6 19,-27.6Z" fill="${mz}" ${PT_NS}/>`;
+ s+=ptCollar('M11,-25.4 C12.2,-23 14,-21.6 16,-21.2','#c4473c',14,-20.6);
+ s+=`<path d="M13.2,-32.6 C10.6,-31.6 10,-28 10.8,-24.6 C11.6,-22.6 14.2,-23 14.8,-25 C15.4,-28 15.2,-31 13.2,-32.6Z" fill="${ear}"/>`;
+ s+=ptEye(18.8,-29.6,1.25,1.5)+ptNose(27.8,-26.6,1.4,1.1)+`<path d="M27.4,-25.4 C26.6,-24 24.6,-23.6 23,-24.4" fill="none" stroke-width=".8"/><path d="M24,-24.2 q.2,2.2 1.3,2.2 q1.1,0 1.2,-2Z" fill="${PT_TONG}" stroke-width=".55"/>`;
+ return{cx:13,cy:-21,svg:ptG(s)}};
+
+/* 柴犬本體（側面朝右）：捲尾巴、裏白；o.collar 項圈色、o.scarf 換成三角領巾色 */
+function shibaArt(c='#d9884a',o={}){const w='#fbf6ea',dk=shade(c,-.2),blk=c==='#3a3433'||c==='#3d3833';
+ let s=ptLeg(-6.6,-10,dk,shade(w,-.06))+ptLeg(10.2,-10,dk,shade(w,-.06));
+ s+=ptCurl(-10.4,-21.6,5.8,c,w);
+ s+=`<path d="M11,-17.4 C6,-19.4 -6,-19.6 -11.2,-16.4 C-14.2,-14.2 -14,-8.6 -10.4,-6.6 C-4,-5.4 4,-5.6 9.4,-6.6 C12.4,-8 13.4,-13 11,-17.4Z" fill="${c}"/>`;
+ s+=`<path d="M-9.4,-7.1 C-3,-5.9 3,-5.9 8.4,-7 C5,-8.4 -4,-8.6 -9.4,-7.1Z" fill="${w}" ${PT_NS}/><path d="M8.4,-15.6 C6.4,-12.4 7,-8.6 9.4,-6.9 C11.6,-8.2 12.6,-11.2 12.2,-14.8Z" fill="${w}" ${PT_NS}/>`;
+ s+=`<path d="M-12.6,-12.4 C-9.8,-13.6 -7.6,-11.2 -8,-8.2" fill="none" stroke="${dk}" stroke-width=".8"/>`;
+ s+=ptLeg(-10,-9,c,w)+ptLeg(6.6,-9,c,w);
+ s+=`<path d="M10.8,-22.4 C9.8,-20.6 8.8,-19.4 6.8,-18.8 L10.6,-12.4 C12,-14.6 12.8,-16.6 13.2,-18.4Z" fill="${c}" ${PT_NS}/><path d="M10.8,-22.4 C9.8,-20.6 8.8,-19.4 6.8,-18.8" fill="none"/>`;
+ s+=`<path d="M12.4,-25.2 C12.2,-29 12.8,-32.4 13.8,-34 C15.8,-31.8 17.2,-29.6 17.6,-26.8Z" fill="${dk}"/><path d="M13.5,-26.6 C13.5,-29 13.9,-31 14.3,-32 C15.4,-30.6 16,-29 16.3,-27.2Z" fill="${PT_CR}" ${PT_NS}/>`;
+ s+=`<path d="M10.2,-20.2 C10,-25.4 13.6,-27.8 17,-27.6 C20.6,-27.4 22.4,-24.8 22.2,-21.8 L25.4,-19.8 C26.4,-18.8 26,-16.6 24,-16.1 C21.6,-15.1 19,-14.7 16.4,-14.9 C12.8,-15.1 10.4,-16.8 10.2,-20.2Z" fill="${c}"/>`;
+ s+=`<path d="M17.8,-27 C18.8,-29.8 20.4,-32.2 21.8,-33.6 C22.8,-30.6 22.6,-27.8 21.8,-24.8Z" fill="${c}"/><path d="M18.9,-27 C19.7,-29 20.7,-30.8 21.4,-31.6 C21.9,-29.8 21.8,-28 21.4,-26.2Z" fill="${PT_CR}" ${PT_NS}/>`;
+ s+=`<path d="M12.8,-17.8 C14.4,-20 17.8,-20.4 20.2,-19.6 L25.3,-19.6 C26.1,-18.6 25.8,-16.8 24,-16.2 C21.4,-15.2 18.6,-14.9 16.4,-15 C14.2,-15.2 12.8,-16.2 12.8,-17.8Z" fill="${w}" ${PT_NS}/>`;
+ s+=`<ellipse cx="18.4" cy="-24.6" rx="1.1" ry=".65" fill="${blk?'#c98a52':PT_CR}" ${PT_NS}/>`;
+ s+=ptEye(19.2,-22.2,1.25,1.5)+(blk?'':ptBlush(17.2,-18.6,1.2))+ptNose(25.3,-19.4);
+ s+=`<path d="M25,-18.3 C24.4,-17 22.8,-16.6 21.4,-17.3" fill="none" stroke-width=".8"/>`;
+ if(o.scarf)s+=`<path d="M10.4,-19.6 C12,-17.2 14,-15.6 16.4,-15.2 L13.4,-11.6Z" fill="${o.scarf}" stroke-width="1.1"/>`;
+ else s+=ptCollar('M10.8,-19.2 C12,-16.8 13.8,-15.2 15.8,-15',o.collar||'#d8413a',13.6,-14.3);
+ return ptG(s)}
+function shiba(){const red=r()<.75;return{cx:13,cy:-16,svg:shibaArt(red?'#d9884a':'#3a3433')}}
 const pig=()=>`<rect x="-10" y="-8" width="4" height="8" fill="#f2b0a8"/><rect x="5" y="-8" width="4" height="8" fill="#f2b0a8"/><ellipse cx="-2" cy="-12" rx="13" ry="9" fill="#f2b0a8"/><circle cx="10" cy="-17" r="7.5" fill="#f2b0a8"/><path d="M6,-24 L5,-29 L10,-25Z" fill="#f2b0a8"/><ellipse cx="15" cy="-16" rx="3" ry="2.6" fill="#e88f88"/><circle cx="9" cy="-19" r="1.2" fill="${OL}" stroke="none"/>`;
 const chicken=()=>`<path d="M-3,0 L-3,-5 M3,0 L3,-5" fill="none" stroke-width="1.6"/><path d="M-11,-9 Q-12,-19 -4,-17 Q-1,-27 6,-24 Q10,-21 8,-14 Q9,-5 0,-5 Q-9,-4 -11,-9Z" fill="#fbf6ea"/><path d="M3,-25 Q4,-30 6,-26 Q8,-30 8,-24Z" fill="#d8413a"/><path d="M9,-20 L13,-19 L9,-17Z" fill="#e8b93a"/><circle cx="5" cy="-21" r="1.1" fill="${OL}" stroke="none"/>`;
 const sheep=()=>`<path d="M-8,0 L-8,-7 M6,0 L6,-7" fill="none" stroke-width="2.5"/><path d="M-14,-10 Q-18,-18 -10,-20 Q-8,-27 0,-24 Q8,-28 11,-20 Q18,-17 13,-9 Q10,-3 0,-5 Q-10,-2 -14,-10Z" fill="#fbf6ea"/><ellipse cx="13" cy="-17" rx="5" ry="6" fill="#4a4040"/><circle cx="15" cy="-18" r="1" fill="#fff" stroke="none"/>`;
@@ -311,50 +403,6 @@ const dLegs=(xs,h,c,w=3)=>xs.map(x=>limb(`M${x},${-h} L${x},0`,c,w)).join('');
 const dEye=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.35" fill="${OL}" stroke="none"/><circle cx="${x+.45}" cy="${y-.5}" r=".45" fill="#fff" stroke="none"/>`;
 const dNose=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="1.9" ry="1.5" fill="${OL}" stroke="none"/>`;
 const dCollar=(x,y,c='#c4473c')=>`<path d="M${x-1},${y-2.2} Q${x+1.2},${y} ${x+.6},${y+2.4}" fill="none" stroke="${c}" stroke-width="1.8"/>`;
-function dachshund(){const c=pk(['#a0623a','#8a4e2e','#3a3433']),bt=c==='#3a3433',tan='#c98a52',ear=shade(c,-.3),mz=bt?tan:c;
- let s=paLeg(-13.5,5.5,c,2.8,bt?tan:0)+paLeg(-9,5.5,c,2.8,bt?tan:0)+paLeg(9,5.5,c,2.8,bt?tan:0)+paLeg(13.5,5.5,c,2.8,bt?tan:0);
- s+=limb('M-17,-10 Q-22,-13 -23.6,-18.4',c,2.3);
- s+=`<ellipse cx="0" cy="-9" rx="18.6" ry="5.8" fill="${c}"/>`;
- if(bt)s+=`<ellipse cx="11" cy="-6.6" rx="4.6" ry="2.4" fill="${tan}" ${PA_NS}/>`;
- else s+=`<path d="M-12,-5.6 Q0,-3.6 11,-5.4" fill="none" stroke="${shade(c,.18)}" stroke-width="1.4"/>`;
- s+=`<ellipse cx="18" cy="-14.6" rx="7" ry="6.4" fill="${c}"/><path d="M21,-16.8 Q28,-16.4 31,-13.4 Q31.6,-10.4 28,-10 Q23,-9.6 20.4,-11.6Z" fill="${mz}"/>`;
- s+=paCollar(13.4,-11.6,'#c4473c',0);
- s+=`<path d="M13.8,-18.6 Q10.4,-15 11.8,-7.2 Q14.6,-6.4 16.8,-9.4 Q17.6,-14.4 16.4,-18.4Z" fill="${ear}"/>`;
- s+=paEye(20.8,-16.6,1.35,1.6)+(bt?`<circle cx="20.4" cy="-19.6" r="1" fill="${tan}" ${PA_NS}/>`:'');
- s+=paNose(30.5,-12.7,1.8,1.4)+`<path d="M25.6,-10.4 q1.5,1 3,.2" fill="none" stroke-width=".9"/>`;
- return{cx:13,cy:-11,svg:s}}
-function corgi(){const c='#d98c46',w=PA_WH;
- let s='';for(const x of [-10,-5,7,11])s+=paLeg(x,6,c,3.2,w);
- s+=`<ellipse cx="0" cy="-11" rx="15.6" ry="7.6" fill="${c}"/><path d="M-10,-5.2 Q1,-2 12,-5.6 Q8,-3.6 -10,-4.4Z" fill="${w}" ${PA_NS}/>`;
- s+=`<path d="M-14.6,-16.8 Q-19.8,-15.8 -19.4,-11.4 Q-18.8,-7.4 -14.4,-7.6 Q-11,-8.6 -11.4,-12.4 Q-11.6,-16.4 -14.6,-16.8Z" fill="${w}"/><path d="M-17.6,-12.6 q1,-.6 1.8,.2" fill="none" stroke-width=".7"/>`;
- s+=`<ellipse cx="10.6" cy="-11.4" rx="4.6" ry="4.6" fill="${w}" ${PA_NS}/>`;
- s+=`<path d="M10,-24 L7.8,-35.4 L15,-27Z" fill="${c}"/><path d="M15,-27 L20.4,-36.4 L21.2,-24Z" fill="${c}"/><path d="M10.2,-26 L9.4,-32.4 L13.2,-27.2Z M16.6,-27 L19.8,-33.2 L20,-25.8Z" fill="${PA_PINK}" ${PA_NS}/>`;
- s+=`<circle cx="15" cy="-19" r="7.2" fill="${c}"/><path d="M13.4,-16.4 Q15.4,-13.6 19,-13.3 Q23.2,-13.4 24,-17 Q21,-20.4 18,-18.8 Q15.4,-19.4 13.4,-16.4Z" fill="${w}" stroke-width="1.2"/><path d="M15.5,-25.8 Q16.4,-22 17.4,-19.4" fill="none" stroke="${w}" stroke-width="2.1"/>`;
- s+=paCollar(10,-15,'#5a86b0','#e0b44a');
- s+=paEye(18.4,-21,1.4,1.65)+paBlush(17.6,-17.6,1.1)+paNose(23.7,-17.8,1.8,1.4)+paTongue(19.6,-14.6)+`<path d="M19,-14.6 q1.4,.9 3.6,-.4" fill="none" stroke-width=".85"/>`;
- return{cx:11,cy:-16,svg:s}}
-function labrador(){const c=pk(['#e6c27a','#e6c27a','#7a4e32','#3a3433']),ear=shade(c,-.25),mz=c==='#e6c27a'?'#f2dca8':shade(c,.14);
- let s=paLeg(-11,10,c,3.4)+paLeg(-5.4,10,c,3.4)+paLeg(7,10,c,3.4)+paLeg(12.4,10,c,3.4);
- s+=limb('M-14,-16 Q-22,-16.4 -23.6,-10',c,3.6);
- s+=`<ellipse cx="0" cy="-14.6" rx="15.6" ry="7.6" fill="${c}"/><path d="M-9,-8.4 Q2,-6 11,-8.6" fill="none" stroke="${ear}" stroke-width="1.1"/>`;
- s+=`<circle cx="15" cy="-24" r="8" fill="${c}"/><path d="M18.6,-25 Q26,-25.4 28.6,-22 Q29,-18 25,-17.2 Q20,-16.6 17.6,-19.6Z" fill="${mz}"/>`;
- s+=paCollar(9,-19,'#c4473c','#e0b44a');
- s+=`<path d="M10.4,-29 Q7,-26 8.4,-18.6 Q11.4,-17.6 13.4,-20.6 Q14.4,-25.6 13.6,-29Z" fill="${ear}"/>`;
- s+=paEye(18,-26.4,1.4,1.65)+`<path d="M16.6,-29.2 q1.4,-.8 2.8,0" fill="none" stroke-width=".8"/>`+paNose(28.2,-21.8,1.9,1.5)+paTongue(23,-17.6)+`<path d="M22,-17.6 q2,1.2 4.4,-.4" fill="none" stroke-width=".9"/>`;
- return{cx:9,cy:-20,svg:s}};
-
-/* 柴犬（共用，赤柴 75%、黑柴）：捲尾巴、裏白（臉頰、胸口、腳、尾巴內側白） */
-function shibaArt(c,w=PA_WH,o={}){const blk=c==='#3a3433',tan='#c98a52',lg=o.lg||8;
- let s='';for(const x of [-10,-5,6,10])s+=paLeg(x,lg,c,3,w);
- s+=`<path d="M-10.6,-15.4 Q-20.6,-22 -13.6,-28 Q-7,-30.4 -5.6,-21.6" fill="none" stroke="${OL}" stroke-width="7.6" stroke-linecap="round"/><path d="M-10.6,-15.4 Q-20.6,-22 -13.6,-28 Q-7,-30.4 -5.6,-21.6" fill="none" stroke="${c}" stroke-width="4.8" stroke-linecap="round"/><path d="M-12.6,-24.6 Q-10,-26.6 -8,-23.6" fill="none" stroke="${w}" stroke-width="2"/>`;
- s+=`<ellipse cx="0" cy="-12.6" rx="13.6" ry="6.6" fill="${c}"/><path d="M-9,-7 Q1,-4.4 10,-7.2 Q6,-5.8 -9,-6.2Z" fill="${w}" ${PA_NS}/><ellipse cx="9" cy="-10" rx="4.6" ry="4.6" fill="${w}" ${PA_NS}/>`;
- s+=`<path d="M9,-24 L9.4,-33.4 L14.6,-26Z" fill="${c}"/><path d="M15,-26 L19.6,-33.4 L19.8,-23Z" fill="${c}"/><path d="M10.4,-26 L10.7,-30.8 L13.2,-26.6Z M16.4,-26 L18.9,-30.4 L19,-25Z" fill="${blk?'#f2c8b8':'#f6e4cc'}" ${PA_NS}/>`;
- s+=`<circle cx="14" cy="-20" r="7" fill="${c}"/><path d="M11.4,-17.6 Q13.6,-14.2 18,-13.8 Q22.4,-13.8 23,-17.4 Q20.2,-20.6 17,-19 Q13.8,-19.6 11.4,-17.6Z" fill="${w}" stroke-width="1.2"/>`;
- if(blk)s+=`<circle cx="15.6" cy="-24.2" r="1.2" fill="${tan}" ${PA_NS}/><path d="M12,-17 q1.4,-1 2.6,-.4" fill="none" stroke="${tan}" stroke-width="1.4"/>`;
- s+=paCollar(9,-15,o.collar||'#d4ac52',0);
- s+=paEye(16.4,-21.6,1.35,1.6)+(blk?'':paBlush(15.4,-18.2,1))+paNose(22.5,-17.8,1.7,1.35)+paTongue(18.2,-15.2)+`<path d="M17.6,-15.2 q1.6,1 3.4,-.3" fill="none" stroke-width=".85"/>`;
- return s}
-function shiba(){const red=r()<.75;return{cx:10,cy:-17,svg:shibaArt(red?'#d9884a':'#3a3433')}}
 const BREEDS=[dachshund,corgi,labrador,shiba];
 const anyDog=()=>pk(BREEDS)();
 const dog=()=>anyDog().svg;

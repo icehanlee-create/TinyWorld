@@ -369,7 +369,7 @@ H.EDGELAND[4]=(x,y)=>x<500?(y>600&&y<1150?false:undefined):undefined;
 /* 小故事「石柱上的橘貓」 */
 {const {act,T,cat,limb,f,OL,pk,r,sr,shade,kid,heart,bubble,HATS}=H;
 H.STORIES[4]={title:'石柱上的橘貓',giver:()=>act(0,0,1,{view:'fq',pose:'reach',hat:6,mood:2}),who:'探險隊長',
-    target:()=>`<rect x="-10" y="-30" width="20" height="30" fill="#b9ab8c"/><path d="M-12,-30 h24 l-2,-4 h-20Z" fill="#c6b99a"/>`+T(0,-34,1,cat('#e8913a')+`<g transform="translate(0,9) scale(.62)">${HATS[6]()}</g>`),tw:28,th:64,
+    target:()=>`<rect x="-10" y="-30" width="20" height="30" fill="#b9ab8c"/><path d="M-12,-30 h24 l-2,-4 h-20Z" fill="#c6b99a"/>`+T(0,-34,1,cat('#e8913a')+`<g transform="translate(0,.6) scale(.58)">${HATS[6]()}</g>`),tw:28,th:64,
     helper:()=>act(0,0,1,{view:'side',pose:'hold',hat:6,extra:`<path d="M-4,-2 L26,-58 M6,4 L36,-52" fill="none" stroke="#a8703f" stroke-width="2.6"/><path d="M2,-10 L12,-5 M8,-22 L18,-17 M14,-34 L24,-29 M20,-46 L30,-41" fill="none" stroke="#a8703f" stroke-width="2.2"/>`}),hw:48,hh:66,
     ask:'探險隊長：我的貓追著蝴蝶跑進遺跡了！牠戴著一頂迷你探險帽。',
     need:'橘貓爬到石柱上下不來了⋯要找梯子！好像有個隊員扛著梯子。',

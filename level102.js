@@ -210,7 +210,7 @@ function dogBody(peek){const c='#ecdcb8',br='#a8763a',w=PA_WH;
  s+=paEye(6.8,-18.4,1.3,1.5)+paEye(12.4,-18.4,1.3,1.5)+paBlush(5,-15,1)+paBlush(14.4,-15,1);
  s+=`<ellipse cx="9.8" cy="-14.6" rx="2" ry="1.4" fill="${OL}" ${PA_NS}/><path d="M9.8,-13.4 v1 M7.8,-12 q1,1 2,-.4 q1,1.4 2,.4" fill="none" stroke-width=".8"/><path d="M8.8,-11.8 q.2,2.2 1,2.2 q.8,0 1,-2Z" fill="${PA_TONG}" stroke-width=".6"/>`;
  s+=`<path d="M3,-10.6 Q9,-7.6 15,-10.6" fill="none" stroke="#2f6fd0" stroke-width="2.6"/><circle cx="9" cy="-8" r="2.2" fill="#f5c842" stroke-width="1"/>`;
- return s+(peek?`<g transform="translate(0,2)">${leafPile(36)}</g>`:'')}
+ return ptG(s)+(peek?`<g transform="translate(0,2)">${leafPile(36)}</g>`:'')}
 const dogArt=()=>npc(dogBody(true)),dogFree=()=>npc(dogBody(false));
 const cookie=`<g transform="translate(12,-22)"><circle r="4.4" fill="#d8a05a" stroke-width="1.1"/><circle cx="-1.4" cy="-1" r=".8" fill="#6a4428" stroke="none"/><circle cx="1.6" cy="1" r=".8" fill="#6a4428" stroke="none"/></g>`;
 const HAT_STRAW102=HATS.push(()=>`<ellipse cx="0" cy="-43" rx="21" ry="5" fill="#e8cf8a"/><path d="M-12,-44 Q-12,-57 0,-57 Q12,-57 12,-44Z" fill="#e8cf8a"/><path d="M-12,-46 Q0,-49 12,-46" fill="none" stroke="#5f8a4a" stroke-width="2.4"/>`)-1;

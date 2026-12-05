@@ -557,7 +557,7 @@ function cat(){const body='#2e2c34',hi='#4a4652',ln='#8a8892';
  s+=paEyeC(-6.2,-47,3.4,3.8,'#f5d34a',1)+paEyeC(6.2,-47,3.4,3.8,'#f5d34a',1);
  s+=`<path d="M-1.6,-42 h3.2 l-1.6,2Z" fill="#f08a9a" stroke-width=".8"/><path d="M0,-40 q-1,2 -3.4,1.2 M0,-40 q1,2 3.4,1.2" fill="none" stroke="${ln}" stroke-width="1"/><path d="M-9,-41.4 h-10 M-9,-39.4 l-9,2.4 M9,-41.4 h10 M9,-39.4 l9,2.4" fill="none" stroke="${ln}" stroke-width=".8"/>`+paBlush(-10.4,-40.6,2)+paBlush(10.4,-40.6,2);
  s+=`<path d="M-11,-33 Q0,-29 11,-33" fill="none" stroke="#d8413a" stroke-width="3.4"/><path d="M0,-31 l-7.4,-5 Q-9,-31 -7.4,-26.4Z M0,-31 l7.4,-5 Q9,-31 7.4,-26.4Z" fill="#d8413a" stroke-width="1.2"/><circle cx="0" cy="-31" r="1.8" fill="#b8302a" stroke-width="1"/><circle cx="0" cy="-26" r="3" fill="#f0c94a" stroke-width="1.2"/><path d="M-1.6,-25.4 h3.2 M0,-25.4 v1.6" fill="none" stroke-width=".7"/>`;
- return s}
+ return ptG(s)}
 /* 東邊最高的書架：貓坐在頂上，前面一疊書擋住牠的下半身（露出頭、領結、鈴鐺） */
 const catShelf=()=>sh(48,6)+shelf(-46,-230,92,230,6,'#7a4e2a',911)+`<rect x="-50" y="-234" width="100" height="8" rx="2" fill="#a8703f"/>`+T(-8,-234,.9,cat())+
  `<g transform="translate(14,-234)">${['#2f4f8a','#8e2630','#3f6a4a'].map((c,i)=>`<rect x="${-22+i*2}" y="${-8*(i+1)}" width="${30-i*3}" height="8" rx="1" fill="${c}" stroke-width="1.2"/>`).join('')}</g>`;
