@@ -200,13 +200,17 @@ const NPCS=.8,npc=svg=>`<g transform="scale(${NPCS})">${svg}</g>`;
 const KIDC={x:cx(5)-80,y:LAWN.y1-120},DOGC={x:cx(10)-6,y:MY+60},OLDC={x:cx(2)-4,y:cy(5)-14};
 const giverArt=()=>npc(act(0,0,1,{view:'fq',pose:'reach',hat:HAT_KIDB,hs:0,hair:'#6a4428',shirt:'#3f6fa8',top:'long',bottom:'shorts',pants:'#5a4a3a',skin:SKIN[1],mood:2,plain:true}));
 const leafPile=(w=34)=>{let s='';const C_=['#c9862a','#d8a03a','#a8642a','#e0b44a','#b8762a'];for(let i=0;i<14;i++){const x=-w/2+((i*37)%100)/100*w,y=-((i*53)%100)/100*12;s+=`<path transform="translate(${f(x)},${f(y)}) rotate(${(i*47)%360})" d="M0,-5 Q4,-2 0,5 Q-4,-2 0,-5Z" fill="${C_[i%5]}" stroke-width=".9"/>`}return s};
-const dogBody=(peek)=>`<ellipse cx="0" cy="1" rx="12" ry="3" fill="#000" opacity=".14" stroke="none"/>`+
- `<path d="M-12,-2 Q-14,-14 -2,-15 Q10,-15 10,-6 Q10,0 4,0 H-8 Q-12,0 -12,-2Z" fill="#e8d6b0"/><path d="M-12,-10 Q-18,-14 -17,-6" fill="none" stroke-width="1.8"/>`+
- `<path d="M-8,0 v4 M-3,0 v4 M3,0 v4 M7,0 v4" fill="none" stroke-width="2"/>`+
- `<circle cx="9" cy="-17" r="8" fill="#e8d6b0"/><path d="M3,-23 Q0,-26 1,-17 Q3,-16 5,-19Z M14,-24 Q18,-26 17,-17 Q15,-16 13,-19Z" fill="#a8763a" stroke-width="1.2"/>`+
- `<circle cx="7" cy="-18" r="1.2" fill="${OL}" stroke="none"/><circle cx="12" cy="-18" r="1.2" fill="${OL}" stroke="none"/><ellipse cx="10" cy="-14" rx="2" ry="1.4" fill="${OL}" stroke="none"/>`+
- `<path d="M3,-11 Q9,-8 15,-11" fill="none" stroke="#2f6fd0" stroke-width="2.6"/><circle cx="9" cy="-8.4" r="2.2" fill="#f5c842" stroke-width="1"/>`+
- (peek?`<g transform="translate(0,2)">${leafPile(36)}</g>`:'');
+function dogBody(peek){const c='#ecdcb8',br='#a8763a',w=PA_WH;
+ let s=`<ellipse cx="0" cy="1" rx="12" ry="3" fill="#000" opacity=".14" stroke="none"/>`;
+ s+=`<path d="M-11.6,-6 Q-17.6,-9.4 -16.6,-15.6" fill="none" stroke="${OL}" stroke-width="4.6" stroke-linecap="round"/><path d="M-11.6,-6 Q-17.6,-9.4 -16.6,-15.6" fill="none" stroke="${br}" stroke-width="2.4" stroke-linecap="round"/><circle cx="-16.6" cy="-15.6" r="1.3" fill="${w}" ${PA_NS}/>`;
+ s+=`<path d="M-12,-2 Q-14,-14 -2,-15 Q10,-15 10,-6 Q10,0 4,0 H-8 Q-12,0 -12,-2Z" fill="${c}"/><path d="M-10.6,-9 Q-9.6,-14.4 -3,-14.6 Q0,-11 -3,-8 Q-7,-6.6 -10.6,-9Z" fill="${br}" ${PA_NS}/>`;
+ s+=`<path d="M-8,0 v4 M-3,0 v4 M3,0 v4 M7,0 v4" fill="none" stroke-width="2.2"/><path d="M-8,4 v0 M-3,4 v0 M3,4 v0 M7,4 v0" fill="none" stroke="${w}" stroke-width="1.2"/>`;
+ s+=`<circle cx="9" cy="-17" r="8" fill="${c}"/><path d="M9.6,-25 Q11.4,-19 9.6,-15 Q8.6,-14 7.6,-15 Q6.6,-19 8.4,-25Z" fill="${w}" ${PA_NS}/><ellipse cx="10" cy="-13.4" rx="4.6" ry="3.2" fill="${w}" ${PA_NS}/>`;
+ s+=`<path d="M3.4,-23.4 Q-.6,-25.6 .4,-16 Q2.6,-14.4 5,-18.6Z M14.6,-24.2 Q19,-26 17.8,-16.4 Q15.6,-14.8 13.4,-19Z" fill="${br}" stroke-width="1.2"/>`;
+ s+=paEye(6.8,-18.4,1.3,1.5)+paEye(12.4,-18.4,1.3,1.5)+paBlush(5,-15,1)+paBlush(14.4,-15,1);
+ s+=`<ellipse cx="9.8" cy="-14.6" rx="2" ry="1.4" fill="${OL}" ${PA_NS}/><path d="M9.8,-13.4 v1 M7.8,-12 q1,1 2,-.4 q1,1.4 2,.4" fill="none" stroke-width=".8"/><path d="M8.8,-11.8 q.2,2.2 1,2.2 q.8,0 1,-2Z" fill="${PA_TONG}" stroke-width=".6"/>`;
+ s+=`<path d="M3,-10.6 Q9,-7.6 15,-10.6" fill="none" stroke="#2f6fd0" stroke-width="2.6"/><circle cx="9" cy="-8" r="2.2" fill="#f5c842" stroke-width="1"/>`;
+ return s+(peek?`<g transform="translate(0,2)">${leafPile(36)}</g>`:'')}
 const dogArt=()=>npc(dogBody(true)),dogFree=()=>npc(dogBody(false));
 const cookie=`<g transform="translate(12,-22)"><circle r="4.4" fill="#d8a05a" stroke-width="1.1"/><circle cx="-1.4" cy="-1" r=".8" fill="#6a4428" stroke="none"/><circle cx="1.6" cy="1" r=".8" fill="#6a4428" stroke="none"/></g>`;
 const HAT_STRAW102=HATS.push(()=>`<ellipse cx="0" cy="-43" rx="21" ry="5" fill="#e8cf8a"/><path d="M-12,-44 Q-12,-57 0,-57 Q12,-57 12,-44Z" fill="#e8cf8a"/><path d="M-12,-46 Q0,-49 12,-46" fill="none" stroke="#5f8a4a" stroke-width="2.4"/>`)-1;

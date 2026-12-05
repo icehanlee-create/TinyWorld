@@ -283,8 +283,27 @@ const bonsai=()=>`<path d="M-8,0 L-9,-8 H9 L8,0Z" fill="#8a5a3a"/><path d="M0,-8
 const shard=()=>`<path d="M-7,0 Q0,-4 7,0 L5,2 Q0,-1 -5,2Z" fill="#5a6070" stroke-width="1"/>`;
 const moss=()=>`<path d="M-6,0 q2,-5 4,0 q2,-6 4,0 q2,-4 4,0" fill="#3a5040" stroke-width="1"/>`;
 /* 屋頂上的貓 */
-const catSit=(c='#e8e2d4',c2='#a8865a')=>`<ellipse cx="0" cy="1" rx="9" ry="2.4" fill="#000" opacity=".2" ${NS_}/><path d="M-8,0 Q-10,-14 0,-14 Q10,-14 8,0Z" fill="${c}"/><path d="M8,-2 Q16,-4 13,-12" fill="none" stroke-width="3.6"/><path d="M8,-2 Q16,-4 13,-12" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="0" cy="-17" r="6.5" fill="${c}"/><path d="M-6,-20 l-1,-7 l5,4Z M6,-20 l1,-7 l-5,4Z" fill="${c}" stroke-width="1"/><path d="M-3,-17 q1,-1 2,0 M1,-17 q1,-1 2,0" fill="none" stroke-width="1"/><path d="M-4,-10 Q0,-8 4,-10" fill="none" stroke="${c2}" stroke-width="1.4"/>`;
-const catBack=(c='#3a3a44')=>`<ellipse cx="0" cy="1" rx="9" ry="2.4" fill="#000" opacity=".2" ${NS_}/><path d="M-8,0 Q-10,-14 0,-14 Q10,-14 8,0Z" fill="${c}"/><path d="M-6,-1 Q-16,0 -14,-10" fill="none" stroke-width="3.6"/><path d="M-6,-1 Q-16,0 -14,-10" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="0" cy="-17" r="6.5" fill="${c}"/><path d="M-6,-20 l-1,-7 l5,4Z M6,-20 l1,-7 l-5,4Z" fill="${c}" stroke-width="1"/>`;
+function catSit(c='#e8e2d4',c2='#a8865a'){const st=paSt103(c),dk=c==='#3a3a44',ln=dk?'#8a8892':OL;
+ let s=`<ellipse cx="0" cy="1" rx="9" ry="2.4" fill="#000" opacity=".2" ${PA_NS}/>`;
+ s+=`<path d="M7,-2 Q15.6,-3 13.4,-12" fill="none" stroke="${OL}" stroke-width="3.8" stroke-linecap="round"/><path d="M7,-2 Q15.6,-3 13.4,-12" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+ s+=`<path d="M-8,0 Q-10,-14 0,-14 Q10,-14 8,0Z" fill="${c}"/><path d="M-2.6,-13 Q0,-7.6 2.6,-13Z" fill="${dk?'#4a4652':'#fbf6ea'}" ${PA_NS}/>`;
+ if(paTab103(c))s+=`<path d="M-7.6,-7 q2,.2 2.4,1.6 M7.6,-7 q-2,.2 -2.4,1.6" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M-4,-1 v-1.4 M-2.4,-1 v-1.4 M2.4,-1 v-1.4 M4,-1 v-1.4" fill="none" stroke="${ln}" stroke-width=".7"/>`;
+ s+=`<path d="M-6,-20 l-1,-7 l5,4Z M6,-20 l1,-7 l-5,4Z" fill="${c}" stroke-width="1"/><path d="M-5.6,-21.4 l-.5,-3.6 l2.6,2.1Z M5.6,-21.4 l.5,-3.6 l-2.6,2.1Z" fill="${PA_PINK}" ${PA_NS}/><circle cx="0" cy="-17" r="6.5" fill="${c}"/>`;
+ if(paTab103(c))s+=`<path d="M-1.6,-23 l.3,1.8 M0,-23.4 v2 M1.6,-23 l-.3,1.8" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M-3.6,-17 q1,-1.2 2,0 M1.6,-17 q1,-1.2 2,0" fill="none" stroke="${ln}" stroke-width="1"/>`+(dk?'':paBlush(-3.8,-15,1)+paBlush(3.8,-15,1));
+ s+=`<path d="M-.8,-15.6 h1.6 l-.8,.9Z" fill="#f08a80" ${PA_NS}/><path d="M-1.2,-14.4 q.6,.7 1.2,0 q.6,.7 1.2,0" fill="none" stroke="${ln}" stroke-width=".6"/>`;
+ s+=`<path d="M-4,-10 Q0,-8 4,-10" fill="none" stroke="${c2}" stroke-width="1.4"/>`;
+ return s}
+function catBack(c='#3a3a44'){const st=paSt103(c);
+ let s=`<ellipse cx="0" cy="1" rx="9" ry="2.4" fill="#000" opacity=".2" ${PA_NS}/>`;
+ s+=`<path d="M-8,0 Q-10,-14 0,-14 Q10,-14 8,0Z" fill="${c}"/>`;
+ if(paTab103(c))s+=`<path d="M-6,-10 q6,1.4 12,0 M-7,-6 q7,1.4 14,0 M-7.4,-2.4 q7.4,1.2 14.8,0" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M-6,-1 Q-16,0 -14,-10" fill="none" stroke="${OL}" stroke-width="3.8" stroke-linecap="round"/><path d="M-6,-1 Q-16,0 -14,-10" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+ s+=`<path d="M-6,-20 l-1,-7 l5,4Z M6,-20 l1,-7 l-5,4Z" fill="${c}" stroke-width="1"/><circle cx="0" cy="-17" r="6.5" fill="${c}"/>`;
+ if(paTab103(c))s+=`<path d="M-2,-23 l.4,2.2 M0,-23.4 v2.4 M2,-23 l-.4,2.2" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M-6.6,-17 h-2.4 M6.6,-17 h2.4" fill="none" stroke="${c==='#3a3a44'?'#8a8892':OL}" stroke-width=".5"/>`;
+ return s}
 /* 坐著賞月的人（背影，面向北邊的月亮） */
 const sitBack=(o)=>`<g transform="translate(0,-6)">${kid({view:'back',pose:'stand',...o})}</g>`;
 const moonViewers=()=>`<path d="M-30,-2 H30" stroke="#8a6a44" stroke-width="5"/>`+sitBack(vil({hs:3,hair:'#e8e4dc',shirt:'#6a5a7a'}))+`<g transform="translate(-22,0)">${sitBack(vil({}))}</g><g transform="translate(22,0) scale(.85)">${sitBack(vil({hs:1}))}</g><g transform="translate(34,-6)"><path d="M-5,0 h10 l-1,-6 h-8Z" fill="#fbf6ea" stroke-width="1"/><path d="M-3,-6 q3,-4 6,0" fill="none" stroke="#e8e2d4" stroke-width="1" opacity=".7"/></g>`;
@@ -302,7 +321,16 @@ const sweeper=()=>Pp(0,0,1,'side','reach',vil({hs:2,shirt:'#4a6a6a'}),{mood:1},'
 
 /* ================= 會動的：屋頂上散步的貓、月亮前飛過的蝙蝠 ================= */
 const batArt=()=>`<path d="M0,0 Q-6,-6 -14,-4 Q-10,-1 -12,3 Q-6,1 0,3 Q6,1 12,3 Q10,-1 14,-4 Q6,-6 0,0Z" fill="#1a1d28" stroke="#5a6688" stroke-width="1"/>`;
-const catWalk=(c)=>`<g><ellipse cx="0" cy="1" rx="10" ry="2.4" fill="#000" opacity=".2" ${NS_}/><path d="M-12,-6 Q-12,-13 0,-13 Q10,-13 10,-6 Q10,-2 4,-2 H-8 Q-12,-2 -12,-6Z" fill="${c}"/><path d="M-8,-2 v3 M-3,-2 v3 M2,-2 v3 M6,-2 v3" stroke-width="1.8"/><path d="M-12,-8 Q-20,-12 -18,-20" fill="none" stroke-width="3.4"/><path d="M-12,-8 Q-20,-12 -18,-20" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="11" cy="-13" r="5.6" fill="${c}"/><path d="M7,-16 l0,-6 l4,3Z M14,-16 l1,-6 l-5,3Z" fill="${c}" stroke-width="1"/><circle cx="13" cy="-13.6" r=".9" fill="#f0d878" ${NS_}/></g>`;
+function catWalk(c){const st=paSt103(c),dk=c==='#3a3a44';
+ let s=`<g><ellipse cx="0" cy="1" rx="10" ry="2.4" fill="#000" opacity=".2" ${PA_NS}/>`;
+ s+=`<path d="M-12,-8 Q-20,-12 -18,-20" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M-12,-8 Q-20,-12 -18,-20" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+ s+=`<path d="M-8,-2 v3 M-3,-2 v3 M2,-2 v3 M6,-2 v3" stroke-width="1.8"/>`;
+ s+=`<path d="M-12,-6 Q-12,-13 0,-13 Q10,-13 10,-6 Q10,-2 4,-2 H-8 Q-12,-2 -12,-6Z" fill="${c}"/>`;
+ if(paTab103(c))s+=`<path d="M-8,-12.6 q1,3 0,5 M-4,-13 q1,3 0,5 M0,-13 q1,3 0,5" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M7,-16 l0,-6 l4,3Z M14,-16 l1,-6 l-5,3Z" fill="${c}" stroke-width="1"/><path d="M7.8,-17 l0,-3 l1.8,1.4Z M13.4,-17 l.5,-3 l-2.2,1.4Z" fill="${PA_PINK}" ${PA_NS}/><circle cx="11" cy="-13" r="5.6" fill="${c}"/>`;
+ s+=`<ellipse cx="13" cy="-13.8" rx="1.1" ry="1.3" fill="#f0d878" ${PA_NS}/><ellipse cx="13.2" cy="-13.8" rx=".35" ry=".9" fill="${OL}" ${PA_NS}/><path d="M15.4,-11.6 l1,.2" fill="none" stroke="${dk?'#f08a9a':'#f08a80'}" stroke-width="1.2"/>`;
+ s+=`<path d="M15,-11.4 h3.4 M15,-10.6 l3,1" fill="none" stroke="${dk?'#8a8892':OL}" stroke-width=".45"/>`;
+ return s+`</g>`}
 
 /* ================= 會動的踏腳點（2026-12-03k）：畫法、移動、載著主角走 ================= */
 const wheel=(x,y,rr=11)=>`<circle cx="${x}" cy="${y}" r="${rr}" fill="#5a3e2a"/><circle cx="${x}" cy="${y}" r="${f(rr*.35)}" fill="#a8803a"/><path d="M${x-rr},${y} h${2*rr} M${x},${y-rr} v${2*rr}" stroke="#a8803a" stroke-width="1.2"/>`;
@@ -395,7 +423,14 @@ let ZIPT=null;
 function dustAt(x,y){H.burst&&H.burst(x,y)}
 /* 4A 屋脊上睡成一排的貓：點一下伸懶腰走開（25 秒後回來睡） */
 const CATB={bi:null,y:0,x0:0,x1:0,solid:null,awayT:0};
-const catSleep=(c)=>`<ellipse cx="0" cy="-5" rx="11" ry="6" fill="${c}"/><circle cx="9" cy="-8" r="5" fill="${c}"/><path d="M6,-12 l1,-5 3,3Z M11,-12 l2,-5 1,4Z" fill="${c}" stroke-width="1"/><path d="M7,-8 q1,-1 2,0 M10,-8 q1,-1 2,0" fill="none" stroke-width=".9"/><path d="M-11,-4 q-6,2 -4,6" fill="none" stroke-width="3"/><path d="M-11,-4 q-6,2 -4,6" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+function catSleep(c){const st=paSt103(c),dk=c==='#3a3a44',ln=dk?'#8a8892':OL;
+ let s=`<path d="M-11,-4 q-6,2 -4,6 q2,2 8,1" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M-11,-4 q-6,2 -4,6 q2,2 8,1" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="0" cy="-5" rx="11" ry="6" fill="${c}"/>`;
+ if(paTab103(c))s+=`<path d="M-6,-10.4 q1,2.4 0,4 M-2,-11 q1,2.4 0,4 M2,-11 q1,2.4 0,4" fill="none" stroke="${st}" stroke-width="1"/>`;
+ s+=`<path d="M6,-12 l1,-5 3,3Z M11,-12 l2,-5 1,4Z" fill="${c}" stroke-width="1"/><path d="M6.9,-12.6 l.5,-2.4 1.4,1.4Z M11.8,-12.6 l1,-2.4 .5,1.9Z" fill="${PA_PINK}" ${PA_NS}/><circle cx="9" cy="-8" r="5" fill="${c}"/>`;
+ s+=`<path d="M6.6,-8.2 q1,1 2,0 M10,-8.2 q1,1 2,0" fill="none" stroke="${ln}" stroke-width=".9"/>`+(dk?'':paBlush(7,-6.4,.9)+paBlush(12,-6.4,.9));
+ s+=`<path d="M2.4,-2.6 q2,-1.6 4,-.4" fill="none" stroke="${ln}" stroke-width=".7"/>`;
+ return s}
 const CATC=['#e8e2d4','#3a3a44','#c98a4a','#8a8a92','#e8e2d4','#c98a4a','#3a3a44','#8a8a92','#e8e2d4'];
 function catsArt(away){const w=CATB.x1-CATB.x0;let t='';if(!away){const n=Math.floor(w/30);for(let i=0;i<n;i++)t+=`<g transform="translate(${f(-w/2+15+i*(w-30)/(n-1))},0)${i%2?' scale(-1,1)':''}">${catSleep(CATC[i%CATC.length])}</g>`;t+=`<text x="${w/2-30}" y="-26" font-size="12" fill="#fbf6e2" stroke="none">zZ</text>`}
  else{[-1,1].forEach(sd=>{for(let i=0;i<3;i++)t+=`<g transform="translate(${f(sd*(w/2-12-i*16))},${i%2?4:0})${sd>0?' scale(-1,1)':''}">${catSit(CATC[i+(sd>0?3:0)],'#a8865a').replace('<ellipse','<ellipse')}</g>`})}

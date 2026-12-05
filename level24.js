@@ -97,9 +97,16 @@ function momonga(v='front',sad){let g=`<ellipse cx="0" cy="0" rx="12" ry="3" fil
  if(sad)g+=`<path d="M-14,-26 q-3,-3 0,-6 M14,-26 q3,-3 0,-6" fill="none" stroke="#a8d0ee" stroke-width="1.6"/>`;
  return g}
 H.momonga24=momonga;
-const shiba=(c='#d9a060')=>`<ellipse cx="0" cy="1" rx="14" ry="3" fill="#000" opacity=".1" ${NS_}/><path d="M-14,0 Q-16,-12 -6,-13 Q6,-15 10,-8 Q13,-3 11,0Z" fill="${c}"/><path d="M-13,-8 Q-20,-14 -16,-20 Q-12,-14 -10,-11" fill="${c}"/>`+
- `<path d="M5,-11 Q4,-22 12,-23 Q20,-22 20,-15 L24,-13 Q22,-9 17,-9 Q11,-7 5,-11Z" fill="${c}"/><path d="M8,-20 L8,-27 L12,-22Z M14,-22 L17,-28 L18,-21Z" fill="${c}" stroke-width="1.2"/><path d="M14,-12 Q18,-9 23,-12" fill="#fbf6ea" ${NS_}/><circle cx="15" cy="-17" r="1.2" fill="#222" ${NS_}/><circle cx="24" cy="-13" r="1.3" fill="#222" ${NS_}/>`+
- `<path d="M-9,0 v3 M7,0 v3" stroke-width="1.6"/><path d="M4,-11 Q8,-8 12,-10" fill="none" stroke="#3f5a8a" stroke-width="2.4"/>`;
+function shiba(c='#d9a060'){const blk=c==='#3d3833',w=PA_WH,tan='#c98a52';
+ let s=`<ellipse cx="0" cy="1" rx="14" ry="3" fill="#000" opacity=".1" ${PA_NS}/>`;
+ s+=`<path d="M-11,-9 Q-19.4,-12 -17.6,-19.4 Q-15,-23.4 -11.6,-20.4 Q-14,-17.4 -10.4,-14Z" fill="${c}"/><path d="M-12,-11.4 Q-16.8,-13 -16,-17.6 Q-14.8,-19.6 -13.4,-18.6 Q-14.4,-15.4 -11.4,-13.6Z" fill="${w}" ${PA_NS}/>`;
+ s+=`<path d="M-14,0 Q-16,-12 -6,-13 Q6,-15 10,-8 Q13,-3 11,0Z" fill="${c}"/><path d="M-8,-.4 Q2,-4 9,-1.6 L9,0 H-8Z" fill="${w}" ${PA_NS}/><path d="M-9,-.6 v-2 M7,-.6 v-2" fill="none" stroke-width="1"/>`;
+ s+=`<path d="M5,-11 Q4,-22 12,-23 Q20,-22 20,-15 L24,-13 Q22,-9 17,-9 Q11,-7 5,-11Z" fill="${c}"/><path d="M8,-20 L8,-27.4 L12,-22Z M14,-22 L17,-28.4 L18,-21Z" fill="${c}" stroke-width="1.2"/><path d="M8.8,-21.6 L8.9,-25.2 L10.8,-22.4Z M15,-22 L16.7,-26 L17.2,-21.6Z" fill="${blk?'#f2c8b8':'#f6e4cc'}" ${PA_NS}/>`;
+ s+=`<path d="M11.6,-12.6 Q13.6,-15.8 17.4,-14.6 Q21,-15.4 24,-13 Q22,-9 17,-9 Q12.6,-8.4 11.6,-12.6Z" fill="${w}" ${PA_NS}/>`;
+ if(blk)s+=`<circle cx="14.6" cy="-19.6" r="1" fill="${tan}" ${PA_NS}/>`;
+ s+=paEye(15,-17,1.2,1.45)+(blk?'':paBlush(14.6,-13.8,1))+paNose(23.8,-13.2,1.5,1.2)+`<path d="M19.6,-11 q1.4,.8 2.8,-.2" fill="none" stroke-width=".8"/>`;
+ s+=`<path d="M4,-11 Q8,-8 12,-10" fill="none" stroke="#3f5a8a" stroke-width="2.4"/>`;
+ return s}
 
 /* ================= 4. 物件與干擾物（12 種 × 4 個；原圖最長邊約 34） ================= */
 const star4=(c,hole=true)=>`<path d="M0,-17 L4.5,-4.5 L17,0 L4.5,4.5 L0,17 L-4.5,4.5 L-17,0 L-4.5,-4.5Z" fill="${c}"/>`+(hole?`<circle r="3.4" fill="#fbf6ea" stroke-width="1.2"/>`:'');

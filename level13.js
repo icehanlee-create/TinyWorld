@@ -164,10 +164,16 @@ const campfire=()=>`<ellipse cx="0" cy="3" rx="26" ry="5" fill="#000" opacity=".
 const rubble=()=>`<ellipse cx="0" cy="2" rx="30" ry="5" fill="#000" opacity=".12" stroke="none"/><path d="M-26,0 L-22,-14 L-8,-16 L-4,0Z" fill="#c9b78e"/><path d="M-8,-16 L-4,0 H-12Z" fill="#b3a176" stroke="none" opacity=".6"/><path d="M-2,0 L2,-12 L16,-13 L18,0Z" fill="#d6c59e"/><path d="M-12,-14 L-8,-26 L6,-27 L10,-13Z" fill="#cdbb92"/><path d="M14,0 L18,-8 L28,-8 L28,0Z" fill="#bfae86"/>`;
 const stakeLine=()=>`<path d="M-30,0 V-12 M30,0 V-12" fill="none" stroke="#7a5235" stroke-width="3"/><path d="M-30,-10 H30" fill="none" stroke="#f4ecd8" stroke-width="1.6"/><path d="M-30,-10 H30" fill="none" stroke="#c4473a" stroke-width="1.6" stroke-dasharray="5 5"/>`;
 /* 小貓（目標）：金色項圈、躲在陶罐堆後面，只露出頭、耳朵和項圈 */
-const cat13=()=>`<path d="M-9,-14 L-12,-30 L-3,-22Z M9,-14 L12,-30 L3,-22Z" fill="#e8a45a" stroke-width="1.6"/><path d="M-9,-17 L-10.4,-25 L-5,-21Z M9,-17 L10.4,-25 L5,-21Z" fill="#f0a8a0" stroke="none"/>`+
- `<ellipse cx="0" cy="-10" rx="12.6" ry="11" fill="#e8a45a"/><path d="M-6,-20 V-15 M0,-21 V-15 M6,-20 V-15" fill="none" stroke="#b8702f" stroke-width="1.8"/><ellipse cx="0" cy="-5" rx="6.4" ry="4.6" fill="#fbf1d8" stroke="none"/>`+
- `<circle cx="-4.6" cy="-11" r="2.1" fill="${OL}" stroke="none"/><circle cx="4.6" cy="-11" r="2.1" fill="${OL}" stroke="none"/><circle cx="-4" cy="-11.8" r=".7" fill="#fff" stroke="none"/><circle cx="5.2" cy="-11.8" r=".7" fill="#fff" stroke="none"/><path d="M-1.6,-6.6 L0,-5 L1.6,-6.6Z" fill="#c47a7a" stroke-width="1"/><path d="M-6,-5 H-14 M6,-5 H14 M-6,-3.4 L-13,-1 M6,-3.4 L13,-1" fill="none" stroke-width="1"/>`+
- `<path d="M-10,2 Q0,7 10,2 L9,6 Q0,11 -9,6Z" fill="#e4b53e" stroke-width="1.6"/><circle cx="0" cy="8" r="2.4" fill="#fbe08a" stroke-width="1.2"/>`;
+function cat13(){const c='#e8a45a',st='#b8702f';
+ let s=`<path d="M-9,-14 L-12.4,-30.4 L-2.6,-22Z M9,-14 L12.4,-30.4 L2.6,-22Z" fill="${c}" stroke-width="1.6"/><path d="M-9,-17 L-10.8,-26 L-5,-21.4Z M9,-17 L10.8,-26 L5,-21.4Z" fill="${PA_PINK}" ${PA_NS}/>`;
+ s+=`<ellipse cx="0" cy="-10" rx="12.6" ry="11" fill="${c}"/>`;
+ s+=`<path d="M-5.6,-20.6 L-4.2,-15.6 M-1.8,-21.2 L-1.2,-16 M1.8,-21.2 L1.2,-16 M5.6,-20.6 L4.2,-15.6 M-12.2,-12 l3.4,.6 M-12.2,-8.6 l3,.2 M12.2,-12 l-3.4,.6 M12.2,-8.6 l-3,.2" fill="none" stroke="${st}" stroke-width="1.6"/>`;
+ s+=`<ellipse cx="0" cy="-4.8" rx="6.6" ry="4.6" fill="#fbf1d8" ${PA_NS}/>`;
+ s+=paEyeC(-5,-11.6,2.5,2.8,'#d9b23a',1,.6)+paEyeC(5,-11.6,2.5,2.8,'#d9b23a',1,.6)+`<path d="M-7.6,-11.8 l-2.4,.9 M7.6,-11.8 l2.4,.9" fill="none" stroke-width="1"/>`;
+ s+=`<path d="M-1.6,-6.8 L0,-5.2 L1.6,-6.8Z" fill="#e0808a" stroke-width="1"/><path d="M0,-5.2 v1 M-2,-3.4 q1,1 2,-.2 q1,1.2 2,.2" fill="none" stroke-width=".85"/>`+paBlush(-7,-6.4,1.4)+paBlush(7,-6.4,1.4);
+ s+=`<path d="M-6.4,-5.4 H-14 M6.4,-5.4 H14 M-6.2,-3.8 L-13,-1.4 M6.2,-3.8 L13,-1.4" fill="none" stroke-width=".8"/>`;
+ s+=`<path d="M-10,2 Q0,7 10,2 L9,6 Q0,11 -9,6Z" fill="#e4b53e" stroke-width="1.6"/><circle cx="-5.4" cy="5.4" r="1.2" fill="#3a6ab8" stroke-width=".7"/><circle cx="5.4" cy="5.4" r="1.2" fill="#3a6ab8" stroke-width=".7"/><circle cx="0" cy="8.2" r="2.6" fill="#fbe08a" stroke-width="1.2"/><circle cx="0" cy="8.2" r="1" fill="#3a6ab8" ${PA_NS}/>`;
+ return s}
 const jarPile=()=>`<ellipse cx="0" cy="2" rx="38" ry="6" fill="#000" opacity=".14" stroke="none"/>`+
  `<g transform="translate(23,0)">${jar('#a8501f',1.1)}</g><g transform="translate(-25,1)">${jar('#d27a3a',1)}</g>`+T(0,-29,1,cat13())+`<g transform="translate(1,3)">${jar('#c4642f',.86)}</g>`;
 /* 金字塔入口門洞前的守護像（用在 structures） */

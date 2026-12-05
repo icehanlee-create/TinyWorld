@@ -337,14 +337,10 @@ H.SCATOK.sk6Path=(x,y)=>Math.abs(x-PX)<PW/2-24;
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 
 /* ================= 7. 連環小故事「追風箏的小柴犬」 ================= */
-const shibaBundle=()=>{const c='#d9884a',w='#fbf6ea';let s=`<ellipse cx="2" cy="1" rx="18" ry="3.4" fill="#000" opacity=".15" stroke="none"/>`;
- for(const x of [-9,-4,6,11])s+=`<rect x="${x-2}" y="-8" width="4" height="9" rx="1.6" fill="${c}"/>`;
- s+=`<path d="M-11,-14 Q-21,-22 -13,-27 Q-7,-27 -7,-20" fill="none" stroke="${OL}" stroke-width="6.4" stroke-linecap="round"/><path d="M-11,-14 Q-21,-22 -13,-27 Q-7,-27 -7,-20" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>`;
- s+=`<ellipse cx="0" cy="-13" rx="13.5" ry="6.6" fill="${c}"/><ellipse cx="9" cy="-10" rx="4.5" ry="4.5" fill="${w}" stroke="none"/>`;
- s+=`<path d="M9,-24 L9.5,-33 L14.5,-26Z" fill="${c}"/><path d="M15,-26 L19.5,-33 L19.5,-23Z" fill="${c}"/><circle cx="14" cy="-20" r="7" fill="${c}"/><path d="M12,-17 Q14,-14.5 18,-14 Q22,-14 22.6,-17.5 Q20,-20.5 17,-19 Q14,-19.5 12,-17Z" fill="${w}" stroke-width="1.2"/><circle cx="16.3" cy="-21.5" r="1.3" fill="${OL}" stroke="none"/><circle cx="22.4" cy="-17.8" r="1.5" fill="${OL}" stroke="none"/>`;
- /* 背上的綠色包袱：圓鼓鼓、打結 */
- s+=`<path d="M-9,-17 Q-12,-28 -1,-29 Q10,-28 8,-17 Q0,-13 -9,-17Z" fill="#4f9a5a"/><path d="M-6,-24 Q-1,-21 4,-24" fill="none" stroke="#7fc08a" stroke-width="1.4"/><path d="M-4,-29 q-3,-5 1,-6 q3,0 1,6 M-1,-29 q4,-4 6,-1 q-1,3 -6,1" fill="#4f9a5a" stroke-width="1.3"/>`;
- return s};
+function shibaBundle(){let s=`<ellipse cx="2" cy="1" rx="18" ry="3.4" fill="#000" opacity=".15" stroke="none"/>`+shibaArt('#d9884a',PA_WH,{collar:'#4f9a5a'});
+ s+=`<path d="M-9.4,-17 Q-12.6,-28.6 -1,-29.6 Q10.6,-28.6 8.4,-17 Q0,-13 -9.4,-17Z" fill="#4f9a5a"/><path d="M-6.6,-24 Q-1,-20.6 4.6,-24 M-7.6,-20.6 Q-1,-17.4 5.4,-20.4" fill="none" stroke="#7fc08a" stroke-width="1.2"/><circle cx="-4" cy="-22.4" r=".9" fill="#7fc08a" ${PA_NS}/><circle cx="2.6" cy="-26" r=".9" fill="#7fc08a" ${PA_NS}/><circle cx="3" cy="-19.4" r=".9" fill="#7fc08a" ${PA_NS}/>`;
+ s+=`<path d="M-4,-29.4 q-3.6,-5 .6,-6.4 q3.4,-.2 1.2,6.2 M-1.2,-29.4 q4.4,-4.4 6.6,-1 q-1,3.2 -6.6,1" fill="#4f9a5a" stroke-width="1.3"/><circle cx="-1.6" cy="-29.4" r="1.4" fill="#3f8a4a" stroke-width="1"/>`;
+ return s}
 const kiteBoy=()=>act(0,0,1,{view:'side',pose:'hold',hat:-1,shirt:'#5a86b0',pants:'#4a5a78',extra:`<path d="M10,-22 Q16,-34 22,-40" fill="none" stroke-width=".9"/><g transform="translate(24,-48)"><path d="M0,-12 L9,0 L0,12 L-9,0Z" fill="#d8413a"/><path d="M0,-12 V12 M-9,0 H9" fill="none" stroke-width="1"/><path d="M0,12 q4,5 0,9 q-4,4 0,8" fill="none" stroke="#f5c842" stroke-width="1.6"/></g>`});
 STORIES[N]={title:'追風箏的小柴犬',who:'賞花阿嬤',
  giver:()=>act(0,0,1,{view:'fq',pose:'reach',hat:-1,hair:'#e8e4dc',hs:3,shirt:'#d98aa8',pants:'#6a5a7a',mood:2}),

@@ -549,13 +549,15 @@ H.BLEND[N]={gkey17:['ring17','bookstack19'],tome19:['jbox19','bookstack19'],quil
 
 /* ================= 8. 連環小故事：爬上書架的館貓 ================= */
 /* 黑貓逗點：紅領結、金色小鈴鐺（使用者選 4D、取名逗點） */
-const cat=()=>{const body='#2e2c34';let s=`<path d="M14,-4 Q32,-8 30,-26 Q28,-36 22,-34" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M14,-4 Q32,-8 30,-26 Q28,-36 22,-34" fill="none" stroke="${body}" stroke-width="4.4" stroke-linecap="round"/>`;
- s+=`<path d="M-16,0 Q-20,-26 -8,-34 H8 Q20,-26 16,0Z" fill="${body}"/><path d="M-10,0 V-8 M10,0 V-8" fill="none" stroke="#5a5862" stroke-width="1.4"/>`;
- s+=`<path d="M-15,-50 L-14,-64 L-4,-55Z M15,-50 L14,-64 L4,-55Z" fill="${body}"/><path d="M-13,-53 L-12.6,-60 L-8,-56Z M13,-53 L12.6,-60 L8,-56Z" fill="#a87a8a" stroke="none"/><ellipse cx="0" cy="-46" rx="16" ry="13" fill="${body}"/>`;
- s+=`<ellipse cx="-6" cy="-47" rx="2.6" ry="3.2" fill="#f5d34a" stroke-width="1"/><ellipse cx="6" cy="-47" rx="2.6" ry="3.2" fill="#f5d34a" stroke-width="1"/><path d="M-6,-49 v4 M6,-49 v4" fill="none" stroke-width="1.6"/>`;
- s+=`<path d="M-1.6,-42 h3.2 l-1.6,2Z" fill="#f08a9a" stroke-width=".8"/><path d="M0,-40 q-2,2.4 -4,1 M0,-40 q2,2.4 4,1" fill="none" stroke="#8a8892" stroke-width="1"/><path d="M-9,-41 h-9 M-9,-39 l-8,2 M9,-41 h9 M9,-39 l8,2" fill="none" stroke="#8a8892" stroke-width=".8"/>`;
- s+=`<path d="M-11,-33 Q0,-29 11,-33" fill="none" stroke="#d8413a" stroke-width="3.4"/><path d="M0,-31 l-7,-5 l0,9Z M0,-31 l7,-5 l0,9Z" fill="#d8413a" stroke-width="1.2"/><circle cx="0" cy="-26" r="3" fill="#f0c94a" stroke-width="1.2"/>`;
- return s};
+function cat(){const body='#2e2c34',hi='#4a4652',ln='#8a8892';
+ let s=`<path d="M14,-4 Q32,-8 30,-26 Q28,-36 22,-34" fill="none" stroke="${OL}" stroke-width="7.4" stroke-linecap="round"/><path d="M14,-4 Q32,-8 30,-26 Q28,-36 22,-34" fill="none" stroke="${body}" stroke-width="4.8" stroke-linecap="round"/>`;
+ s+=`<path d="M-16,0 Q-20,-26 -8,-34 H8 Q20,-26 16,0Z" fill="${body}"/><path d="M-5,-32 Q0,-20 5,-32Z" fill="${hi}" ${PA_NS}/>`;
+ s+=`<ellipse cx="-7" cy="-2.6" rx="5" ry="3.4" fill="${body}" stroke-width="1.6"/><ellipse cx="7" cy="-2.6" rx="5" ry="3.4" fill="${body}" stroke-width="1.6"/><path d="M-8.4,-.6 v-2 M-5.8,-.6 v-2 M5.8,-.6 v-2 M8.4,-.6 v-2" fill="none" stroke="${ln}" stroke-width="1"/>`;
+ s+=`<path d="M-15,-50 L-14,-64.6 L-3.6,-55.4Z M15,-50 L14,-64.6 L3.6,-55.4Z" fill="${body}"/><path d="M-13,-53 L-12.5,-60.6 L-7.6,-56Z M13,-53 L12.5,-60.6 L7.6,-56Z" fill="#c890a0" ${PA_NS}/><ellipse cx="0" cy="-46" rx="16.4" ry="13.4" fill="${body}"/>`;
+ s+=paEyeC(-6.2,-47,3.4,3.8,'#f5d34a',1)+paEyeC(6.2,-47,3.4,3.8,'#f5d34a',1);
+ s+=`<path d="M-1.6,-42 h3.2 l-1.6,2Z" fill="#f08a9a" stroke-width=".8"/><path d="M0,-40 q-1,2 -3.4,1.2 M0,-40 q1,2 3.4,1.2" fill="none" stroke="${ln}" stroke-width="1"/><path d="M-9,-41.4 h-10 M-9,-39.4 l-9,2.4 M9,-41.4 h10 M9,-39.4 l9,2.4" fill="none" stroke="${ln}" stroke-width=".8"/>`+paBlush(-10.4,-40.6,2)+paBlush(10.4,-40.6,2);
+ s+=`<path d="M-11,-33 Q0,-29 11,-33" fill="none" stroke="#d8413a" stroke-width="3.4"/><path d="M0,-31 l-7.4,-5 Q-9,-31 -7.4,-26.4Z M0,-31 l7.4,-5 Q9,-31 7.4,-26.4Z" fill="#d8413a" stroke-width="1.2"/><circle cx="0" cy="-31" r="1.8" fill="#b8302a" stroke-width="1"/><circle cx="0" cy="-26" r="3" fill="#f0c94a" stroke-width="1.2"/><path d="M-1.6,-25.4 h3.2 M0,-25.4 v1.6" fill="none" stroke-width=".7"/>`;
+ return s}
 /* 東邊最高的書架：貓坐在頂上，前面一疊書擋住牠的下半身（露出頭、領結、鈴鐺） */
 const catShelf=()=>sh(48,6)+shelf(-46,-230,92,230,6,'#7a4e2a',911)+`<rect x="-50" y="-234" width="100" height="8" rx="2" fill="#a8703f"/>`+T(-8,-234,.9,cat())+
  `<g transform="translate(14,-234)">${['#2f4f8a','#8e2630','#3f6a4a'].map((c,i)=>`<rect x="${-22+i*2}" y="${-8*(i+1)}" width="${30-i*3}" height="8" rx="1" fill="${c}" stroke-width="1.2"/>`).join('')}</g>`;
