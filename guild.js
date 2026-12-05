@@ -23,9 +23,12 @@ const WHY=[['暴風雪要來了，存糧不夠。','客人一下子來太多，�
  ['想送一份驚喜禮物。','花園要重新整理。','做果醬的季節到了。'],['小傢伙們想要新玩伴。','收藏櫃空了一格。','孩子們吵著要。'],['寶箱被打翻，散落一地。','要辦一場展覽。','傳說裡的寶物好像出現了。'],
  ['要寫好多好多信。','書房被小動物翻亂了。','學生們的東西不夠用。'],['慶典要開始了，樂隊還缺東西。','孩子們吵著要玩。','表演前一天全弄丟了。']];
 const GOLDWHY=['王國慶典要開始了，什麼都要最好的！','外國使節要來訪，得準備像樣的禮物。','本王突然想到一個好主意（每次都是突然）。'];
-const RANKS=['見習','正式','資深','菁英','傳奇'],SUB=['Ⅰ','Ⅱ','Ⅲ'];
-const RANKN=[[0,5,10],[15,22,30],[45,60,75],[95,120,145],[175,210,255]];
-const EXAMLINE=['想升正式？先證明你分得清松果和石頭！','資深冒險者要有耐心，這次的東西藏得比較深。','菁英的眼睛要像老鷹⋯⋯不是像貓，我怕貓。','最後一題了。完成它，你的名字就會刻在公會的牆上——在我旁邊，字要比我小一點。'];
+/* 2026-12-05g 使用者：改成 10 大階 × 5 小階（Ⅰ～Ⅴ）。G.pass＝考過幾次升階委託（0～9）；每升一大階都要先考老騎士的升階委託。
+   每日委託難度沿用原本 5 階（DTIER），用 TIER[G.pass] 對應：見習 0、正式 1、熟練 2、資深 3、專家以上 4（門檻和舊版 15／45／95／175 差不多，舊存檔 pass 0～4 直接沿用）。 */
+const RANKS=['見習','正式','熟練','資深','專家','菁英','大師','宗師','傳奇','巔峰'],SUB=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'],TOPR=RANKS.length-1,NS=5;
+const RANKN=[[0,1,3,6,10],[15,21,27,33,39],[45,55,65,75,85],[95,110,125,140,155],[170,190,210,230,250],[270,295,320,345,370],[395,425,455,485,515],[545,580,615,650,685],[720,760,800,840,880],[920,960,1005,1050,1095]];
+const TIER=[0,1,2,3,4,4,4,4,4,4],tierNow=()=>TIER[Math.min(G.pass,TOPR)];
+const EXAMLINE=['想升正式？先證明你分得清松果和石頭！','熟練冒險者要有耐心，這次的東西藏得比較深。','資深的眼睛要像老鷹⋯⋯不是像貓，我怕貓。','專家可不是叫好玩的，這次的東西散得很遠。','菁英冒險者，要跑遍每個地區才算數。','大師的考題，連我年輕時都考了兩次。','宗師⋯⋯這兩個字我自己都還沒拿到呢。','傳奇冒險者要讓吟遊詩人有東西可以唱。','最後一題了。完成它，你的名字就會刻在公會的牆上——在我旁邊，字要比我小一點。'];
 const HEARTN=[2,5,10];
 /* 物件：id → [名稱, 類別, [第幾關…]]（第 1～23 關的 12 種；12-01 從各關 types 整理） */
 const ITEMS={"hitai26":["護額",2,[26]],"ramen26":["拉麵",0,[26]],"tai26":["鯛魚燒",0,[26]],"cat26":["招財貓",5,[26]],"key26":["大門鑰匙",1,[26]],"nomi26":["石匠鑿子",1,[26]],"sensu26":["紅摺扇",2,[26]],"musubi26":["梅花繩結",2,[26]],"koma26":["陀螺",7,[26]],"chochin26":["小紅燈籠",1,[26]],"ken25":["忍者刀",1,[25]],"fude25":["毛筆",6,[25]],"suzuri25":["硯台",6,[25]],"soro25":["算盤",1,[25,26]],"maki25":["撒菱",1,[25]],"fuki25":["吹箭筒",1,[25]],"ha25":["變身葉子",3,[25]],"rin25":["訓練鈴鐺",7,[25]],"ben25":["竹皮便當",0,[25]],"fuda25":["畢業木牌",5,[25]],"shuri24":["手裡劍",5,[24,25]],"kunai24":["苦無",1,[24,26]],"scroll24":["忍術卷軸",6,[24,25]],"smoke24":["煙霧彈",5,[24]],"hook24":["鉤繩",1,[24]],"mizu24":["水蜘蛛",1,[24]],"kasa24":["斗笠",2,[24]],"tube24":["竹筒水壺",0,[24]],"oni24":["飯糰",0,[24]],"fue24":["竹笛",7,[24]],"hat":["紫色魔法帽",2,[1,17]],"key":["金鑰匙",5,[1,2,3,4,5,6]],"potion":["粉紅藥水",5,[1,17]],"fish":["藍色小魚",4,[1]],"mushroom":["紅點蘑菇",3,[1]],"cat":["黑貓",4,[1,2,3]],"pumpkin":["南瓜燈",7,[1,17]],"star":["笑臉星星",7,[1,2]],"letter":["愛心信封",6,[1,2,3]],"snail":["蝸牛",4,[1,2]],"cake":["草莓蛋糕",0,[1,17]],"umbrella":["綠雨傘",2,[1,2]],"carrot":["紅蘿蔔",0,[2]],"egg":["雞蛋",0,[2,3,15]],"corn":["玉米",0,[2]],"milk":["牛奶罐",0,[2]],"sunflower":["向日葵",3,[2]],"apple":["紅蘋果",0,[2]],"scarf":["紅圍巾",2,[3]],"mitten":["愛心毛線手套",2,[3,21]],"cocoa":["熱可可",0,[3,10,22]],"tub":["溫泉木桶",1,[3,15]],"skis":["紅色滑雪板",7,[3]],"pinecone":["松果",0,[3,4,10]],"beanie":["橘色毛線帽",2,[3]],"snowman":["戴帽小雪人",4,[3,21]],"coin":["古代金幣",5,[4]],"scarab":["金色聖甲蟲",4,[4]],"mask":["翡翠古代面具",5,[4]],"scroll":["藏寶圖卷軸",6,[4]],"magnifier":["放大鏡",1,[4]],"ruby":["紅寶石",5,[4]],"brush":["考古毛刷",1,[4]],"compass":["黃銅羅盤",1,[4,5,6,11,12,13]],"amphora":["古陶罐",5,[4,11,12,13]],"parrot":["藍色鸚鵡",4,[4]],"starfish":["橘色海星",3,[5,14]],"hermit":["寄居蟹",4,[5]],"bottle":["瓶中信",6,[5,16]],"anchor":["船錨",1,[5,16]],"pearl":["珍珠貝",3,[5,14]],"sailorhat":["水手帽",2,[5]],"spyglass":["單筒望遠鏡",1,[5]],"sk_dango":["三色糰子",0,[6,7,24]],"sk_wagasa":["油紙傘",2,[6,7]],"sk_kanzashi":["櫻花髮簪",2,[6]],"sk_jubako":["重箱便當",0,[6]],"sk_kitsune":["狐狸面具",2,[6]],"sk_chochin":["紙燈籠",7,[6]],"sk_sakuramochi":["櫻餅",0,[6]],"sk_matcha":["抹茶碗",1,[6]],"sk_temari":["手鞠球",7,[6]],"sk_orizuru":["紙鶴",7,[6]],"sk_maneki":["招財貓",4,[7,8]],"sk_furin":["風鈴",7,[7,8]],"sk_geta":["木屐",2,[7]],"sk_daruma":["達摩",5,[7]],"sk_manju":["溫泉饅頭",0,[7]],"sk_sensu":["折扇",2,[7]],"sk_towel":["溫泉手巾",2,[7]],"sk_kazaguruma":["紙風車",7,[7]],"sk_milk":["玻璃瓶牛奶",0,[7]],"sk_kingyo":["金魚水袋",4,[7]],"sk_omamori":["御守",5,[8,9]],"sk_ema":["繪馬",5,[8,9]],"sk_kagura":["神樂鈴",7,[8]],"sk_omikuji":["御神籤筒",6,[8]],"sk_hishaku":["手水勺",1,[8]],"sk_komainu":["狛犬小像",4,[8]],"sk_takekopter":["竹蜻蜓",7,[8,24]],"sk_shimenawa":["注連繩",5,[8]],"sk_shishi":["鹿威",7,[8]],"sk_goshuin":["御朱印帳",6,[8]],"sk_kabuto":["武士頭盔",2,[9]],"sk_shachi":["金鯱",5,[9]],"sk_kakejiku":["掛軸",6,[9]],"sk_shogi":["將棋棋子",7,[9]],"sk_kamonflag":["家紋旗",5,[9]],"sk_chagama":["鐵茶釜",1,[9]],"sk_tenshumodel":["天守閣模型",5,[9]],"sk_inkan":["印章",6,[9]],"sk_taiko":["陣太鼓",7,[9]],"sk_onigawara":["鬼瓦",5,[9]],"board902":["單板滑雪板",7,[10]],"brooch902":["雪花胸針",2,[10]],"goggles902":["滑雪護目鏡",2,[10]],"helmet902":["滑雪安全帽",2,[10]],"pass902":["滑雪票",1,[10]],"warmer902":["暖暖包",1,[10,23]],"fondue902":["起司火鍋",0,[10]],"antler902":["鹿角裝飾",3,[10]],"icicle902":["冰柱",3,[10]],"marsh902":["烤棉花糖",0,[10,22]],"teapot11":["銅茶壺",1,[11]],"lamp11":["魔法神燈",5,[11]],"dates11":["椰棗串",0,[11]],"pomegranate11":["石榴",0,[11]],"fennec11":["耳廓狐玩偶",4,[11]],"drum11":["手鼓",7,[11]],"nazar11":["藍眼護符",5,[11]],"sandbottle11":["彩沙瓶",7,[11]],"cactus11":["小仙人掌盆栽",3,[11]],"carpet11":["條紋地毯捲",2,[11]],"sandboard12":["滑沙板",7,[12]],"goggles12":["防沙護目鏡",2,[12]],"saddleblanket12":["駱駝織鞍毯",2,[12]],"waterskin12":["皮水袋",1,[12]],"bell12":["駱駝銅鈴",7,[12]],"flags12":["賽跑彩旗串",7,[12]],"hourglass12":["沙漏",1,[12]],"scarab12":["金色聖甲蟲",4,[12]],"palmfan12":["棕櫚葉扇",2,[12]],"telescope12":["黃銅望遠鏡",1,[12]],"brush13":["考古小刷子",1,[13]],"lens13":["放大鏡",1,[13]],"papyrus13":["莎草紙卷",6,[13]],"mask13":["法老黃金面具",5,[13]],"eye13":["荷魯斯之眼石板",5,[13]],"catstat13":["貓神小雕像",4,[13]],"ankh13":["安卡符號",5,[13]],"collar13":["青金石項圈",2,[13]],"mummy13":["小木乃伊玩偶",4,[13]],"shard13":["象形文字陶片",5,[13]],"mask14":["浮潛面鏡",1,[14]],"buoy14":["紅白浮球",7,[14]],"deer14":["梅花鹿玩偶",4,[14]],"towel14":["條紋浴巾捲",2,[14]],"turtle14":["海龜吊飾",4,[14]],"coral14":["大香菇珊瑚模型",7,[14]],"chime14":["貝殼風鈴",7,[14]],"flip14":["夾腳拖",2,[14]],"lhmodel14":["燈塔模型",7,[14]],"sun14":["防曬乳",1,[14]],"headlamp15":["礦工頭燈",1,[15]],"sulfur15":["硫磺結晶",3,[15]],"geode15":["紫水晶晶洞",3,[15]],"thermo15":["溫度計",1,[15]],"bat15":["倒掛小蝙蝠玩偶",4,[15]],"cart15":["小礦車模型",7,[15]],"pick15":["十字鎬",1,[15]],"shroom15":["發光藍蘑菇",3,[15]],"salamander15":["白色小蠑螈玩偶",4,[15]],"map15":["洞窟探險地圖",1,[15]],"coin16":["海盜金幣",5,[16]],"chest16":["小寶箱",5,[16]],"helm16":["船舵",1,[16]],"tmap16":["藏寶圖",6,[16]],"oillamp16":["船用油燈",1,[16]],"conch16":["海螺號角",7,[16]],"nautilus16":["鸚鵡螺殼",3,[16]],"puffer16":["河豚玩偶",4,[16]],"seahorse16":["海馬吊飾",4,[16]],"crown16":["小金皇冠",5,[16]],"helmet17":["騎士頭盔",2,[17]],"shield17":["紋章盾牌",5,[17]],"gkey17":["城門大鑰匙",5,[17,19]],"scroll17":["封蠟捲軸信",6,[17,18]],"horn17":["號角",7,[17]],"lute17":["魯特琴",7,[17,20]],"goblet17":["高腳金杯",5,[17,20]],"gaunt17":["鐵手套",2,[17]],"shears18c":["修枝大剪刀",1,[18]],"can18c":["銅澆花壺",1,[18]],"pearl18c":["珍珠項鍊",2,[18]],"mallet18c":["槌球木槌",7,[18]],"cage18c":["金色鳥籠",5,[18]],"rose18c":["玫瑰花束",3,[18]],"cup18c":["骨瓷茶杯組",5,[18]],"sundial18c":["日晷",5,[18]],"feather18c":["孔雀羽毛",3,[18]],"parasol18c":["蕾絲陽傘",2,[18]],"snail18c":["花園蝸牛",4,[18]],"tome19":["紫色扣鎖古書",6,[19]],"quill19":["羽毛筆",6,[19]],"ink19":["墨水瓶",6,[19]],"glass19":["圓框眼鏡",2,[19]],"lens19":["放大鏡",1,[19]],"globe19":["桌上地球儀",6,[19]],"bmark19":["流蘇書籤",6,[19]],"wax19":["封蠟印章",6,[19]],"owl19":["小貓頭鷹",4,[19]],"abc19":["字母積木",7,[19]],"watch19":["懷錶",5,[19]],"drum18":["烤雞腿",0,[20]],"cdl18":["三叉銀燭台",1,[20]],"honey18":["蜂蜜罐",0,[20]],"cheese18":["起司輪",0,[20]],"jelly18":["搖晃的果凍",0,[20]],"bell18":["金色餐鈴",7,[20]],"pep18":["胡椒研磨罐",1,[20]],"cloche18":["銀色圓頂餐蓋",1,[20]],"invit18":["蠟封邀請函",6,[20]],"wreath18":["編織麵包環",0,[20]],"snowshoe21":["雪鞋",2,[21]],"bells21":["雪橇鈴",7,[21]],"lantern21":["煤油提燈",1,[21,23]],"furhat21":["灰色護耳毛帽",2,[21]],"bone21":["狗狗骨頭玩具",7,[21]],"deertoy21":["木雕小馴鹿",4,[21]],"socks21":["北歐花紋毛線襪",2,[21]],"axe21":["伐木小斧",1,[21]],"basket21":["樺樹皮籃",1,[21]],"sausage21":["烤香腸串",0,[21]],"swan22":["冰雕小天鵝",4,[22]],"globe22":["雪花玻璃球",7,[22]],"skate22":["花式溜冰鞋",2,[22]],"sbclip22":["雪球夾",7,[22]],"cookie22":["雪花糖霜餅乾",0,[22]],"muffs22":["毛茸茸耳罩",2,[22]],"curl22":["冰壺",7,[22]],"chisel22":["雕冰鑿子",1,[22]],"chest22":["烤栗子紙袋",0,[22]],"cone22":["冰淇淋甜筒",0,[22]],"scope23":["天文望遠鏡",1,[23]],"plani23":["星座盤",6,[23]],"axe23":["冰斧",1,[23]],"rope23":["登山繩",1,[23]],"feather23":["雪鴞羽毛",3,[23]],"therm23":["保溫瓶",1,[23]],"anemo23":["風速計",1,[23]],"meteor23":["發光隕石",3,[23]],"cramp23":["冰爪",1,[23]],"mug23":["琺瑯露營杯",1,[23]],"ring":["紅白救生圈",1,[5]],"coconut":["椰子",0,[5]],"duck":["黃色小鴨",7,[5]]};
@@ -131,7 +134,7 @@ function makeC(k,opt={}){const T=DTIER[opt.tr||0],nT=T.n,r=REGOF(P[k].n),A=avail
  return {id:++G.seq,k,c:cat,w:Math.floor(R()*3),its,t:0,tr:opt.tr||0}}
 const trOf=c=>c.tr||0;
 /* 金色委託：比現在的階級高一階（到傳奇就維持傳奇），每種取那一階的最多數量 */
-const makeGold=()=>{const c=makeC('king',{any:1,tr:Math.min(G.pass+1,4),qmax:1});if(c)c.g=1;return c};
+const makeGold=()=>{const c=makeC('king',{any:1,tr:Math.min(tierNow()+1,4),qmax:1});if(c)c.g=1;return c};
 function newVisitors(){const E=shuf(eligible());G.vis=E.slice(0,6)}
 function refill(){
  const d=today(),w=weekOf();
@@ -139,7 +142,7 @@ function refill(){
  const newDay=G.day!==d;if(newDay)G.day=d; /* 2026-12-01f 使用者：每天限定次數 → 委託板只在換日時補滿 3 張，當天做完就沒有新的 */
  if(!G.gold&&G.goldDone!==w)G.gold=makeGold();
  const used=new Set(G.board.map(c=>c.k).concat(G.last?[G.last]:[]));let tries=0; /* 剛回報完的委託人這次先不要再來 */
- const cur=G.pass;
+ const cur=tierNow();
  if(newDay){ /* 升階之後：還沒收下、又比現在低的舊委託，只留 1 張低一階的，其他換成現在的難度（同一位委託人） */
   let low=0;G.board=G.board.map(c=>{if(c.t||trOf(c)>=cur)return c;if(trOf(c)===cur-1&&!low){low=1;return c}const n=makeC(c.k,{tr:cur});return n||c});}
  let low=G.board.filter(c=>trOf(c)<cur).length;
@@ -148,12 +151,12 @@ function refill(){
   const k=pick(cand),c=makeC(k,{tr});if(!c){used.add(k);continue}if(tr<cur)low++;G.board.push(c);used.add(k)}
  examCheck();save()}
 /* 升階：累計張數到這一大階的第Ⅲ小階門檻、而且還沒考過 → 老騎士出題（3 種各 7 個，不能換） */
-function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<3;j++){if(G.done>=RANKN[i][j]&&i<=G.pass){r=i;s=j}}return{r,s}}
+function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<NS;j++){if(G.done>=RANKN[i][j]&&i<=G.pass){r=i;s=j}}return{r,s}}
 /* 升大階：累計張數到下一大階的第Ⅰ小階門檻（15／45／95／175）、而且還沒考過 → 老騎士出題；考過才升上去 */
-function examCheck(){if(G.exam||G.pass>=4)return;if(G.done>=RANKN[G.pass+1][0]){const c=makeExam(G.pass);if(c)G.exam=c}}
+function examCheck(){if(G.exam||G.pass>=TOPR)return;if(G.done>=RANKN[G.pass+1][0]){const c=makeExam(G.pass);if(c)G.exam=c}}
 /* 2026-12-01i 使用者選：升階考試隨階段變難（種類和條件一起加）
    見習→正式 3 種×6；正式→資深 3 種×7、都是只在一關的東西；資深→菁英 4 種×7、來自 4 個不同關卡；菁英→傳奇 5 種×8、來自不同地區。湊不到條件時放寬。 */
-const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1}];
+const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1}]; /* 12-05g：第 5～9 次先沿用第 4 次（5 種×8、不同地區），之後再換找法 */
 /* 2026-12-05 使用者：升階委託改成每次換一種找法。第一次（見習→正式）＝剪影考（A 純黑剪影，3 種×6）：
    委託單、物件列都只看得到黑色剪影、名字是「？？？」，找到第一個才變彩色、出現名字。卡住可以問貓頭鷹，一天一次：
    第 1 次＝剪影看得到裡面的線條（c.hl=1），第 2 次＝名字的第一個字（c.hl=2）。委託 {sil:1,hl,hd}。
@@ -434,8 +437,8 @@ function titles(){const o=[];REGIONS.forEach((R_,i)=>[5,15,30].forEach((t,j)=>{i
  CAT.forEach((c,i)=>[5,15,30].forEach((t,j)=>{if(G.cat[i]>=t)o.push(c+['新手','達人','大師'][j])}));
  Object.keys(G.req).forEach(k=>{if(G.req[k]>=HEARTN[2]&&P[k])o.push(P[k].name+'的好朋友')});return o}
 
-function tabCard(){const {r,s}=rankOf(),top=r===4&&s===2;
- const tgt=top?null:s<2?RANKN[r][s+1]:RANKN[r+1][0],prev=RANKN[r][s],exam=!top&&s===2&&G.done>=tgt;
+function tabCard(){const {r,s}=rankOf(),top=r===TOPR&&s===NS-1;
+ const tgt=top?null:s<NS-1?RANKN[r][s+1]:RANKN[r+1][0],prev=RANKN[r][s],exam=!top&&s===NS-1&&G.done>=tgt;
  const pc=top||exam?100:Math.max(0,Math.min(100,Math.round((G.done-prev)/Math.max(1,tgt-prev)*100)));
  /* 2026-12-01g 使用者：不寫累積幾張、還差幾張，進度條旁邊只顯示「已完成／升階目標」 */
  const num=top?`${G.done}`:`${Math.min(G.done,tgt)}/${tgt}`;
@@ -446,7 +449,7 @@ function tabCard(){const {r,s}=rankOf(),top=r===4&&s===2;
   <div class="gBarRow"><div class="gBar"><i style="width:${pc}%"></i></div><b>${num}</b></div>
   <div class="gH3">集點卡</div><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i===G.stamps-1&&popStamp?' pop':''}">${i<G.stamps?seal(G.crown[i],''):''}</div>`).join('')}</div>
   <div class="gNote" style="margin-top:6px">完成一張委託蓋一格（金色委託蓋兩格）．漏掉幾天也不會歸零</div></div>
-  ${G.exam?'':`<div class="gCard"><div class="gReq">${av('knight')}<div><b>老騎士公會長</b><small>公會長</small></div></div><p class="gSay"><em>「${esc(G.pass>=4?'傳說冒險者！⋯⋯你的名字比我的還大了，我不服氣。':KNIGHTSAY[(G.done+new Date().getDate())%KNIGHTSAY.length])}」</em></p></div>`}`}
+  ${G.exam?'':`<div class="gCard"><div class="gReq">${av('knight')}<div><b>老騎士公會長</b><small>公會長</small></div></div><p class="gSay"><em>「${esc(G.pass>=TOPR?'巔峰冒險者！⋯⋯你的名字比我的還大了，我不服氣。':KNIGHTSAY[(G.done+new Date().getDate())%KNIGHTSAY.length])}」</em></p></div>`}`}
 /* 老騎士平常只說勉勵的話（使用者：不透露還差幾張才出升階委託） */
 const KNIGHTSAY=['慢慢來，好的冒險者都是一張一張委託磨出來的。','多幫幫鎮上的人，時候到了，我自然會來找你。','眼睛放亮一點！⋯⋯我是說找東西，不是說我的頭髮。','我年輕時一天跑十個地方，現在跑一個就要喝三杯茶。','遇到貓記得繞路。這是公會長給你最重要的忠告。'];
 
@@ -478,13 +481,13 @@ function pop(html,onClose){const d=document.createElement('div');d.className='gP
 const tone=(...a)=>{try{H.tone&&H.tone(...a)}catch(_){}};
 
 /* ================= 升級、升階、徽章、好感、集點卡的動畫（2026-12-01h 使用者選：升級＝印章蓋上去、升階＝老騎士頒發大徽章；徽章升級、新的一顆心、集點卡集滿也要有） ================= */
-const RCOL=['#9aa3b2','#7d95c0','#5fae9c','#c9483a','#e0b44a'];
+const RCOL=['#9aa3b2','#8fb0d8','#7d95c0','#5fae9c','#4f8f6e','#c9483a','#9b6bb8','#5b4a8a','#e0b44a','#d98a2b'];
 const medal=(r,sz)=>`<svg width="${sz}" height="${sz*1.25}" viewBox="-50 -52 100 125"><g stroke="#33415e" stroke-width="2.5" stroke-linejoin="round">
  <path d="M-26,30 L-36,70 L-20,62 L-12,74 L-4,36Z" fill="#c9483a"/><path d="M26,30 L36,70 L20,62 L12,74 L4,36Z" fill="#c9483a"/>
  ${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,b=a+Math.PI/16;return `<path d="M0,0 L${(46*Math.cos(a)).toFixed(1)},${(46*Math.sin(a)).toFixed(1)} L${(40*Math.cos(b)).toFixed(1)},${(40*Math.sin(b)).toFixed(1)}Z" fill="${RCOL[r]}" stroke="none"/>`}).join('')}
  <circle r="40" fill="${RCOL[r]}"/><circle r="31" fill="#fbf3e0"/><circle r="31" fill="none" stroke="${RCOL[r]}" stroke-width="3" opacity=".5"/>
  <path d="M0,-24 L6,0 L0,24 L-6,0Z" fill="#c9483a" stroke-width="1.8"/><path d="M-24,0 L0,6 L24,0 L0,-6Z" fill="#33415e" stroke-width="1.8"/><circle r="4" fill="#f5c842" stroke-width="1.5"/>
- ${Array.from({length:r+1},(_,i)=>`<path d="M${(i-r/2)*11},-44 l2.5,5 5.5,.8 -4,3.9 1,5.5 -5,-2.6 -5,2.6 1,-5.5 -4,-3.9 5.5,-.8Z" transform="translate(0,-6)" fill="#f5c842" stroke-width="1.4"/>`).join('')}</g></svg>`;
+ ${Array.from({length:r+1},(_,i)=>`<path d="M0,0 l2.5,5 5.5,.8 -4,3.9 1,5.5 -5,-2.6 -5,2.6 1,-5.5 -4,-3.9 5.5,-.8Z" transform="translate(${((i-r/2)*Math.min(11,92/(r+1))).toFixed(1)},${r>4?-48:-50}) scale(${r>4?.6:1})" fill="#f5c842" stroke-width="${r>4?2:1.4}"/>`).join('')}</g></svg>`;
 const confetti=(n)=>{const C=['#d77b6e','#f5c842','#7d95c0','#5fae9c','#e98aa0','#fbf3e0'];let h='';for(let i=0;i<n;i++){const x=Math.random()*100,d=(Math.random()*1.2).toFixed(2),t=(1.8+Math.random()*1.6).toFixed(2),w=5+Math.random()*6,rt=Math.floor(Math.random()*720-360);
  h+=`<i style="left:${x.toFixed(1)}%;width:${w.toFixed(1)}px;height:${(w*1.6).toFixed(1)}px;background:${C[i%C.length]};animation-delay:${d}s;animation-duration:${t}s;--rt:${rt}deg"></i>`}return `<div class="gConf">${h}</div>`};
 /* 一個接一個播；每一段點一下（或時間到）就換下一段 */
@@ -492,7 +495,7 @@ function fxRun(list,done){const step=()=>{const f=list.shift();if(!f){done&&done
 function fxLayer(html,cls,ms,next){const d=document.createElement('div');d.className='gFx '+(cls||'');d.innerHTML=html;ov.querySelector('.gw').appendChild(d);let gone=0;
  const go=()=>{if(gone)return;gone=1;d.classList.add('out');setTimeout(()=>{d.remove();next()},350)};setTimeout(()=>d.onclick=go,700);if(ms)setTimeout(go,ms);return d}
 const bell=()=>{tone(784,.9,'sine',.07);tone(1568,.7,'sine',.025);tone(1175,.9,'sine',.05,.35);tone(2350,.6,'sine',.02,.35);tone(1568,1.2,'sine',.06,.7)};
-const fxSub=(r,s)=>next=>{fxLayer(`<div class="gFxCard"><div class="gFxCompass">${compass(64)}</div><div class="gFxRank">${RANKS[r]}冒險者</div><div class="gFxStamp">${['I','II','III'][s]}</div><div class="gFxSub">升級了！</div></div>${confetti(36)}<div class="gFxTap">點一下繼續</div>`,'fxSub',0,next);
+const fxSub=(r,s)=>next=>{fxLayer(`<div class="gFxCard"><div class="gFxCompass">${compass(64)}</div><div class="gFxRank">${RANKS[r]}冒險者</div><div class="gFxStamp">${['I','II','III','IV','V'][s]}</div><div class="gFxSub">升級了！</div></div>${confetti(36)}<div class="gFxTap">點一下繼續</div>`,'fxSub',0,next);
  setTimeout(()=>{tone(150,.12,'square',.08);tone(110,.18,'triangle',.08,.02)},520);setTimeout(()=>{tone(659,.1,'triangle',.06);tone(880,.16,'triangle',.06,.1)},650)};
 const fxRank=(r)=>next=>{fxLayer(`<div class="gRays"></div><div class="gFxBig">${medal(r,150)}</div><div class="gFxTitle">${RANKS[r]}冒險者</div>
  <div class="gFxKnight">${av('knight',52)}<p>「好！從今天起，你就是${RANKS[r]}冒險者！⋯⋯快走，那隻貓又來了。」</p></div>${confetti(70)}<div class="gFxTap">點一下繼續</div>`,'fxRank',0,next);
@@ -506,7 +509,7 @@ function finish(c){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
  const r0=rankOf(),tier=n=>n>=30?3:n>=15?2:n>=5?1:0,rr=REGOF(p.n),rt0=tier(G.reg[rr]),ct0=c.c>=0?tier(G.cat[c.c]):0;
  const before=G.req[c.k]||0,hb=HEARTN.filter(t=>before>=t).length;
  /* 2026-12-04 使用者：升階委託還沒考過時，張數停在下一階的門檻（地區、專長、好感、集點卡照算） */
- const cap=G.pass<4?RANKN[G.pass+1][0]:Infinity;G.done=Math.max(G.done,Math.min(G.done+w,cap));G.req[c.k]=before+1;const ha=HEARTN.filter(t=>G.req[c.k]>=t).length;
+ const cap=G.pass<TOPR?RANKN[G.pass+1][0]:Infinity;G.done=Math.max(G.done,Math.min(G.done+w,cap));G.req[c.k]=before+1;const ha=HEARTN.filter(t=>G.req[c.k]>=t).length;
  if(c.c>=0)G.cat[c.c]++;G.reg[rr]++;
  /* 2026-12-04 使用者：金色委託的章是金色王冠章（G.crown 記集點卡上哪幾格是王冠） */
  let full=0,fullCr=null;const shown=[];for(let i=0;i<w;i++){G.crown[G.stamps]=kd==='gold'?1:0;G.stamps++;shown.push(G.stamps-1);if(G.stamps>=10){fullCr=G.crown.slice(0,10);G.stamps=0;G.crown=[];G.cards++;full=1}}
