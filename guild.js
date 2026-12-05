@@ -153,14 +153,32 @@ function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<3;j++
 function examCheck(){if(G.exam||G.pass>=4)return;if(G.done>=RANKN[G.pass+1][0]){const c=makeExam(G.pass);if(c)G.exam=c}}
 /* 2026-12-01i 使用者選：升階考試隨階段變難（種類和條件一起加）
    見習→正式 3 種×6；正式→資深 3 種×7、都是只在一關的東西；資深→菁英 4 種×7、來自 4 個不同關卡；菁英→傳奇 5 種×8、來自不同地區。湊不到條件時放寬。 */
-const EXAMSET=[{n:3,q:6},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1}];
-function makeExam(p){const E=EXAMSET[p],B=busy(),opn=id=>{const L=ITEMS[id][2].filter(n=>H.LEVELS[n]&&open_(n));return L.length?L:ITEMS[id][2]};
- let A=avail().filter(id=>!B.has(id));if(E.one){const A1=A.filter(id=>ITEMS[id][2].length===1);if(A1.length>=E.n)A=A1}
+const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1}];
+/* 2026-12-05 使用者：升階委託改成每次換一種找法。第一次（見習→正式）＝剪影考（A 純黑剪影，3 種×6）：
+   委託單、物件列都只看得到黑色剪影、名字是「？？？」，找到第一個才變彩色、出現名字。卡住可以問貓頭鷹，一天一次：
+   第 1 次＝剪影看得到裡面的線條（c.hl=1），第 2 次＝名字的第一個字（c.hl=2）。委託 {sil:1,hl,hd}。
+   SILNO＝剪影看不出是什麼的東西（圓的、方的一團；2026-12-05 量每個物件剪影佔外框的比例 ≥0.78，再加上看了剪影表挑的圓東西）。新關卡的物件如果是圓的、方的，要加進來。 */
+const SILNO=new Set(['warmer902','invit18','letter','eye13','towel14','sk_jubako','papyrus13','sk_goshuin','sun14','map15','tub','therm23','carpet11','waterskin12','scroll','mask','globe22','gaunt17','flip14','cat26','sk_milk','sk_daruma','shield17','mug23','drum11','chest16','basket21','sk_onigawara','cheese18','cage18c','sk_towel','curl22','sk_shogi','sk_omamori','meteor23','tmap16','sk_manju','rope23','plani23','mizu24','egg','coin','coconut','amphora','sk_maneki','sk_kingyo','nautilus16','geode15','ben25','key26',
+ 'compass','pomegranate11','nazar11','ring','sk_temari','pearl','oillamp16','coin16','sk_sakuramochi','soro25','shard13','suzuri25','tome19','rin25','smoke24']);
+const silOK=id=>!SILNO.has(id)&&!!(H.ART&&H.ART[id]);
+function makeExam(p){const E={...EXAMSET[p]},B=busy(),opn=id=>{const L=ITEMS[id][2].filter(n=>H.LEVELS[n]&&open_(n));return L.length?L:ITEMS[id][2]};
+ let A=avail().filter(id=>!B.has(id));if(E.sil){const A1=A.filter(silOK);if(A1.length>=E.n)A=A1;else E.sil=0}if(E.one){const A1=A.filter(id=>ITEMS[id][2].length===1);if(A1.length>=E.n)A=A1}
  if(A.length<E.n)return null;const sh=shuf(A),ch=[];
  const key=id=>E.rg?[REGOF(ITEMS[id][2][0])]:opn(id);
- for(const id of sh){if(ch.length>=E.n)break;if(E.lv||E.rg){const k=key(id);if(ch.some(c=>key(c).some(x=>k.includes(x))))continue}ch.push(id)}
+ const nm=id=>ITEMS[id][0]; /* 剪影考：名字一樣的（例：好幾關都有的放大鏡）、同一類的盡量不要一起出，剪影才分得開 */
+ if(E.sil){for(const id of sh){if(ch.length>=E.n)break;if(ch.some(c=>nm(c)===nm(id)||ITEMS[c][1]===ITEMS[id][1]))continue;ch.push(id)}}
+ for(const id of sh){if(ch.length>=E.n)break;if(E.lv||E.rg){const k=key(id);if(ch.some(c=>key(c).some(x=>k.includes(x))))continue}if(!ch.includes(id)&&!(E.sil&&ch.some(c=>nm(c)===nm(id))))ch.push(id)}
  for(const id of sh){if(ch.length>=E.n)break;if(!ch.includes(id))ch.push(id)}
- return {id:++G.seq,k:'knight',c:-1,w:0,its:ch.map(id=>[id,E.q,0]),t:0,x:1}}
+ const c={id:++G.seq,k:'knight',c:-1,w:0,its:ch.map(id=>[id,E.q,0]),t:0,x:1};if(E.sil){c.sil=1;c.hl=0;c.hd=''}return c}
+/* 剪影考：這個東西現在要不要畫成剪影（0＝不用、1＝純黑、2＝看得到線條）、名字要怎麼寫 */
+const silC=id=>onBoard().find(c=>c.sil&&c.its.some(x=>x[0]===id&&x[2]<1));
+const silLv=id=>{const c=silC(id);return c?(c.hl>=1?2:1):0};
+/* 2026-12-05b 使用者：提示要等——收下後第 4 天才可以問線條、第 7 天才可以問第一個字（c.td＝收下那天）；一樣要自己去問貓頭鷹 */
+const SILDAY=[4,7];
+const dnum=d=>{const [y,m,dd]=String(d).split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/864e5)};
+const silDay=c=>{if(!c.td){c.td=today();save()}return dnum(today())-dnum(c.td)+1}; /* 收下那天＝第 1 天 */
+const silHintUI=c=>{if(c.hl>=2)return '';const need=SILDAY[c.hl||0];return silDay(c)>=need?`<button class="gBtn tiny" data-silhint="${c.id}">問問貓頭鷹</button>`:`<span class="gNote gSilHint">卡住了？第 ${need} 天可以問貓頭鷹（今天第 ${silDay(c)} 天）</span>`};
+const silName=(id,name)=>{const c=silC(id);if(!c)return name;const n=String(name||ITEMS[id][0]);return c.hl>=2?n[0]+'？'.repeat(Math.max(1,n.length-1)):'？？？'};
 
 /* ================= 委託模式（core.js GHOOK） ================= */
 const taken=()=>onBoard().filter(c=>c.t);
@@ -188,9 +206,11 @@ H.GHOOK.gone=(n,it)=>{const F=(plDay().F[n])||[];return F.some(p=>Math.abs(p[0]-
 H.GHOOK.hints=()=>G.found||!H.guildOn()?[]:['聽說小鎮東邊小路轉角那座藍屋頂的石頭塔樓，開了一間冒險者公會！','冒險者公會的接待姊姊就站在小鎮東邊那座塔樓門口，說鎮上好多人都有事想拜託冒險者呢。','你去過冒險者公會了嗎？就在小鎮東邊、羊圈前面那座塔樓。'];
 H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.max(0,q-h)};H.GHOOK.counts=()=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{h+=Math.min(x[2],x[1]);q+=x[1]}));return[h,q]};H.GHOOK.allDone=()=>taken().length>0&&taken().every(fullC);
 H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
+ if(c.sil&&x[2]===1){const nm_=ITEMS[id]?ITEMS[id][0]:id;setTimeout(()=>H.toast(`原來是「${nm_}」！`,2200),350);try{H.updateCounts()}catch(_){}}
  if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
 H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};
-H.GHOOK.tip=t=>{const [h,q]=tally(t.id);return h>=q?`${t.name}：委託要的都湊齊了 ✓`:`${t.name}：委託找到 ${h} / ${q}`};
+H.GHOOK.tip=t=>{const [h,q]=tally(t.id),nm_=silName(t.id,t.name);return h>=q?`${nm_}：委託要的都湊齊了 ✓`:`${nm_}：委託找到 ${h} / ${q}`};
+H.GHOOK.sil=id=>{try{return silLv(id)}catch(_){return 0}};H.GHOOK.name=(id,name)=>{try{return silName(id,name)}catch(_){return name}}; /* 剪影考：core.js 物件列、開始畫面用 */
 H.GHOOK.startNote=(n,on)=>{if(!G.mode||!H.guildOn()||n<1||n>99)return '';return on?'📜 <b>委託中</b>：找到的東西會交給委託人，這一局不算星星。':'📜 <b>委託中</b>：這裡好像沒有委託要的東西，照平常探險吧。'};
 H.GHOOK.done=()=>{const all=taken().length&&taken().every(fullC);pill();
  setTimeout(()=>{const d=document.createElement('div');d.className='overlay';d.id='gDoneOv';
@@ -372,6 +392,12 @@ body.gmode #restartBtn{display:none!important}
 #hud .fstat span{white-space:nowrap}
 #chips .chip .dots.many{gap:1.5px;flex-wrap:wrap;justify-content:center;max-width:56px}#chips .chip .dots.many i{width:5.5px;height:5.5px;border-width:1.2px}
 #chips .chip .gsum{display:block;font-size:10.5px;line-height:1;color:#8a2f25;margin-top:2px}
+.sil1 svg *{fill:#2b2420!important;stroke:#2b2420!important}
+.sil2 svg *{fill:#3a3346!important;stroke:#fff!important}
+#guildOv .gSilNote{margin:-2px 0 8px;font-size:13.5px;color:#4d6390}
+#guildOv .gSilHint{font-size:13px}
+@keyframes silRev{0%{transform:scale(1)}40%{transform:scale(1.35);filter:brightness(1.6)}100%{transform:scale(1)}}
+#chips .chip .ic.silRev{animation:silRev .7s ease-out}
 `;document.head.appendChild(css);
 
 /* ================= 畫面 ================= */
@@ -390,9 +416,11 @@ function scroll(c){const p=P[c.k],kd=kindOf(c),full=c.t&&fullC(c);
  return `<div class="gScroll ${kd==='b'?'':kd}">${tag}
  <div class="gReq">${av(c.k)}<div><b>${esc(p.name)}</b><small>${sub}</small></div></div>
  <p class="gSay"><em>「${esc(p.say)}」</em>${esc(why)}</p>
- <div class="gItems">${c.its.map(([id,q,h])=>`<span class="gIt${c.t&&h>=q?' ok':''}">${ico(id)}${esc(ITEMS[id][0])} <b>×${q}</b>${c.t?`<span class="gp">${Math.min(h,q)}/${q}</span>`:''}</span>`).join('')}</div>
+ ${c.sil?`<p class="gSilNote">這次只看得到影子！找到第一個，就知道是什麼了。</p>`:''}
+ <div class="gItems">${c.its.map(([id,q,h])=>`<span class="gIt${c.t&&h>=q?' ok':''}${c.sil&&h<1?(c.hl>=1?' sil2':' sil1'):''}">${ico(id)}${esc(c.sil&&h<1?silName(id):ITEMS[id][0])} <b>×${q}</b>${c.t?`<span class="gp">${Math.min(h,q)}/${q}</span>`:''}</span>`).join('')}</div>
  <div class="gAct">${!c.t?`<button class="gBtn pri" data-take="${c.id}">收下委託單</button>`:full?`<button class="gBtn pri" data-done="${c.id}">回報完成</button>`:`<span class="gNote">已收下．翻翻收集冊，想想哪裡找得到</span>`}
- ${c.t&&!full&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-fake="${c.id}">🧪 直接找齊</button>`:''}</div>
+ ${c.t&&!full&&c.sil&&c.its.some(x=>x[2]<1)?silHintUI(c):''}
+ ${c.t&&!full&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-fake="${c.id}">🧪 直接找齊</button>`:''}${c.sil&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-silreset="${c.id}">🧪 提示重來</button><button class="gBtn tiny" data-silday="${c.id}">🧪 往前 3 天</button>`:''}</div>
  ${seal(kd==='gold')}</div>`}
 
 function tabBoard(){const L=[G.exam,...G.board,G.gold].filter(Boolean);
@@ -504,8 +532,12 @@ ov.onclick=e=>{const t=e.target.closest('button,[data-owl]');if(!t||t.closest('.
  if(ds.tab!=null){tab=+ds.tab;render();return}
  if(ds.col){const c=document.getElementById('colBtn');if(c)c.click();return}
  if(ds.owl){owlI++;render();tone(520,.07,'sine',.05);tone(440,.09,'sine',.05,.08);return}
- if(ds.take){const c=findC(ds.take);if(!c)return;c.t=1;save();tone(660,.08,'triangle',.05);render();H.toast('📜 收下委託單了！',1400);return}
+ if(ds.take){const c=findC(ds.take);if(!c)return;c.t=1;if(c.sil)c.td=today();save();tone(660,.08,'triangle',.05);render();H.toast('📜 收下委託單了！',1400);return}
  if(ds.tomorrow){G.day='';G.swap='';refill();render();return}
+ if(ds.silhint){const c=findC(ds.silhint);if(!c||c.hl>=2||silDay(c)<SILDAY[c.hl||0])return;c.hl=(c.hl||0)+1;c.hd=today();save();tone(520,.07,'sine',.05);tone(660,.09,'sine',.05,.08);render();
+  H.toast(c.hl===1?'咕咕：「我把燈拿近一點⋯⋯影子裡的線條看得到了嗎？」':'嚕嚕：「名字的第一個字，我幫你寫上去了。（推眼鏡）」',3200);return}
+ if(ds.silday){const c=findC(ds.silday);if(c){silDay(c);const d=new Date(Date.UTC(...c.td.split('-').map((v,i)=>i===1?v-1:+v))-3*864e5);c.td=d.toISOString().slice(0,10);save();render()}return}
+ if(ds.silreset){const c=findC(ds.silreset);if(c){c.hl=0;c.hd='';c.td=today();c.its.forEach(x=>x[2]=0);save();render()}return}
  if(ds.fake){const c=findC(ds.fake);if(c){c.its.forEach(x=>x[2]=x[1]);save();render()}return}
  if(ds.depart){G.mode=1;save();pill();close();setTimeout(()=>H.openMap(),200);H.toast('🧭 委託模式開始！挑一個地方出發吧',2200);return}
  if(ds.swap){const L=G.board.filter(c=>!c.t);if(!L.length||G.swap===today())return;

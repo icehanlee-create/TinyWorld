@@ -550,7 +550,8 @@ function iconVB(id){if(ICONVB[id])return ICONVB[id];let vb='-21 -21 42 42';
 const icon=id=>`<svg viewBox="${iconVB(id)}"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ART[id]}</g></svg>`;
 const leftOf=id=>items.filter(it=>!it.found&&(!id||it.t.id===id)).length;
 function renderTray(){{const R=ROOMC();if(R&&R.tray){R.tray($('#chips'));return}} /* 室內小關卡：下方換成點單圖卡 */
- $('#chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t.id}" aria-label="${t.name}"><span class="ic">${icon(t.id)}<span class="ok">✓</span></span><span class="dots${PTD(t)>4?' many':''}">${'<i></i>'.repeat(PTD(t))}</span>${TYPES._g?'<span class="gsum"></span>':''}</button>`).join('');
+ const SL=id=>TYPES._g&&GHOOK.sil?GHOOK.sil(id):0,SN=(id,nm)=>TYPES._g&&GHOOK.name?GHOOK.name(id,nm):nm; /* 2026-12-05 剪影考：還沒找到第一個的東西畫成剪影、名字藏起來（guild.js） */
+ $('#chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t.id}" aria-label="${SN(t.id,t.name)}"><span class="ic${SL(t.id)?' sil'+SL(t.id):''}">${icon(t.id)}<span class="ok">✓</span></span><span class="dots${PTD(t)>4?' many':''}">${'<i></i>'.repeat(PTD(t))}</span>${TYPES._g?'<span class="gsum"></span>':''}</button>`).join('');
  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=TYPES.find(x=>x.id===b.dataset.t),n=leftOf(t.id);trayTip(b,TYPES._g&&GHOOK.tip?GHOOK.tip(t,n):SEC()?(n?`${t.name}：找到 ${PER()-n} / ${PER()}`:`${t.name}：找齊了 ✓`):n?`${t.name}：還有 ${n} 個`:`${t.name}：全部找到了 ✓`)})}
 /* 點下方列的物件：說明直接顯示在那個物件正上方，不跑到畫面最上面 */
 let trayTipT;function trayTip(chip,msg){const tray=$('#tray');let el=document.getElementById('trayTip');if(!el){el=document.createElement('div');el.id='trayTip';tray.appendChild(el)}
@@ -560,7 +561,8 @@ let trayTipT;function trayTip(chip,msg){const tray=$('#tray');let el=document.ge
 function updateCounts(bump){{const R=ROOMC();if(R&&R.counts){R.counts(bump);return}} /* 室內小關卡：表頭顯示第幾杯 */
  let tot=TYPES.reduce((a,t)=>a+PT(t),0),got=tot-leftOf();if(TYPES._g&&GHOOK.counts){[got,tot]=GHOOK.counts();tot=Math.max(1,tot)} /* 委託模式：表頭顯示全部委託的合計，不透露這一關有幾個 */$('#foundN').textContent=got;$('#foundTxt').textContent=`${got} / ${tot}`;$('#trayProg').textContent=`${got}/${tot}`;
  const C=2*Math.PI*18;$('#ringArc').setAttribute('stroke-dasharray',`${f(C*got/tot)} ${f(C)}`);
- TYPES.forEach(t=>{const n=TYPES._g&&GHOOK.left?GHOOK.left(t.id):leftOf(t.id),c=$(`.chip[data-t="${t.id}"]`);if(!c)return;if(n===0&&!c.classList.contains('done'))$('#chips').appendChild(c);c.classList.toggle('done',n===0);c.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<PTD(t)-n));if(TYPES._g&&GHOOK.chip){const g_=c.querySelector('.gsum');if(g_)g_.textContent=GHOOK.chip(t)}});
+ TYPES.forEach(t=>{const n=TYPES._g&&GHOOK.left?GHOOK.left(t.id):leftOf(t.id),c=$(`.chip[data-t="${t.id}"]`);if(!c)return;if(n===0&&!c.classList.contains('done'))$('#chips').appendChild(c);c.classList.toggle('done',n===0);c.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<PTD(t)-n));if(TYPES._g&&GHOOK.chip){const g_=c.querySelector('.gsum');if(g_)g_.textContent=GHOOK.chip(t)}
+  if(TYPES._g&&GHOOK.sil){const ic=c.querySelector('.ic'),lv=GHOOK.sil(t.id),was=ic.classList.contains('sil1')||ic.classList.contains('sil2');ic.classList.toggle('sil1',lv===1);ic.classList.toggle('sil2',lv===2);if(was&&!lv){ic.classList.remove('silRev');void ic.offsetWidth;ic.classList.add('silRev')}c.setAttribute('aria-label',GHOOK.name?GHOOK.name(t.id,t.name):t.name)}});
  if(bump){const c=$(`.chip[data-t="${bump}"]`);if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');if(!c.classList.contains('done'))c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}}}
 
 /* ================= game ================= */
@@ -620,7 +622,7 @@ let howOrig=null,ruleOrig=null;
 function renderStart(){const L=LEVELS[level];{const hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=`這一關要找的 ${TYPES.length} 樣東西`;hd.querySelector('span').textContent=TYPES._g?'📜 委託模式（不算星星）':`每樣 ${L.per||4} 個`}
   const how=document.querySelector('#startOv .how'),rule=document.querySelector('#startOv .rule');if(howOrig===null){howOrig=how.innerHTML;ruleOrig=rule.innerHTML}
   const SX=L.secret&&SECRETS[level];how.innerHTML=SX&&SX.how?SX.how:howOrig;rule.innerHTML=SX&&SX.rule?SX.rule:ruleOrig;$('#startBtn').textContent=SX?'開始探險':'開始尋找'}$('#startTitle').textContent=L.title;$('#startDesc').innerHTML=borrowed.length?`這次<b>${borrowed.map(t=>t.short).join('、')}</b>也跑來這裡了！`:'';
- $('#startGrid').innerHTML=TYPES.map(t=>`<div><span class="t">${icon(t.id)}</span>${t.short}</div>`).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
+ $('#startGrid').innerHTML=TYPES.map(t=>{const lv=TYPES._g&&GHOOK.sil?GHOOK.sil(t.id):0;return `<div><span class="t${lv?' sil'+lv:''}">${icon(t.id)}</span>${lv&&GHOOK.name?GHOOK.name(t.id,t.short):t.short}</div>`}).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
  {const R=ROOMC();if(R&&R.startInfo){const I=R.startInfo(),hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=I.b;hd.querySelector('span').textContent=I.span}$('#startGrid').innerHTML=I.grid}} /* 室內小關卡：開始畫面列這一局的材料 */
  let best=null;try{best=parseFloat(localStorage.getItem('townhunt-best-L'+level))}catch(_){}$('#startBest').textContent=best?`這一關最佳紀錄 ${Math.floor(best/60)}:${String(Math.floor(best%60)).padStart(2,'0')}`:''}
 /* ---- exploration fog ---- */
@@ -1332,6 +1334,12 @@ function cloudPanel(){const link=CLD.code?location.origin+location.pathname+'?mo
  ov.querySelector('#cPing').onclick=()=>{if(!CLOUD_URL){msg('還沒設定網址');return}msg('連線中⋯');fetch(CLOUD_URL+'?act=ping').then(r=>r.json()).then(j=>msg(j&&j.ok?'✅ 連得上（後端版本 '+j.ver+'）':'❌ 回應不對')).catch(e=>msg('❌ 連不上：'+e))};
  ov.querySelector('#cUp').onclick=()=>{const v=ov.querySelector('#cName').value.replace(/[<>=\u0000-\u001f]/g,'').trim().slice(0,12);if(!v){msg('先填名字');return}CLD.name=v;if(!CLD.code)CLD.code=cloudCode();saveCLD();msg('上傳中⋯');cloudSync(true,j=>{if(j&&j.ok){msg('✅ 上傳好了，去試算表看看');setTimeout(cloudPanel,1200)}else msg('❌ 沒成功：'+((j&&j.err)||''))},1)}}
 {const a=document.getElementById('tGiver');if(a){const b=document.createElement('button');b.id='tCloud';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 雲端存檔（代碼、搬家連結）</span>';b.onclick=()=>{closeMenu();cloudPanel()};a.parentNode.insertBefore(b,a)}}
+/* 2026-12-05 使用者：測試模式多一顆「直接完成前 20 關」（每關記 3 星、找路關卡記成已發現、坐過過場、物件收進收集冊）→ 公會、第 21 關以後馬上可以測 */
+{const a=document.getElementById('tGiver');if(a){const b=document.createElement('button');b.id='tDone20';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 直接完成前 20 關</span>';
+ b.onclick=()=>{closeMenu();toast('🧪 處理中⋯',1200);ensureUpTo(20,()=>{for(let n=1;n<=20;n++){const L_=LEVELS[n];if(!L_||L_.secret)continue;
+  try{if(!(bestOf(n)>0))localStorage.setItem('townhunt-best-L'+n,'300');if(starsOf(n)<3)localStorage.setItem('townhunt-stars-L'+n,'3')}catch(_){}
+  if(L_.find){if(!prog.found.includes(n))prog.found.push(n)}else prog.unlocked=Math.max(prog.unlocked,n);rodeAdd(n);(L_.types||[]).forEach(t=>{try{colAdd(t.id)}catch(_){}})}
+  saveProg();try{renderMap()}catch(_){}toast(first20()?'🧪 前 20 關都完成了（3 星），公會和第 21 關以後都開了':'🧪 有關卡沒有完成，請看 Console',2800)})};a.parentNode.insertBefore(b,a)}}
 function cloudAfterWin(ns){if(CLEV){CLEV.st=ns||0;logPush(CLEV);CLEV=null}cloudSync(true);setTimeout(cloudAsk,1900)}
 /* ================= boot（index.html 載入 core.js、art.js、levels.js 之後呼叫） ================= */
 function boot(){
