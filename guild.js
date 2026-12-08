@@ -29,6 +29,34 @@ const RANKS=['見習','正式','熟練','資深','專家','菁英','大師','宗
 const RANKN=[[0,1,3,6,10],[15,21,27,33,39],[45,55,65,75,85],[95,110,125,140,155],[170,190,210,230,250],[270,295,320,345,370],[395,425,455,485,515],[545,580,615,650,685],[720,760,800,840,880],[920,960,1005,1050,1095]];
 const TIER=[0,1,2,3,4,4,4,4,4,4],tierNow=()=>TIER[Math.min(G.pass,TOPR)];
 const EXAMLINE=['想升正式？先證明你分得清松果和石頭！','熟練冒險者要有耐心，這次的東西藏得比較深。','資深的眼睛要像老鷹⋯⋯不是像貓，我怕貓。','專家可不是叫好玩的，這次的東西散得很遠。','菁英冒險者，要跑遍每個地區才算數。','大師的考題，連我年輕時都考了兩次。','宗師⋯⋯這兩個字我自己都還沒拿到呢。','傳奇冒險者要讓吟遊詩人有東西可以唱。','最後一題了。完成它，你的名字就會刻在公會的牆上——在我旁邊，字要比我小一點。'];
+/* 2026-12-08c 老騎士新台詞：配合每次考試的新找法，考卷真的是新找法（剪影、謎語⋯）才用；還沒上線的找法、已經發出去的舊考卷用 EXAMLINE */
+const EXAMNEW=['想升正式？先證明你看影子也認得出東西！','熟練冒險者要會動腦。東西叫什麼？自己猜。','資深的眼睛要像老鷹⋯⋯不是像貓，我怕貓。小心假貨！','專家得學會聽故事。我只講一次——好吧，忘了可以再看。','影子歪了？不是我畫歪的，是那天的太陽喝醉了。','大師的謎語，連出題的我都要看答案。','這批假貨做得太好，我花了三個月薪水才發現。','傳奇的路很長。我的回憶也是，請坐好。','最後一題了。完成它，你的名字就會刻在公會的牆上——在我旁邊，字要比我小一點。'];
+/* 謎語考（第 2 次，正式→熟練）：id → [第一句, 提示句（第 4 天）, 難謎語（第 6 次考試用，還沒做）] */
+const RIDDLE={
+ hourglass12:['肚子細細的，翻個身又重新上班','裡面的沙在幫你數時間','上面越窮，下面越富'],
+ sunflower:['脖子整天跟著太陽轉','黃花瓣圍著一張大圓臉','一輩子只追一個對象，晚上就低頭想他'],
+ snail:['出門從不鎖門，因為房子在背上','走過的路亮亮的','趕路趕了一整天，還在同一面牆上'],
+ umbrella:['晴天沒人理，下雨搶著要','撐開像一片大葉子','自己淋得濕答答，主人卻很滿意'],
+ anchor:['一下水就不想走','船要休息全靠它','越沉得住氣，大家越放心'],
+ hermit:['房子是撿來的，長大就搬家','走路橫橫的，背著貝殼','一生搬好幾次家，從來不付房租'],
+ spyglass:['閉一隻眼，遠的就變近的','拉長長，船長最愛','不用走一步，就能先到對岸看看'],
+ bottle:['沒有郵票，靠海浪送','住在玻璃裡的一封話','寄的人不知道寄給誰'],
+ carrot:['身體躲土裡，頭髮露外面','兔子看到會眼睛發亮','被拔頭髮的時候，整個人都跟著出來'],
+ corn:['穿好幾層衣服，滿身都是牙','剝開是金黃色','牙齒多到數不清，卻從來不咬人'],
+ sk_orizuru:['有翅膀不會叫，一張紙變的','摺滿一千隻可以許願','先被折騰好幾次，才學會站著'],
+ sk_furin:['風一來就講話，風走了就安靜','掛在屋簷下叮叮響','看不見的客人一到，它就通報'],
+ sk_kazaguruma:['沒有腳，一直轉圈圈','拿著它跑會更開心','你越喘，它越高興'],
+ snowman:['最怕別人給他溫暖','身體圓圓兩三層','春天一到就不告而別，只留下帽子'],
+ mitten:['兩個好朋友，各住五位房客','冬天幫手取暖','少了另一半，這一半就常被冷落'],
+ scarf:['天一冷就抱住你的脖子','長長的，紅紅的','繞來繞去，只為了不讓風鑽進來'],
+ quill19:['以前會飛，現在會寫字','喝墨水才肯工作','離開翅膀以後，才開始會說故事'],
+ globe19:['整個世界轉一圈只要一秒','圓圓的，上面有海有陸','手指一點就出國，連行李都不用'],
+ watch19:['住在口袋裡，一直滴滴咕咕','打開蓋子看時間','有臉有手沒有腳，卻一直在走'],
+ key:['個子小，專門叫醒鎖住的門','亮晶晶的金色','只認得一位老朋友，轉一下就打招呼'],
+ letter:['肚子裡裝著不好意思說的話','封口有一顆心','嘴巴黏得緊緊的，撕破了才肯說'],
+ pinecone:['樹上掉下的小寶塔','松鼠的零食櫃','下雨把門關緊，天晴一扇扇打開'],
+ cactus11:['想抱它的人都後悔了','全身是刺，很耐渴','主人忘了澆水，它反而鬆一口氣'],
+ pumpkin:['本來是菜，被挖空後笑得很開心','肚子裡會發光','腦袋空空，眼睛卻很亮']};
 const HEARTN=[2,5,10];
 /* 物件：id → [名稱, 類別, [第幾關…]]（第 1～23 關的 12 種；12-01 從各關 types 整理） */
 const ITEMS={"hitai26":["護額",2,[26]],"ramen26":["拉麵",0,[26]],"tai26":["鯛魚燒",0,[26]],"cat26":["招財貓",5,[26]],"key26":["大門鑰匙",1,[26]],"nomi26":["石匠鑿子",1,[26]],"sensu26":["紅摺扇",2,[26]],"musubi26":["梅花繩結",2,[26]],"koma26":["陀螺",7,[26]],"chochin26":["小紅燈籠",1,[26]],"ken25":["忍者刀",1,[25]],"fude25":["毛筆",6,[25]],"suzuri25":["硯台",6,[25]],"soro25":["算盤",1,[25,26]],"maki25":["撒菱",1,[25]],"fuki25":["吹箭筒",1,[25]],"ha25":["變身葉子",3,[25]],"rin25":["訓練鈴鐺",7,[25]],"ben25":["竹皮便當",0,[25]],"fuda25":["畢業木牌",5,[25]],"shuri24":["手裡劍",5,[24,25]],"kunai24":["苦無",1,[24,26]],"scroll24":["忍術卷軸",6,[24,25]],"smoke24":["煙霧彈",5,[24]],"hook24":["鉤繩",1,[24]],"mizu24":["水蜘蛛",1,[24]],"kasa24":["斗笠",2,[24]],"tube24":["竹筒水壺",0,[24]],"oni24":["飯糰",0,[24]],"fue24":["竹笛",7,[24]],"hat":["紫色魔法帽",2,[1,17]],"key":["金鑰匙",5,[1,2,3,4,5,6]],"potion":["粉紅藥水",5,[1,17]],"fish":["藍色小魚",4,[1]],"mushroom":["紅點蘑菇",3,[1]],"cat":["黑貓",4,[1,2,3]],"pumpkin":["南瓜燈",7,[1,17]],"star":["笑臉星星",7,[1,2]],"letter":["愛心信封",6,[1,2,3]],"snail":["蝸牛",4,[1,2]],"cake":["草莓蛋糕",0,[1,17]],"umbrella":["綠雨傘",2,[1,2]],"carrot":["紅蘿蔔",0,[2]],"egg":["雞蛋",0,[2,3,15]],"corn":["玉米",0,[2]],"milk":["牛奶罐",0,[2]],"sunflower":["向日葵",3,[2]],"apple":["紅蘋果",0,[2]],"scarf":["紅圍巾",2,[3]],"mitten":["愛心毛線手套",2,[3,21]],"cocoa":["熱可可",0,[3,10,22]],"tub":["溫泉木桶",1,[3,15]],"skis":["紅色滑雪板",7,[3]],"pinecone":["松果",0,[3,4,10]],"beanie":["橘色毛線帽",2,[3]],"snowman":["戴帽小雪人",4,[3,21]],"coin":["古代金幣",5,[4]],"scarab":["金色聖甲蟲",4,[4]],"mask":["翡翠古代面具",5,[4]],"scroll":["藏寶圖卷軸",6,[4]],"magnifier":["放大鏡",1,[4]],"ruby":["紅寶石",5,[4]],"brush":["考古毛刷",1,[4]],"compass":["黃銅羅盤",1,[4,5,6,11,12,13]],"amphora":["古陶罐",5,[4,11,12,13]],"parrot":["藍色鸚鵡",4,[4]],"starfish":["橘色海星",3,[5,14]],"hermit":["寄居蟹",4,[5]],"bottle":["瓶中信",6,[5,16]],"anchor":["船錨",1,[5,16]],"pearl":["珍珠貝",3,[5,14]],"sailorhat":["水手帽",2,[5]],"spyglass":["單筒望遠鏡",1,[5]],"sk_dango":["三色糰子",0,[6,7,24]],"sk_wagasa":["油紙傘",2,[6,7]],"sk_kanzashi":["櫻花髮簪",2,[6]],"sk_jubako":["重箱便當",0,[6]],"sk_kitsune":["狐狸面具",2,[6]],"sk_chochin":["紙燈籠",7,[6]],"sk_sakuramochi":["櫻餅",0,[6]],"sk_matcha":["抹茶碗",1,[6]],"sk_temari":["手鞠球",7,[6]],"sk_orizuru":["紙鶴",7,[6]],"sk_maneki":["招財貓",4,[7,8]],"sk_furin":["風鈴",7,[7,8]],"sk_geta":["木屐",2,[7]],"sk_daruma":["達摩",5,[7]],"sk_manju":["溫泉饅頭",0,[7]],"sk_sensu":["折扇",2,[7]],"sk_towel":["溫泉手巾",2,[7]],"sk_kazaguruma":["紙風車",7,[7]],"sk_milk":["玻璃瓶牛奶",0,[7]],"sk_kingyo":["金魚水袋",4,[7]],"sk_omamori":["御守",5,[8,9]],"sk_ema":["繪馬",5,[8,9]],"sk_kagura":["神樂鈴",7,[8]],"sk_omikuji":["御神籤筒",6,[8]],"sk_hishaku":["手水勺",1,[8]],"sk_komainu":["狛犬小像",4,[8]],"sk_takekopter":["竹蜻蜓",7,[8,24]],"sk_shimenawa":["注連繩",5,[8]],"sk_shishi":["鹿威",7,[8]],"sk_goshuin":["御朱印帳",6,[8]],"sk_kabuto":["武士頭盔",2,[9]],"sk_shachi":["金鯱",5,[9]],"sk_kakejiku":["掛軸",6,[9]],"sk_shogi":["將棋棋子",7,[9]],"sk_kamonflag":["家紋旗",5,[9]],"sk_chagama":["鐵茶釜",1,[9]],"sk_tenshumodel":["天守閣模型",5,[9]],"sk_inkan":["印章",6,[9]],"sk_taiko":["陣太鼓",7,[9]],"sk_onigawara":["鬼瓦",5,[9]],"board902":["單板滑雪板",7,[10]],"brooch902":["雪花胸針",2,[10]],"goggles902":["滑雪護目鏡",2,[10]],"helmet902":["滑雪安全帽",2,[10]],"pass902":["滑雪票",1,[10]],"warmer902":["暖暖包",1,[10,23]],"fondue902":["起司火鍋",0,[10]],"antler902":["鹿角裝飾",3,[10]],"icicle902":["冰柱",3,[10]],"marsh902":["烤棉花糖",0,[10,22]],"teapot11":["銅茶壺",1,[11]],"lamp11":["魔法神燈",5,[11]],"dates11":["椰棗串",0,[11]],"pomegranate11":["石榴",0,[11]],"fennec11":["耳廓狐玩偶",4,[11]],"drum11":["手鼓",7,[11]],"nazar11":["藍眼護符",5,[11]],"sandbottle11":["彩沙瓶",7,[11]],"cactus11":["小仙人掌盆栽",3,[11]],"carpet11":["條紋地毯捲",2,[11]],"sandboard12":["滑沙板",7,[12]],"goggles12":["防沙護目鏡",2,[12]],"saddleblanket12":["駱駝織鞍毯",2,[12]],"waterskin12":["皮水袋",1,[12]],"bell12":["駱駝銅鈴",7,[12]],"flags12":["賽跑彩旗串",7,[12]],"hourglass12":["沙漏",1,[12]],"scarab12":["金色聖甲蟲",4,[12]],"palmfan12":["棕櫚葉扇",2,[12]],"telescope12":["黃銅望遠鏡",1,[12]],"brush13":["考古小刷子",1,[13]],"lens13":["放大鏡",1,[13]],"papyrus13":["莎草紙卷",6,[13]],"mask13":["法老黃金面具",5,[13]],"eye13":["荷魯斯之眼石板",5,[13]],"catstat13":["貓神小雕像",4,[13]],"ankh13":["安卡符號",5,[13]],"collar13":["青金石項圈",2,[13]],"mummy13":["小木乃伊玩偶",4,[13]],"shard13":["象形文字陶片",5,[13]],"mask14":["浮潛面鏡",1,[14]],"buoy14":["紅白浮球",7,[14]],"deer14":["梅花鹿玩偶",4,[14]],"towel14":["條紋浴巾捲",2,[14]],"turtle14":["海龜吊飾",4,[14]],"coral14":["大香菇珊瑚模型",7,[14]],"chime14":["貝殼風鈴",7,[14]],"flip14":["夾腳拖",2,[14]],"lhmodel14":["燈塔模型",7,[14]],"sun14":["防曬乳",1,[14]],"headlamp15":["礦工頭燈",1,[15]],"sulfur15":["硫磺結晶",3,[15]],"geode15":["紫水晶晶洞",3,[15]],"thermo15":["溫度計",1,[15]],"bat15":["倒掛小蝙蝠玩偶",4,[15]],"cart15":["小礦車模型",7,[15]],"pick15":["十字鎬",1,[15]],"shroom15":["發光藍蘑菇",3,[15]],"salamander15":["白色小蠑螈玩偶",4,[15]],"map15":["洞窟探險地圖",1,[15]],"coin16":["海盜金幣",5,[16]],"chest16":["小寶箱",5,[16]],"helm16":["船舵",1,[16]],"tmap16":["藏寶圖",6,[16]],"oillamp16":["船用油燈",1,[16]],"conch16":["海螺號角",7,[16]],"nautilus16":["鸚鵡螺殼",3,[16]],"puffer16":["河豚玩偶",4,[16]],"seahorse16":["海馬吊飾",4,[16]],"crown16":["小金皇冠",5,[16]],"helmet17":["騎士頭盔",2,[17]],"shield17":["紋章盾牌",5,[17]],"gkey17":["城門大鑰匙",5,[17,19]],"scroll17":["封蠟捲軸信",6,[17,18]],"horn17":["號角",7,[17]],"lute17":["魯特琴",7,[17,20]],"goblet17":["高腳金杯",5,[17,20]],"gaunt17":["鐵手套",2,[17]],"shears18c":["修枝大剪刀",1,[18]],"can18c":["銅澆花壺",1,[18]],"pearl18c":["珍珠項鍊",2,[18]],"mallet18c":["槌球木槌",7,[18]],"cage18c":["金色鳥籠",5,[18]],"rose18c":["玫瑰花束",3,[18]],"cup18c":["骨瓷茶杯組",5,[18]],"sundial18c":["日晷",5,[18]],"feather18c":["孔雀羽毛",3,[18]],"parasol18c":["蕾絲陽傘",2,[18]],"snail18c":["花園蝸牛",4,[18]],"tome19":["紫色扣鎖古書",6,[19]],"quill19":["羽毛筆",6,[19]],"ink19":["墨水瓶",6,[19]],"glass19":["圓框眼鏡",2,[19]],"lens19":["放大鏡",1,[19]],"globe19":["桌上地球儀",6,[19]],"bmark19":["流蘇書籤",6,[19]],"wax19":["封蠟印章",6,[19]],"owl19":["小貓頭鷹",4,[19]],"abc19":["字母積木",7,[19]],"watch19":["懷錶",5,[19]],"drum18":["烤雞腿",0,[20]],"cdl18":["三叉銀燭台",1,[20]],"honey18":["蜂蜜罐",0,[20]],"cheese18":["起司輪",0,[20]],"jelly18":["搖晃的果凍",0,[20]],"bell18":["金色餐鈴",7,[20]],"pep18":["胡椒研磨罐",1,[20]],"cloche18":["銀色圓頂餐蓋",1,[20]],"invit18":["蠟封邀請函",6,[20]],"wreath18":["編織麵包環",0,[20]],"snowshoe21":["雪鞋",2,[21]],"bells21":["雪橇鈴",7,[21]],"lantern21":["煤油提燈",1,[21,23]],"furhat21":["灰色護耳毛帽",2,[21]],"bone21":["狗狗骨頭玩具",7,[21]],"deertoy21":["木雕小馴鹿",4,[21]],"socks21":["北歐花紋毛線襪",2,[21]],"axe21":["伐木小斧",1,[21]],"basket21":["樺樹皮籃",1,[21]],"sausage21":["烤香腸串",0,[21]],"swan22":["冰雕小天鵝",4,[22]],"globe22":["雪花玻璃球",7,[22]],"skate22":["花式溜冰鞋",2,[22]],"sbclip22":["雪球夾",7,[22]],"cookie22":["雪花糖霜餅乾",0,[22]],"muffs22":["毛茸茸耳罩",2,[22]],"curl22":["冰壺",7,[22]],"chisel22":["雕冰鑿子",1,[22]],"chest22":["烤栗子紙袋",0,[22]],"cone22":["冰淇淋甜筒",0,[22]],"scope23":["天文望遠鏡",1,[23]],"plani23":["星座盤",6,[23]],"axe23":["冰斧",1,[23]],"rope23":["登山繩",1,[23]],"feather23":["雪鴞羽毛",3,[23]],"therm23":["保溫瓶",1,[23]],"anemo23":["風速計",1,[23]],"meteor23":["發光隕石",3,[23]],"cramp23":["冰爪",1,[23]],"mug23":["琺瑯露營杯",1,[23]],"ring":["紅白救生圈",1,[5]],"coconut":["椰子",0,[5]],"duck":["黃色小鴨",7,[5]]};
@@ -87,7 +115,6 @@ const P={
  knight:{name:'老騎士公會長',n:1,o:{skin:'#efc8a6',hair:'#e6e2da',shirt:'#8c9099',hs:0,beard:1},say:'年輕人，想當年我⋯⋯喵？！哪來的貓！'}
 };
 const NOTVISIT=new Set(['king','knight']);
-const OWLSAY=[['咕咕','歡迎回來！今天的委託新鮮出爐！'],['嚕嚕','歡迎光臨。委託單我都核對過了⋯⋯應該吧。'],['咕咕','今天的委託新鮮出爐！'],['咕咕','金色那張是國王的，不要弄皺喔！'],['嚕嚕','回報完成？讓我看看⋯⋯（頭轉了一整圈）沒問題！'],['咕咕','咕咕！歡迎光臨！⋯⋯咦，你什麼時候站在那裡的？'],['嚕嚕','核對完畢。⋯⋯等等，我眼鏡呢？——喔，在頭上。']];
 
 /* ================= 存檔 ================= */
 const KEY='townhunt-guild';
@@ -156,7 +183,7 @@ function rankOf(){let r=0,s=0;for(let i=0;i<RANKN.length;i++)for(let j=0;j<NS;j+
 function examCheck(){if(G.exam||G.pass>=TOPR)return;if(G.done>=RANKN[G.pass+1][0]){const c=makeExam(G.pass);if(c)G.exam=c}}
 /* 2026-12-01i 使用者選：升階考試隨階段變難（種類和條件一起加）
    見習→正式 3 種×6；正式→資深 3 種×7、都是只在一關的東西；資深→菁英 4 種×7、來自 4 個不同關卡；菁英→傳奇 5 種×8、來自不同地區。湊不到條件時放寬。 */
-const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1}]; /* 12-05g：第 5～9 次先沿用第 4 次（5 種×8、不同地區），之後再換找法 */
+const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:6,rid:1},{n:3,q:6,fk:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1},{n:5,q:8,rg:1}]; /* 12-05g：第 5～9 次先沿用第 4 次（5 種×8、不同地區），之後再換找法 */
 /* 2026-12-05 使用者：升階委託改成每次換一種找法。第一次（見習→正式）＝剪影考（A 純黑剪影，3 種×6）：
    委託單、物件列都只看得到黑色剪影、名字是「？？？」，找到第一個才變彩色、出現名字。卡住可以問貓頭鷹，一天一次：
    第 1 次＝剪影看得到裡面的線條（c.hl=1），第 2 次＝名字的第一個字（c.hl=2）。委託 {sil:1,hl,hd}。
@@ -164,24 +191,54 @@ const EXAMSET=[{n:3,q:6,sil:1},{n:3,q:7,one:1},{n:4,q:7,lv:1},{n:5,q:8,rg:1},{n:
 const SILNO=new Set(['warmer902','invit18','letter','eye13','towel14','sk_jubako','papyrus13','sk_goshuin','sun14','map15','tub','therm23','carpet11','waterskin12','scroll','mask','globe22','gaunt17','flip14','cat26','sk_milk','sk_daruma','shield17','mug23','drum11','chest16','basket21','sk_onigawara','cheese18','cage18c','sk_towel','curl22','sk_shogi','sk_omamori','meteor23','tmap16','sk_manju','rope23','plani23','mizu24','egg','coin','coconut','amphora','sk_maneki','sk_kingyo','nautilus16','geode15','ben25','key26',
  'compass','pomegranate11','nazar11','ring','sk_temari','pearl','oillamp16','coin16','sk_sakuramochi','soro25','shard13','suzuri25','tome19','rin25','smoke24']);
 const silOK=id=>!SILNO.has(id)&&!!(H.ART&&H.ART[id]);
+/* 2026-12-08d 鑑定考（第 3 次，熟練→資深）：場景裡混進假貨（每種每關 2～3 個），點到跳比較卡，不扣分、不擋過關。委託 {fk:1}
+   使用者挑的六樣、都用 A 款。FAKE[id]＝[由真品圖改成假貨圖, 真品特徵, 假貨特徵]；沒選到的 B 款留給第 7 次（高仿）。
+   假貨在擺放時是 id='fk_'+真品 id 的物件類型（t.fk＝真品 id），擺完由 core.js gPlace 移到 fakes；位置和真品一樣記在 G.pl.P（同一天固定、點過標 g:1）。 */
+const swap=(s,a,b)=>s.includes(a)?s.split(a).join(b):'';
+const FAKE={
+ hat:[s=>{const i=s.lastIndexOf('<path');return i<0?'':s.slice(0,i)+'<path d="M3.5,-9 A5.6,5.6 0 1 0 4.5,1.2 A5.2,5.2 0 0 1 3.5,-9Z" fill="#f5c842" stroke-width="1"/>'},'帽子上是星星','帽子上是月亮'],
+ letter:[s=>{const i=s.lastIndexOf('<path');return i<0?'':s.slice(0,i)+'<circle cx="0" cy="2.5" r="5.2" fill="#d8413a" stroke-width="1.2"/>'},'封口是愛心','封口是圓章'],
+ key:[s=>{const i=s.indexOf('<path');return i<0?'':'<path d="M0,0 C-4,-9 -12,-11 -16,-7 C-18,-4 -16,-1 -13,0 C-16,1 -18,4 -16,7 C-12,11 -4,9 0,0Z" fill="#d6ab45"/><circle cx="-7" cy="0" r="2.3" fill="#f3e7cb"/>'+s.slice(i)},'鑰匙頭是圓的','鑰匙頭是愛心'],
+ sk_dango:[s=>swap(swap(swap(s,'#fbf6ea','@'),'#a8c47a','#fbf6ea'),'@','#a8c47a'),'粉、白、綠','粉、綠、白'],
+ cocoa:[s=>swap(s,'#c4473c','#4f86c4'),'杯子是紅線','杯子是藍線'],
+ snowman:[s=>swap(swap(swap(s,'stroke="#c4473c"','stroke="#fbf6ea"'),'<rect x="-5" y="-20" width="10" height="9" fill="#2b2420"/>','<rect x="-5.5" y="-21" width="11" height="10" fill="#d8413a"/>'),'<rect x="-8" y="-12.5" width="16" height="2.6" rx="1" fill="#2b2420"/>','<rect x="-8.5" y="-13.5" width="17" height="4" rx="1" fill="#d8413a"/>'),'帽子是黑的','帽子是紅的']};
+const FAKESAY=['假的！我當年也買過一打。','差一點！仔細看看哪裡怪怪的。','這個是仿的，做工不錯，可惜騙不過公會。'];
+let fkI=Math.floor(R()*3);
+const fkOK=id=>!!FAKE[id];
+const fkArt=id=>{const k='fk_'+id;if(!H.ART[k]&&H.ART[id]){const a=FAKE[id][0](H.ART[id]);if(a)H.ART[k]=a;else console.warn('假貨圖做不出來',id)}return H.ART[k]||''};
+/* 這一關現在要混進的假貨（收下的鑑定考、還沒湊齊、這一關有的東西） */
+const fkTypes=(n,L,day)=>{const o=[];taken().filter(c=>c.fk).forEach(c=>c.its.forEach(([id,q,h])=>{if(h>=q||!fkOK(id))return;const t=L.types.find(x=>x.id===id);if(!t||!fkArt(id))return;const k='fk_'+id;
+ [H.SPOTS,H.BLEND].forEach(S=>{if(S&&S[n]&&S[n][id])S[n][k]=S[n][id]}); /* 藏的地方和真品一樣 */
+ o.push({...t,id:k,fk:id,nofl:t.nofl||id==='letter',_n:2+strSeed(day+'|'+n+'|'+k)%2})}));return o};
+function fkCard(id,done){const ov2=document.createElement('div');ov2.id='fkOv';const say=FAKESAY[fkI++%FAKESAY.length],F=FAKE[id];
+ ov2.innerHTML=`<div class="fkBox" role="dialog" aria-label="真假比較"><div class="fkSay">${av('knight',48)}<p>「${say}」</p></div>
+ <div class="fkRow"><div class="fkC ok"><b>真品</b>${H.icon(id)}<span>${F[1]}</span></div><div class="fkC no"><div class="fkIn"><div class="fkF"><b>假貨</b>${H.icon('fk_'+id)}<span>${F[2]}</span></div><div class="fkB">?</div></div></div></div>
+ <button class="fkOk">知道了</button></div>`;
+ document.body.appendChild(ov2);const t0=performance.now();const end=e=>{e.stopPropagation();if(performance.now()-t0<450)return;if(e.target!==ov2&&!e.target.closest('.fkOk'))return;ov2.remove();done&&done()};
+ ov2.addEventListener('click',end);setTimeout(()=>tone(392,.09,'triangle',.05),500)}
 function makeExam(p){const E={...EXAMSET[p]},B=busy(),opn=id=>{const L=ITEMS[id][2].filter(n=>H.LEVELS[n]&&open_(n));return L.length?L:ITEMS[id][2]};
- let A=avail().filter(id=>!B.has(id));if(E.sil){const A1=A.filter(silOK);if(A1.length>=E.n)A=A1;else E.sil=0}if(E.one){const A1=A.filter(id=>ITEMS[id][2].length===1);if(A1.length>=E.n)A=A1}
- if(A.length<E.n)return null;const sh=shuf(A),ch=[];
+ let A=avail().filter(id=>!B.has(id));if(E.sil){const A1=A.filter(silOK);if(A1.length>=E.n)A=A1;else E.sil=0}if(E.rid){const A1=A.filter(id=>RIDDLE[id]&&H.ART&&H.ART[id]);if(A1.length>=E.n)A=A1;else{E.rid=0;E.q=7;E.one=1}}
+ if(E.fk){let A1=A.filter(fkOK);if(A1.length<E.n)A1=avail().filter(fkOK);if(A1.length>=E.n)A=A1;else{E.fk=0;E.n=4;E.q=7;E.lv=1}} /* 鑑定考：只挑有假貨圖的；湊不到就用舊的 4 種×7 */
+ if(E.one){const A1=A.filter(id=>ITEMS[id][2].length===1);if(A1.length>=E.n)A=A1}
+ if(A.length<E.n)return null;let sh=shuf(A);const ch=[];
+ if(E.fk)for(let i=0;i<40&&opn(sh[0]).some(n=>sh.slice(1,E.n).every(id=>opn(id).includes(n)));i++)sh=shuf(A); /* 三樣不要全擠在同一關 */
  const key=id=>E.rg?[REGOF(ITEMS[id][2][0])]:opn(id);
  const nm=id=>ITEMS[id][0]; /* 剪影考：名字一樣的（例：好幾關都有的放大鏡）、同一類的盡量不要一起出，剪影才分得開 */
- if(E.sil){for(const id of sh){if(ch.length>=E.n)break;if(ch.some(c=>nm(c)===nm(id)||ITEMS[c][1]===ITEMS[id][1]))continue;ch.push(id)}}
+ if(E.sil||E.rid){for(const id of sh){if(ch.length>=E.n)break;if(ch.some(c=>nm(c)===nm(id)||ITEMS[c][1]===ITEMS[id][1]))continue;ch.push(id)}}
  for(const id of sh){if(ch.length>=E.n)break;if(E.lv||E.rg){const k=key(id);if(ch.some(c=>key(c).some(x=>k.includes(x))))continue}if(!ch.includes(id)&&!(E.sil&&ch.some(c=>nm(c)===nm(id))))ch.push(id)}
  for(const id of sh){if(ch.length>=E.n)break;if(!ch.includes(id))ch.push(id)}
- const c={id:++G.seq,k:'knight',c:-1,w:0,its:ch.map(id=>[id,E.q,0]),t:0,x:1};if(E.sil){c.sil=1;c.hl=0;c.hd=''}return c}
+ const c={id:++G.seq,k:'knight',c:-1,w:0,its:ch.map(id=>[id,E.q,0]),t:0,x:1};if(E.sil){c.sil=1;c.hl=0;c.hd=''}if(E.rid){c.rid=1;c.hl=0}if(E.fk)c.fk=1;c.p=p;return c}
 /* 剪影考：這個東西現在要不要畫成剪影（0＝不用、1＝純黑、2＝看得到線條）、名字要怎麼寫 */
-const silC=id=>onBoard().find(c=>c.sil&&c.its.some(x=>x[0]===id&&x[2]<1));
-const silLv=id=>{const c=silC(id);return c?(c.hl>=1?2:1):0};
+const silC=id=>onBoard().find(c=>(c.sil||c.rid)&&c.its.some(x=>x[0]===id&&x[2]<1));
+const silLv=id=>{const c=silC(id);return !c?0:c.rid?(c.hl>=2?1:0):c.hl>=1?2:1};
 /* 2026-12-05b 使用者：提示要等——收下後第 4 天才可以問線條、第 7 天才可以問第一個字（c.td＝收下那天）；一樣要自己去問貓頭鷹 */
 const SILDAY=[4,7];
 const dnum=d=>{const [y,m,dd]=String(d).split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/864e5)};
 const silDay=c=>{if(!c.td){c.td=today();save()}return dnum(today())-dnum(c.td)+1}; /* 收下那天＝第 1 天 */
-const silHintUI=c=>{if(c.hl>=2)return '';const need=SILDAY[c.hl||0];return silDay(c)>=need?`<button class="gBtn tiny" data-silhint="${c.id}">問問貓頭鷹</button>`:`<span class="gNote gSilHint">卡住了？第 ${need} 天可以問貓頭鷹（今天第 ${silDay(c)} 天）</span>`};
-const silName=(id,name)=>{const c=silC(id);if(!c)return name;const n=String(name||ITEMS[id][0]);return c.hl>=2?n[0]+'？'.repeat(Math.max(1,n.length-1)):'？？？'};
+const silName=(id,name)=>{const c=silC(id);if(!c)return name;if(c.rid)return '？？？';const n=String(name||ITEMS[id][0]);return c.hl>=2?n[0]+'？'.repeat(Math.max(1,n.length-1)):'？？？'};
+/* 2026-12-08c 謎語考：沒有圖、只有謎語，找到第一個才出現圖和名字。第 4 天問貓頭鷹多一句提示（hl=1），第 7 天給純黑剪影（hl=2）。委託 {rid:1,hl,td} */
+const ridOf=id=>{const c=silC(id);if(!c||!c.rid||!RIDDLE[id])return null;return {no:'一二三四五'[c.its.findIndex(x=>x[0]===id)],t:RIDDLE[id].slice(0,c.hl>=1?2:1),sil:c.hl>=2}};
+const ridIco=no=>`<svg viewBox="-20 -20 40 40"><text x="0" y="1" text-anchor="middle" font-size="19" font-weight="700" fill="#4d6390">謎</text><text x="0" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#8a2f25">${no}</text></svg>`;
 
 /* ================= 委託模式（core.js GHOOK） ================= */
 const taken=()=>onBoard().filter(c=>c.t);
@@ -216,7 +273,9 @@ H.GHOOK.types=n=>{gmodeCls(n);if(!G.mode||n<1||n>99||!H.guildOn())return null;co
 /* core.js newGame：委託模式時照今天的計畫擺放（固定種子）；計畫裡已經不需要的物件、今天找過的位置，擺完再拿掉 */
 H.GHOOK.plan=n=>{if(!G.mode||n<1||n>99)return null;const pl=plDay();if(pl.L[n])pl.L[n]=dedupe(pl.L[n],x=>x[0]);const PL=pl.L[n],L=H.LEVELS[n];if(!PL||!L||!L.types)return null;
  const types=PL.map(([id,c])=>{const own=L.types.find(t=>t.id===id);return own?{...own,_n:c}:null}).filter(Boolean);
+ if(types.length)types.push(...fkTypes(n,L,pl.day)); /* 鑑定考的假貨 */
  return types.length?{seed:strSeed(pl.day+'|'+n),types}:null};
+H.GHOOK.fake=(it,off)=>{const n=H.level();(plDay().P[n]||[]).forEach(e=>{if(e.i===it.t.id&&Math.abs(e.x-it.x)<1&&Math.abs(e.y-it.y)<1)e.g=1});save();fkCard(it.t.fk,off)};
 H.GHOOK.rec=n=>{const P_=plDay().P[n];return P_&&P_.length?dedupe(P_,e=>e.i+'|'+e.x+'|'+e.y):null};
 H.GHOOK.saveRec=(n,a)=>{plDay().P[n]=a;save()};
 H.GHOOK.gone=(n,it)=>{const F=(plDay().F[n])||[];return F.some(p=>Math.abs(p[0]-it.x)<1&&Math.abs(p[1]-it.y)<1)}; /* 2026-12-01e 使用者：委託模式下每一關都直接找，物件列列出全部委託要的東西（這一關沒有的放 0 個），不透露在不在這一關 */
@@ -224,11 +283,12 @@ H.GHOOK.gone=(n,it)=>{const F=(plDay().F[n])||[];return F.some(p=>Math.abs(p[0]-
 H.GHOOK.hints=()=>G.found||!H.guildOn()?[]:['聽說小鎮東邊小路轉角那座藍屋頂的石頭塔樓，開了一間冒險者公會！','冒險者公會的接待姊姊就站在小鎮東邊那座塔樓門口，說鎮上好多人都有事想拜託冒險者呢。','你去過冒險者公會了嗎？就在小鎮東邊、羊圈前面那座塔樓。'];
 H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.max(0,q-h)};H.GHOOK.counts=()=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{h+=Math.min(x[2],x[1]);q+=x[1]}));return[h,q]};H.GHOOK.allDone=()=>taken().length>0&&taken().every(fullC);
 H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);(pl.P[n]||[]).forEach(e=>{if(e.i===id&&Math.abs(e.x-it.x)<1&&Math.abs(e.y-it.y)<1)e.g=1});save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
- if(c.sil&&x[2]===1){const nm_=ITEMS[id]?ITEMS[id][0]:id;setTimeout(()=>H.toast(`原來是「${nm_}」！`,2200),350);try{H.updateCounts()}catch(_){}}
+ if((c.sil||c.rid)&&x[2]===1){const nm_=ITEMS[id]?ITEMS[id][0]:id;setTimeout(()=>H.toast(`原來是「${nm_}」！`,2200),350);try{H.updateCounts()}catch(_){}}
  if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
 H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};
-H.GHOOK.tip=t=>{const [h,q]=tally(t.id),nm_=silName(t.id,t.name);return h>=q?`${nm_}：委託要的都湊齊了 ✓`:`${nm_}：委託找到 ${h} / ${q}`};
-H.GHOOK.sil=id=>{try{return silLv(id)}catch(_){return 0}};H.GHOOK.name=(id,name)=>{try{return silName(id,name)}catch(_){return name}}; /* 剪影考：core.js 物件列、開始畫面用 */
+H.GHOOK.tip=t=>{const rd=ridOf(t.id);if(rd)return `謎${rd.no}：${rd.t.join('。\n')}。`;const [h,q]=tally(t.id),nm_=silName(t.id,t.name);return h>=q?`${nm_}：委託要的都湊齊了 ✓`:`${nm_}：委託找到 ${h} / ${q}`};
+H.GHOOK.sil=id=>{try{return silLv(id)}catch(_){return 0}};H.GHOOK.rid=id=>{try{const r=ridOf(id);return r?{...r,ic:r.sil?'':ridIco(r.no)}:null}catch(_){return null}}; /* 謎語考 */
+H.GHOOK.name=(id,name)=>{try{return silName(id,name)}catch(_){return name}}; /* 剪影考：core.js 物件列、開始畫面用 */
 H.GHOOK.startNote=(n,on)=>{if(!G.mode||!H.guildOn()||n<1||n>99)return '';return on?'📜 <b>委託中</b>：找到的東西會交給委託人，這一局不算星星。':'📜 <b>委託中</b>：這裡好像沒有委託要的東西，照平常探險吧。'};
 H.GHOOK.done=()=>{const all=taken().length&&taken().every(fullC);pill();
  setTimeout(()=>{const d=document.createElement('div');d.className='overlay';d.id='gDoneOv';
@@ -274,25 +334,31 @@ const css=document.createElement('style');css.textContent=`
 #guildOv{position:fixed;inset:0;z-index:13;display:flex;justify-content:center;background:#2f3a4a}
 #guildOv.hide{display:none}
 body.gcol #guildOv{z-index:11}
-/* 2026-12-04 進公會的打招呼（使用者選 D）：石牆＋櫃台 → 兩隻貓頭鷹跳上櫃台 → 對話框打字機逐字出現 → 淡掉，委託卷一張張落下 */
-#gIntro{position:absolute;inset:0;z-index:60;overflow:hidden;background:#b2b9c5 ${wall};background-size:390px 400px;transition:opacity .3s}
-#gIntro.out{opacity:0;pointer-events:none}
-#gIntro .giCnt{position:absolute;left:0;right:0;bottom:0;height:30%;background:#8a5a34;border-top:10px solid #a8714a;box-shadow:inset 0 3px 0 #2b2420}
-#gIntro .giOwls{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;gap:6px;margin-bottom:-6px}
-#gIntro .giOwls span{display:block;transform-origin:50% 100%;animation:giHop .5s cubic-bezier(.3,1.5,.5,1) both}
-#gIntro .giOwls svg{width:92px;height:104px}
-#gIntro .giOwls .o1{animation-delay:.12s}#gIntro .giOwls .o2{animation-delay:.28s}
+/* 櫃台 */
+#guildOv .dkPaper{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 4px}
+#guildOv .dkPaper .gScroll{margin-top:10px;animation:giDrop .4s cubic-bezier(.3,1.4,.5,1) both}
+#guildOv .dkBub{position:relative;z-index:2;margin:6px 16px 14px;background:#fff;border:2px solid #2b2420;border-radius:16px;padding:11px 14px;font-size:16.5px;line-height:1.55;color:#2b2420;min-height:51px}
+#guildOv .dkBub b{color:#4d6390}#guildOv .dkBub .dkZ{visibility:hidden}
+#guildOv .dkBub:after{content:'';position:absolute;left:calc(50% - 60px);bottom:-10px;width:16px;height:16px;background:#fff;border-right:2px solid #2b2420;border-bottom:2px solid #2b2420;transform:rotate(45deg)}
+#guildOv .dkBub.lu:after{left:calc(50% + 44px)}
+#guildOv .dkOwls{display:flex;justify-content:center;gap:6px;margin-bottom:-6px;position:relative;z-index:1}
+#guildOv .dkOwls span{display:block;transform-origin:50% 100%;cursor:pointer}#guildOv .dkOwls svg{display:block;width:92px;height:104px}
+#guildOv .dkOwls .talk{animation:dkTalk .32s ease-in-out 3}
+#guildOv .dkOwls.hop span{animation:giHop .5s .1s cubic-bezier(.3,1.5,.5,1) both}#guildOv .dkOwls.hop span+span{animation-delay:.26s}
+@keyframes dkTalk{50%{transform:scale(1.05,.95) translateY(-2px)}}
 @keyframes giHop{0%{transform:translateY(-140px) scale(.9,1.1);opacity:0}60%{transform:translateY(0) scale(1.12,.88);opacity:1}100%{transform:none;opacity:1}}
-#gIntro .giBub{position:absolute;left:50%;bottom:calc(30% + 118px);transform:translateX(-50%);width:min(84%,330px);box-sizing:border-box;background:#fff;border:2px solid #2b2420;border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.55;color:#2b2420;min-height:76px;animation:giPop .25s .5s both}
-#gIntro .giBub:after{content:'';position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:2px solid #2b2420;border-bottom:2px solid #2b2420;transform:translateX(-50%) rotate(45deg)}
-#gIntro .giBub b{color:#33415e}
-#gIntro .giCur{font-style:normal;color:#c9483a;animation:giBlink .6s steps(1) infinite}
-#gIntro.typed .giCur{display:none}
-@keyframes giPop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-@keyframes giBlink{50%{opacity:0}}
-#guildOv.gDrop .gScroll{animation:giDrop .45s cubic-bezier(.3,1.4,.5,1) both}
-#guildOv.gDrop .gScroll:nth-of-type(2){animation-delay:.12s}#guildOv.gDrop .gScroll:nth-of-type(3){animation-delay:.24s}#guildOv.gDrop .gScroll:nth-of-type(4){animation-delay:.36s}#guildOv.gDrop .gScroll:nth-of-type(5){animation-delay:.48s}
 @keyframes giDrop{from{transform:translateY(-60px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+#guildOv .dkCnt{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:9px;background:#8a5a34;border-top:10px solid #a8714a;box-shadow:inset 0 3px 0 #2b2420;padding:16px 14px calc(env(safe-area-inset-bottom) + 18px)}
+#guildOv .dkOpt{grid-column:span 3;min-height:50px;border:2px solid #4a3018;border-radius:14px;background:#fbf3e0;color:#3b2f22;font-size:16.5px;font-family:var(--ui);padding:6px 8px}
+#guildOv .dkOpt.pri{background:#7d95c0;border-color:#33415e;color:#fff}#guildOv .dkOpt.go{background:#c9483a;border-color:#6a2018;color:#fff}#guildOv .dkOpt.on{background:#f3d27a}
+#guildOv .dkOpt.sm{grid-column:span 2;min-height:44px;font-size:14.5px;background:#ead7b0}#guildOv .dkOpt.sm.wide,#guildOv .dkOpt.wide{grid-column:1/-1}
+#guildOv .dkOpt.bk{background:#ead7b0}#guildOv .dkPaper .gAct{min-height:30px}
+#guildOv .dkOpt:active{transform:translateY(2px)}#guildOv .dkOpt:disabled{opacity:.5}
+#guildOv .dkTray{position:relative;background:#fbf3e0;border-radius:12px;border:2px solid #cdb586;padding:14px;margin-top:8px}
+#guildOv .dkChk{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1.5px dashed #e0cfa8;font-size:16px;color:#3b2f22;animation:giDrop .35s calc(var(--d) - .3s) both}#guildOv .dkTray .gReq{margin-bottom:10px}
+#guildOv .dkChk svg{width:38px;height:38px}#guildOv .dkChk b{margin-left:auto}#guildOv .dkChk i{font-style:normal;font-weight:800;font-size:22px;color:#4f8f3f;width:26px;text-align:center;animation:gPop .35s var(--d) both}
+#guildOv .dkStamp{position:absolute;right:26px;top:8px}#guildOv .dkStamp svg{width:110px;height:110px;animation:gPop .4s ease-out both}
+@media (prefers-reduced-motion:reduce){#guildOv .dkOwls span,#guildOv .dkPaper .gScroll,#guildOv .dkChk,#guildOv .dkChk i,#guildOv .dkStamp svg{animation:none!important}}
 #guildOv .gw{position:relative;width:100%;max-width:600px;height:100%;background:#b2b9c5 ${wall};background-size:390px 400px;display:flex;flex-direction:column;font-family:var(--ui);color:#33415e;overflow:hidden}
 #guildOv .gHd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px}
 #guildOv .gHd h2{margin:0;font-size:22px;letter-spacing:2px;color:#33415e;text-shadow:0 1px 0 #e4e8ee}
@@ -414,8 +480,29 @@ body.gmode #restartBtn{display:none!important}
 .sil2 svg *{fill:#3a3346!important;stroke:#fff!important}
 #guildOv .gSilNote{margin:-2px 0 8px;font-size:13.5px;color:#4d6390}
 #guildOv .gSilHint{font-size:13px}
+#guildOv .gIt.gRid{width:100%;box-sizing:border-box;gap:8px;padding:6px 10px 6px 6px}
+#guildOv .gRidI{flex:none;display:grid}#guildOv .gRid .gRidI svg{width:36px;height:36px}
+#guildOv .gRidT{flex:1;line-height:1.45}#guildOv .gRidT span{display:block}#guildOv .gRidT span+span{color:#4d6390}
+#guildOv .gRid b,#guildOv .gRid .gp{flex:none}
+.sgrid div.ridRow{grid-column:1/-1;order:9;flex-direction:row;gap:10px;text-align:left;font-size:14px;line-height:1.45}.sgrid .ridRow .t{flex:none}
+#trayTip.rid{white-space:pre-line;width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;text-align:center}
 @keyframes silRev{0%{transform:scale(1)}40%{transform:scale(1.35);filter:brightness(1.6)}100%{transform:scale(1)}}
 #chips .chip .ic.silRev{animation:silRev .7s ease-out}
+#fkOv{position:fixed;inset:0;z-index:90;background:rgba(30,22,14,.55);display:grid;place-items:center;padding:20px;font-family:var(--ui)}
+#fkOv .fkBox{width:100%;max-width:330px;box-sizing:border-box;background:#fbf3e0;border:3px solid #8a6a40;border-radius:16px;padding:16px;text-align:center;color:#3a2a1a;animation:fkPop .25s ease-out}
+@keyframes fkPop{from{transform:scale(.85);opacity:0}}
+#fkOv .fkSay{display:flex;align-items:center;gap:10px;text-align:left}#fkOv .fkSay p{margin:0;font-size:15.5px;line-height:1.5;color:#8a3d2f}#fkOv .fkSay>:first-child{flex:none}
+#fkOv .fkRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#fkOv .fkC{height:158px;perspective:500px}
+#fkOv .fkC.ok,#fkOv .fkF{display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:8px 6px;border-radius:12px;border:2.5px solid #5f8f3f;background:#f2f6e2}
+#fkOv .fkF{border-color:#b8402e;background:#fbe6dc}
+#fkOv b{font-size:15px;color:#4a7a3a}#fkOv .fkF b{color:#b8402e}#fkOv .fkC svg{width:78px;height:78px}#fkOv .fkC span{font-size:14.5px}
+#fkOv .fkIn{position:relative;height:100%;transform-style:preserve-3d;animation:fkFlip .6s .35s ease-out both}
+#fkOv .fkF,#fkOv .fkB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#fkOv .fkB{transform:rotateY(180deg);display:grid;place-items:center;border-radius:12px;background:#8a6a40;color:#fbe3a0;font-size:52px;font-weight:800}
+@keyframes fkFlip{from{transform:rotateY(180deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#fkOv .fkIn,#fkOv .fkBox{animation:none}}
+#fkOv .fkOk{font:inherit;font-size:16px;font-weight:700;color:#fff;background:#8a2f25;border:0;border-radius:12px;padding:11px 34px}
 `;document.head.appendChild(css);
 
 /* ================= 畫面 ================= */
@@ -423,30 +510,28 @@ const ov=document.createElement('div');ov.id='guildOv';ov.className='hide';
 (document.getElementById('app')||document.body).appendChild(ov);(document.getElementById('app')||document.body).appendChild(PILL);pill();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pname=()=>{try{const c=JSON.parse(localStorage.getItem('thcloud')||'{}');if(c.name)return c.name}catch(_){}return '冒險者'};
-let tab=0,owlI=0,popStamp=0;
+let tab=0,popStamp=0,view='desk'; /* view：desk＝櫃台（和貓頭鷹說話）、tabs＝委託牆／冒險者證／徽章（只看） */
 const kindOf=c=>c.x?'exam':c.g?'gold':'b';
 const findC=id=>onBoard().find(c=>c.id===+id);
 
 function scroll(c){const p=P[c.k],kd=kindOf(c),full=c.t&&fullC(c);
- const why=kd==='exam'?EXAMLINE[G.pass]:kd==='gold'?GOLDWHY[c.w]:WHY[c.c][c.w];
+ const why=kd==='exam'?(c.sil||c.rid||c.fk?EXAMNEW:EXAMLINE)[c.p==null?G.pass:c.p]:kd==='gold'?GOLDWHY[c.w]:WHY[c.c][c.w];
  const tag=kd==='gold'?'<span class="gTag">金色委託．本週</span>':kd==='exam'?'<span class="gTag">升階委託</span>':'';
  const sub=kd==='exam'?'公會長．不能換掉':`${REGIONS[REGOF(p.n)][0]}${c.c>=0?'．'+CAT[c.c]:''}`;
  return `<div class="gScroll ${kd==='b'?'':kd}">${tag}
  <div class="gReq">${av(c.k)}<div><b>${esc(p.name)}</b><small>${sub}</small></div></div>
  <p class="gSay"><em>「${esc(p.say)}」</em>${esc(why)}</p>
- ${c.sil?`<p class="gSilNote">這次只看得到影子！找到第一個，就知道是什麼了。</p>`:''}
- <div class="gItems">${c.its.map(([id,q,h])=>`<span class="gIt${c.t&&h>=q?' ok':''}${c.sil&&h<1?(c.hl>=1?' sil2':' sil1'):''}">${ico(id)}${esc(c.sil&&h<1?silName(id):ITEMS[id][0])} <b>×${q}</b>${c.t?`<span class="gp">${Math.min(h,q)}/${q}</span>`:''}</span>`).join('')}</div>
- <div class="gAct">${!c.t?`<button class="gBtn pri" data-take="${c.id}">收下委託單</button>`:full?`<button class="gBtn pri" data-done="${c.id}">回報完成</button>`:`<span class="gNote">已收下．翻翻收集冊，想想哪裡找得到</span>`}
- ${c.t&&!full&&c.sil&&c.its.some(x=>x[2]<1)?silHintUI(c):''}
- ${c.t&&!full&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-fake="${c.id}">🧪 直接找齊</button>`:''}${c.sil&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-silreset="${c.id}">🧪 提示重來</button><button class="gBtn tiny" data-silday="${c.id}">🧪 往前 3 天</button>`:''}</div>
+ ${c.sil?`<p class="gSilNote">這次只看得到影子！找到第一個，就知道是什麼了。</p>`:c.rid?`<p class="gSilNote">這次只有謎語！找到第一個，就知道謎底了。</p>`:c.fk?`<p class="gSilNote">這次混進了很像的假貨！點到也沒關係，我會教你分辨。</p>`:''}
+ <div class="gItems">${c.its.map(([id,q,h])=>c.rid&&h<1&&ridOf(id)?(rd=>`<span class="gIt gRid"><span class="gRidI${rd.sil?' sil1':''}">${rd.sil?ico(id):ridIco(rd.no)}</span><span class="gRidT">${rd.t.map(s=>`<span>${s}。</span>`).join('')}</span><b>×${q}</b>${c.t?`<span class="gp">0/${q}</span>`:''}</span>`)(ridOf(id)):`<span class="gIt${c.t&&h>=q?' ok':''}${c.sil&&h<1?(c.hl>=1?' sil2':' sil1'):''}">${ico(id)}${esc(c.sil&&h<1?silName(id):ITEMS[id][0])} <b>×${q}</b>${c.t?`<span class="gp">${Math.min(h,q)}/${q}</span>`:''}</span>`).join('')}</div>
+ <div class="gAct"><span class="gNote">${view==='desk'?(c.t?(full?'湊齊了！':'已收下'):''):!c.t?'想接這張，去櫃台找咕咕':full?'湊齊了！去櫃台找嚕嚕回報':'已收下．翻翻收集冊，想想哪裡找得到'}</span>
+ ${c.t&&!full&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-fake="${c.id}">🧪 直接找齊</button>`:''}${(c.sil||c.rid)&&H.testOn&&H.testOn()?`<button class="gBtn tiny" data-silreset="${c.id}">🧪 提示重來</button><button class="gBtn tiny" data-silday="${c.id}">🧪 往前 3 天</button>`:''}</div>
  ${seal(kd==='gold')}</div>`}
 
 function tabBoard(){const L=[G.exam,...G.board,G.gold].filter(Boolean);
- const TB=TM()?`<div style="text-align:center;margin:4px 0 10px"><button class="gBtn tiny" data-tomorrow="1">🧪 跳到明天（補委託）</button></div>`:'';
+ const TB=TM()?`<div style="text-align:center;margin:4px 0 10px"><button class="gBtn tiny" data-tomorrow="1">🧪 跳到明天（補委託）</button> <button class="gBtn tiny" data-ridtest="1">🧪 出謎語考</button> <button class="gBtn tiny" data-fktest="1">🧪 出鑑定考</button></div>`:'';
  if(!L.length)return TB+`<div class="gEmpty">${G.done?'今天的委託都完成了！<br>委託人明天還會再來，好好休息一下吧。':'今天的委託板還空空的⋯<br>委託人只會找你收集冊裡已經有的東西，多去各地探險、把東西收進收集冊，委託就會上門了。'}</div>`;
- const anyT=taken().some(c=>!fullC(c));
- return TB+(anyT?`<div style="text-align:center;margin:2px 0 12px"><button class="gBtn go" data-depart="1">🧭 ${G.mode?'繼續做委託（打開冒險地圖）':'出發做委託'}</button><div class="gNote" style="margin-top:4px">委託模式下，進到有委託東西的地方，只會找委託要的東西（不算星星）</div></div>`:'')
-  +L.map(scroll).join('')+`<p class="gNote" style="text-align:center;margin-top:-4px">${G.board.length<3?'今天完成的委託不會再補，明天會補滿 3 張．':'委託板每天補滿 3 張．'}每天可以換掉 1 張</p>`}
+
+ return TB+L.map(scroll).join('')+`<p class="gNote" style="text-align:center;margin-top:-4px">${G.board.length<3?'今天完成的委託不會再補，明天會補滿 3 張．':'委託板每天補滿 3 張．'}每天可以換掉 1 張</p>`}
 
 function titles(){const o=[];REGIONS.forEach((R_,i)=>[5,15,30].forEach((t,j)=>{if(G.reg[i]>=t)o.push(R_[2][j])}));
  CAT.forEach((c,i)=>[5,15,30].forEach((t,j)=>{if(G.cat[i]>=t)o.push(c+['新手','達人','大師'][j])}));
@@ -478,21 +563,104 @@ function tabBadges(){const tier=n=>n>=30?3:n>=15?2:n>=5?1:0;
  <div class="gCard"><div class="gH3" style="margin-top:0">委託人好感</div>${met.length?met.map(heart).join(''):'<div class="gNote">還沒幫過委託人</div>'}</div>`}
 
 let lastTab=-1;
-function render(){const T=[['委託',tabBoard],['冒險者證',tabCard],['徽章',tabBadges]];const ob=ov.querySelector('.gBody'),keep=ob&&lastTab===tab?ob.scrollTop:0; /* 2026-12-01d 使用者：按收下委託單畫面跳回最上面 → 同一分頁重畫時留在原地 */const [who,line]=OWLSAY[owlI%OWLSAY.length];
- const canSwap=G.swap!==today()&&G.board.some(c=>!c.t);
- ov.innerHTML=`<div class="gw"><div class="gHd">${compass(44)}<div><h2>冒險者公會</h2><small>今天也有好多委託上門了</small></div><button class="gX" data-x="1">✕</button></div>
+function render(){if(view==='desk'){deskDraw();return}
+ const T=[['委託牆',tabBoard],['冒險者證',tabCard],['徽章',tabBadges]];const ob=ov.querySelector('.gBody'),keep=ob&&lastTab===tab?ob.scrollTop:0; /* 2026-12-01d 使用者：按收下委託單畫面跳回最上面 → 同一分頁重畫時留在原地 */
+ ov.innerHTML=`<div class="gw">${headUI()}
  <div class="gTabs">${T.map(([n],i)=>`<button class="gTab${i===tab?' on':''}" data-tab="${i}">${n}</button>`).join('')}</div>
- <div class="gBody${tab===0?' pad':''}">${T[tab][1]()}</div>
- ${tab===0?`<div class="gFoot"><div class="gBtns"><button class="gBtn" data-col="1">📖 收集冊</button><button class="gBtn" data-swap="1" ${canSwap?'':'disabled'}>🔄 ${G.swap===today()?'今天換過了':'換一張'}</button></div>
-  <div class="gOwls" data-owl="1"><div class="gBub"><b>${who}</b>：${esc(line)}</div>${owl(0)}${owl(1)}</div></div>`:''}
+ <div class="gBody pad">${T[tab][1]()}</div>
+ <div class="gFoot"><div class="gBtns"><button class="gBtn pri" data-desk="1">回櫃台</button></div>
+  <div class="gOwls" data-desk="1"><div class="gBub"><b>咕咕</b>：有事就回櫃台找我們喔！</div>${owl(0)}${owl(1)}</div></div>
  </div>`;popStamp=0;lastTab=tab;if(keep){const nb=ov.querySelector('.gBody');if(nb)nb.scrollTop=keep}}
+const headUI=()=>`<div class="gHd">${compass(44)}<div><h2>冒險者公會</h2><small>今天也有好多委託上門了</small></div><button class="gX" data-x="1" aria-label="離開公會">✕</button></div>`;
+
+/* ================= 櫃台：和貓頭鷹說話（2026-12-08e 使用者：進公會要問來做什麼，領委託、回報、提問都找貓頭鷹辦，委託紙上不放按鈕） =================
+   咕咕（左）＝發委託；嚕嚕（右、戴眼鏡）＝核對、回答問題。
+   DK＝現在這一句 {who,line,opts:[[文字,函式,樣式]],paper:()=>html,done:打完字了沒}；desk(...) 換下一句。 */
+let DK=null,dkT=0,dkHop=0,chatI=Math.floor(R()*9),up=0,owls=null;
+const GU='咕咕',LU='嚕嚕';
+function desk(who,line,opts,paper,o={}){view='desk';DK={who,line,opts:opts.filter(Boolean),paper,done:!!o.fast};deskDraw(1)}
+function deskDraw(fresh){if(!DK){home();return}clearInterval(dkT);owls=owls||[owl(0),owl(1)];
+ const op=ov.querySelector('.dkPaper'),keep=!fresh&&op?op.scrollTop:0,lu=DK.who===LU;
+ ov.innerHTML=`<div class="gw dk">${headUI()}
+ <div class="dkPaper">${DK.paper?DK.paper():''}</div>
+ <div class="dkBub${lu?' lu':''}" aria-live="polite"><b>${DK.who}</b>：<span class="dkA"></span><span class="dkZ"></span></div>
+ <div class="dkOwls${dkHop?' hop':''}"><span class="${lu?'':'talk'}" data-owl="0">${owls[0]}</span><span class="${lu?'talk':''}" data-owl="1">${owls[1]}</span></div>
+ <div class="dkCnt">${DK.opts.map(([t,,cls],i)=>`<button class="dkOpt ${cls||''}" data-opt="${i}">${esc(t)}</button>`).join('')}</div></div>`;
+ dkHop=0;const A=ov.querySelector('.dkA'),Z=ov.querySelector('.dkZ'),ch=[...DK.line];if(keep)ov.querySelector('.dkPaper').scrollTop=keep;
+ if(DK.done||!fresh){DK.done=1;A.textContent=DK.line;return}
+ let i=0;Z.textContent=DK.line;const me=DK;
+ dkT=setInterval(()=>{if(me!==DK||me.done||!A.isConnected){clearInterval(dkT);return}i++;A.textContent=ch.slice(0,i).join('');Z.textContent=ch.slice(i).join('');if(i%2)tone((me.who===LU?860:1180)+Math.random()*140,.025,'square',.012);if(i>=ch.length){me.done=1;clearInterval(dkT)}},38)}
+function deskSkip(){if(!DK||DK.done)return;DK.done=1;clearInterval(dkT);const A=ov.querySelector('.dkA'),Z=ov.querySelector('.dkZ');if(A){A.textContent=DK.line;Z.textContent=''}}
+
+const untaken=()=>[G.exam,...G.board,G.gold].filter(c=>c&&!c.t),ready=()=>taken().filter(fullC),doing=()=>taken().filter(c=>!fullC(c));
+const BACK=()=>['回櫃台',()=>home(1),'sm wide'];
+function homeOpts(){const r=ready().length,u=untaken().length,d=doing().length;
+ const rep=[`回報委託${r?`（${r}）`:''}`,()=>report(),r?'pri':''],tk=[`領委託${u?`（${u}）`:''}`,()=>takeFlow(0),!r&&u&&!d?'pri':''];
+ return [...(r?[rep,tk]:[tk,rep]),['我想問問',()=>ask()],d?['出發做委託',()=>depart(),'go']:['出去走走',()=>{close();setTimeout(()=>H.openMap(),150)}],
+  ['委託牆',()=>toTabs(0),'sm'],['冒險者證',()=>toTabs(1),'sm'],['收集冊',()=>{const c=document.getElementById('colBtn');if(c)c.click()},'sm']]}
+function toTabs(i){view='tabs';tab=i;lastTab=-1;clearInterval(dkT);render()}
+/* 招呼語：由上往下，符合第一個就用 */
+function greet(gap,first){const h=new Date().getHours(),n=ready().length,pk2=a=>a[Math.floor(R()*a.length)];
+ if(first)return [GU,'咕咕！新面孔！我是咕咕，委託找我領；戴眼鏡的是嚕嚕，回報找他。今天想做什麼？'];
+ if(n)return pk2([[GU,'你的背包鼓鼓的！是不是要回報？'],[LU,'（推眼鏡）我聞到了，是委託完成的味道。要回報嗎？']]);
+ if(G.exam&&!G.exam.t)return [GU,'公會長在找你喔！⋯⋯他躲貓躲到櫃台底下了，委託單先放我這裡。'];
+ if(gap>=4)return [GU,'咕咕！你去哪裡了？嚕嚕擔心到掉了三根毛！'];
+ if(!untaken().length&&!taken().length)return G.done?pk2([[GU,'今天的委託都做完啦！要不要坐下來喝杯茶？'],[LU,'今天的帳全部對完了。難得，我可以打瞌睡了。']]):[LU,'委託人只會找你收集冊裡已經有的東西。多去各地走走，委託就會上門了。'];
+ const t=h<5?[[LU,'這麼晚還沒睡？太好了，我們也是。想做什麼？']]:h<11?[[GU,'早安！今天的委託新鮮出爐！想做什麼？'],[LU,'早⋯⋯貓頭鷹本來這時候要睡覺的。有什麼事嗎？']]:h<17?[[GU,'午安！今天想做什麼？'],[LU,'歡迎光臨。委託單我都核對過了⋯⋯應該吧。']]:[[GU,'晚上好！現在是我們最有精神的時候！'],[LU,'晚安。需要什麼，慢慢說。']];
+ return pk2([...t,...t,[GU,'歡迎光臨！⋯⋯咦，你什麼時候站在那裡的？'],[LU,'核對完畢。⋯⋯等等，我眼鏡呢？——喔，在臉上。']])}
+const MORE=[[GU,'還有什麼事嗎？'],[LU,'還需要什麼嗎？'],[GU,'然後呢然後呢？'],[LU,'請說，我有在聽。（頭轉了半圈）']];
+function home(more){let [w,l]=more?MORE[Math.floor(R()*MORE.length)]:greet(0);
+ if(up){up=0;w=GU;l=`⋯⋯等等，這位是${RANKS[rankOf().r]}冒險者！嚕嚕快站好！`}
+ desk(w,l,homeOpts(),null,{fast:0})}
+/* ---- 領委託（咕咕）：一張一張介紹 ---- */
+function introOf(c){const kd=kindOf(c),n=P[c.k].name;
+ if(kd==='exam')return '這張是公會長親自交代的升階委託！要收好喔，弄丟他會哭。';
+ if(kd==='gold')return '金閃閃的這張是國王的！每個星期只有一張，不要弄皺喔。';
+ const L=(G.req[c.k]||0)>=HEARTN[0]?[`你的老朋友${n}又來拜託你了！`,`${n}說：「一定要交給上次那位！」就是你吧？`,`${n}今天特地問你在不在呢！`]:[`${n}一大早就來敲門了，要看看這張嗎？`,`這張是${n}寫的，字跡有點急。`,`${n}在櫃台前走來走去，最後留下了這張。`];
+ return L[c.id%L.length]}
+function takeFlow(i,pre){const L=untaken();if(!L.length){desk(GU,taken().length?'能發的都在你手上了！先把那些做完吧。':G.done?'今天的委託都發完了，明天再來看看吧！':'今天還沒有委託上門。多去各地探險，把東西收進收集冊，就會有人來拜託你了。',homeOpts());return}
+ i=((i%L.length)+L.length)%L.length;const c=L[i],sw=kindOf(c)==='b'&&G.swap!==today();
+ desk(GU,(pre||'')+introOf(c),[['收下這張',()=>{if(!findC(c.id)||c.t)return;c.t=1;if(c.sil||c.rid)c.td=today();save();pill();tone(660,.08,'triangle',.05);tone(880,.1,'triangle',.05,.08);
+   if(untaken().length)takeFlow(i,'收好囉！下一張——');else desk(GU,'收好囉！全部都交給你了。要出發了嗎？',homeOpts())},'pri'],
+  L.length>1&&[`看下一張（${i+1}/${L.length}）`,()=>takeFlow(i+1)],
+  sw&&['換一張',()=>desk(GU,`要把${P[c.k].name}這張換掉嗎？一天只能換一次喔。`,[['換掉',()=>{const ok=swapC(c.id);takeFlow(i,ok?'換好了！':'找不到別張可以換⋯⋯')},'pri'],['不換了',()=>takeFlow(i)]],()=>scroll(c))],
+  ['回櫃台',()=>home(1),(1+(L.length>1)+!!sw)%2?'':'sm wide']],()=>scroll(c))}
+function swapC(id){const i=G.board.findIndex(c=>c.id===+id);if(i<0||G.board[i].t||G.swap===today())return false;const old=G.board[i];G.board.splice(i,1);const used=new Set(G.board.map(c=>c.k).concat(old.k));
+ let cand=G.vis.filter(k=>!used.has(k)&&P[k]);if(!cand.length)cand=eligible().filter(k=>!used.has(k));let c=null;for(const k of shuf(cand)){c=makeC(k,{tr:trOf(old)});if(c)break}
+ G.board.splice(i,0,c||old);if(c)G.swap=today();save();tone(500,.06,'square',.03);return !!c}
+/* ---- 回報（嚕嚕）：東西擺上櫃台、一樣樣打勾、蓋章 ---- */
+function report(){const c=ready()[0];
+ if(!c){const d=doing();desk(LU,d.length?'（翻翻背包）嗯⋯⋯還沒湊齊喔。不急，我的算盤會等你。':'你手上還沒有委託呢。先跟咕咕領一張吧。',homeOpts());return}
+ let busy_=0;const say=[`${P[c.k].name}的委託⋯⋯我看看。（頭轉了一整圈）一樣都沒少！`,`${P[c.k].name}的委託啊，東西放上來，我一樣一樣點。`,`好，${P[c.k].name}的。一、二、三⋯⋯數得我毛都豎起來了，全對！`];
+ const n0=c.its.length;
+ desk(LU,say[c.id%say.length],[['請幫我蓋章',()=>{if(busy_)return;busy_=1;if(!findC(c.id)||!fullC(c)){home(1);return}const t=ov.querySelector('.dkTray');if(t)t.insertAdjacentHTML('beforeend',`<div class="dkStamp">${seal(kindOf(c)==='gold','')}</div>`);tone(150,.12,'square',.08);tone(110,.18,'triangle',.08,.02);
+  ov.querySelectorAll('.dkOpt').forEach(b=>b.disabled=true);const rk=kindOf(c)==='exam';setTimeout(()=>finish(c,()=>{if(rk)up=1;if(ready().length)report();else home(1)}),750)},'pri wide'],['等一下再說',()=>home(1),'sm wide']],
+  ()=>`<div class="dkTray"><div class="gReq">${av(c.k)}<div><b>${esc(P[c.k].name)}</b><small>回報委託</small></div></div>${c.its.map(([id,q],i)=>`<div class="dkChk" style="--d:${.35+i*.4}s">${ico(id)}<span>${esc(ITEMS[id][0])}</span><b>×${q}</b><i>✓</i></div>`).join('')}</div>`);
+ const me=DK;for(let i=0;i<n0;i++)setTimeout(()=>{if(me===DK&&!ov.classList.contains('hide'))tone(780+i*110,.07,'triangle',.05)},350+i*400)}
+/* ---- 我想問問（嚕嚕） ---- */
+function ask(line){const ex=G.exam&&G.exam.t&&!fullC(G.exam)?G.exam:null;
+ desk(LU,line||'問我就對了。想知道什麼？',[['我手上的委託',()=>{const L=taken();desk(LU,L.length?'我幫你記著呢，都在這裡。':'你手上現在沒有委託喔。',[['再問別的',()=>ask('還想知道什麼？')],BACK()].map(o=>[o[0],o[1],'']),L.length?()=>taken().map(scroll).join(''):null)}],
+  ex&&['升階考提示',()=>examHint(ex)],['公會怎麼玩',()=>rules()],['隨便聊聊',()=>chat()],BACK()])}
+function examHint(c){const again=[['再問別的',()=>ask('還想知道什麼？')],['回櫃台',()=>home(1)]],pap=()=>scroll(c);
+ if(c.fk){desk(LU,'真品和假貨啊⋯⋯委託單上畫的就是真品，顏色和形狀要看仔細。點錯了公會長會教你，不會扣分。',again,pap);return}
+ if(!(c.sil||c.rid)){desk(LU,'這次考的是耐心，沒有小抄。翻翻收集冊，想想在哪裡見過吧。',again,pap);return}
+ if(!c.its.some(x=>x[2]<1)){desk(LU,'每一種你都認出來了，不用我提示啦。',again,pap);return}
+ if(c.hl>=2){desk(LU,'能說的我都說了，再說公會長要扣我的飼料了。',again,pap);return}
+ const need=SILDAY[c.hl||0],d=silDay(c);
+ if(d<need){desk(LU,`公會長規定，收下後第 ${need} 天才能給提示。今天是第 ${d} 天，再試試看吧。`,again,pap);return}
+ desk(LU,'（左看右看）公會長不在⋯⋯可以給你一個提示。要嗎？',[['我要提示',()=>{if(c.hl<2||!c.hl){c.hl=(c.hl||0)+1;c.hd=today();save();try{H.updateCounts()}catch(_){}}tone(520,.07,'sine',.05);tone(660,.09,'sine',.05,.08);
+  const g1=c.hl===1;if(c.rid)desk(g1?GU:LU,g1?'我再多唸一句給你聽，耳朵靠過來⋯⋯':'影子我剪好了，貼在謎語旁邊。（推眼鏡）',again,pap);else desk(g1?GU:LU,g1?'我把燈拿近一點⋯⋯影子裡的線條看得到了嗎？':'名字的第一個字，我幫你寫上去了。（推眼鏡）',again,pap)},'pri'],['先不要',()=>ask('有骨氣。還想知道什麼？')]],pap)}
+const RULES=[['委託怎麼做','跟咕咕領委託，再按「出發做委託」，挑個地方去找。東西湊齊了，拿回來給我蓋章。'],['每天幾張','委託板每天補滿 3 張，做完當天不會再補。不喜歡的，一天可以換掉 1 張。'],['階級和升階','完成的委託越多，階級越高。時候到了，公會長會出升階委託，考過才能升上去。慢慢考，不會失敗。'],['金色委託','國王每個星期會給一張，比平常難一點。完成算兩張，集點卡會蓋金色王冠章。'],['集點卡','完成一張蓋一格，金色的蓋兩格。漏掉幾天也不會歸零，放心。'],['徽章和稱號','常幫同一個地區、常找同一類東西，就會拿到徽章。徽章可以換稱號，掛在冒險者證上。']];
+function rules(i){desk(LU,i==null?'公會守則我倒背如流。你想聽哪一條？':RULES[i][1],[...RULES.map((r,j)=>[r[0],()=>rules(j),j===i?'on':'']),['再問別的',()=>ask('還想知道什麼？'),'bk'],['回櫃台',()=>home(1),'bk']])}
+const CHAT=[[GU,'你知道嗎？嚕嚕的眼鏡沒有鏡片，他覺得那樣比較聰明。'],[LU,'我的頭可以轉很大一圈。上次轉太多，花了一個下午才轉回來。'],[GU,'公會長說他不怕貓，可是他的椅子腳都墊高了。'],[LU,'咕咕數錯委託單的次數，我有記下來。記到第二本了。'],[GU,'國王上次來，站在門口練習了三次「本王」才進來。'],[LU,'人家說貓頭鷹晚上看得清楚。其實我晚上也在找眼鏡。'],[GU,'我本來想當信鴿，面試的時候睡著了。'],[LU,'最好的冒險者不是跑最快的，是會停下來看看的那種。⋯⋯這句請抄下來。'],[GU,'櫃台下面有一盤餅乾。公會長以為我們不知道，我們以為他不知道我們知道。'],[LU,'有人問我蓋章的祕訣。用力，然後假裝沒有蓋歪。'],[GU,'接待姊姊說我羽毛很亮！⋯⋯可能是剛剛偷喝的蜂蜜沾到了。'],[LU,'咕咕說他會唱歌。我勸你不要問。']];
+function chat(){const [w,l]=CHAT[chatI++%CHAT.length];desk(w,l,[['再聊一句',()=>chat(),'pri'],['問別的',()=>ask('還想知道什麼？')],BACK()])}
+const POKE=[[GU,'咕？！'],[LU,'請不要戳我，我正在算數。'],[GU,'嘿嘿，好癢！'],[LU,'（頭慢慢轉過來）⋯⋯有事嗎？']];
+function poke(k){const L=POKE.filter(p=>p[0]===(k?LU:GU)),p=L[Math.floor(R()*L.length)];tone(k?440:520,.07,'sine',.05);tone(k?392:620,.09,'sine',.05,.08);if(!DK)return;const o=DK;desk(p[0],p[1],o.opts,o.paper)}
+function depart(){G.mode=1;save();pill();close();setTimeout(()=>H.openMap(),200);H.toast('🧭 委託模式開始！挑一個地方出發吧',2200)}
 
 function pop(html,onClose){const d=document.createElement('div');d.className='gPop';d.innerHTML=`<div class="gCard">${html}</div>`;ov.querySelector('.gw').appendChild(d);
- d.onclick=e=>{const t=e.target.closest('[data-ok],[data-pick],[data-swapk]');if(e.target===d||t&&t.dataset.ok){d.remove();if(onClose)onClose();return}
-  if(t&&t.dataset.pick!=null){G.title=t.dataset.pick;save();d.remove();render()}
-  if(t&&t.dataset.swapk){const i=G.board.findIndex(c=>c.id===+t.dataset.swapk);if(i>=0){const old=G.board[i];G.board.splice(i,1);const used=new Set(G.board.map(c=>c.k).concat(old.k));
-   let cand=G.vis.filter(k=>!used.has(k));if(!cand.length)cand=eligible().filter(k=>!used.has(k));let c=null;for(const k of shuf(cand)){c=makeC(k,{tr:trOf(old)});if(c)break}
-   if(c)G.board.splice(i,0,c);else G.board.splice(i,0,old);G.swap=today();save();tone(500,.06,'square',.03)}d.remove();render()}};return d}
+ d.onclick=e=>{const t=e.target.closest('[data-ok],[data-pick]');if(e.target===d||t&&t.dataset.ok){d.remove();if(onClose)onClose();return}
+  if(t&&t.dataset.pick!=null){G.title=t.dataset.pick;save();d.remove();render()}};return d}
 const tone=(...a)=>{try{H.tone&&H.tone(...a)}catch(_){}};
 
 /* ================= 升級、升階、徽章、好感、集點卡的動畫（2026-12-01h 使用者選：升級＝印章蓋上去、升階＝老騎士頒發大徽章；徽章升級、新的一顆心、集點卡集滿也要有） ================= */
@@ -520,7 +688,7 @@ const fxBadge=(name,t,icon)=>next=>{fxLayer(`<div class="gFxBadge"><div class="g
 const fxCard=(n,cr)=>next=>{fxLayer(`<div class="gFxStampCard"><div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp">${seal(cr&&cr[i],'')}</div>`).join('')}</div></div><div class="gFxSub gFxCardTxt">集點卡集滿了！（第 ${n} 張）<br><small>收進口袋，換一張新的</small></div><div class="gFxTap">點一下繼續</div>`,'fxCard',0,next);
  tone(784,.08,'triangle',.05);tone(988,.08,'triangle',.05,.08);tone(1319,.2,'triangle',.05,.16)};
 
-function finish(c){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
+function finish(c,after=render){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
  const r0=rankOf(),tier=n=>n>=30?3:n>=15?2:n>=5?1:0,rr=REGOF(p.n),rt0=tier(G.reg[rr]),ct0=c.c>=0?tier(G.cat[c.c]):0;
  const before=G.req[c.k]||0,hb=HEARTN.filter(t=>before>=t).length;
  /* 2026-12-04 使用者：升階委託還沒考過時，張數停在下一階的門檻（地區、專長、好感、集點卡照算） */
@@ -537,49 +705,38 @@ function finish(c){const p=P[c.k],kd=kindOf(c),w=kd==='gold'?2:1;
  if(c.c>=0){const ct1=tier(G.cat[c.c]);if(ct1>ct0)Q.push(fxBadge(CAT[c.c]+['新手','達人','大師'][ct1-1],ct1,'⭐'))}
  if(r1.r>r0.r)Q.push(fxRank(r1.r));else if(r1.s>r0.s)Q.push(fxSub(r1.r,r1.s));
  tone(523,.1,'triangle',.06);tone(659,.1,'triangle',.06,.1);tone(784,.16,'triangle',.06,.2);
- if(kd==='exam'){fxRun(Q,()=>render());return} /* 升階：直接播老騎士頒發大徽章 */
+ if(kd==='exam'){fxRun(Q,after);return} /* 升階：直接播老騎士頒發大徽章 */
  const said=ha>hb?p.h[ha-1]:'幫了大忙了！';const st=full?10:G.stamps,crS=full?fullCr:G.crown;
  const newHeart=ha>hb;if(newHeart)setTimeout(()=>{tone(988,.12,'sine',.05);tone(1319,.2,'sine',.05,.12)},500);
  pop(`<div class="gReq"><div class="gAvWrap">${av(c.k,56)}${newHeart?'<span class="gHeartUp">♥</span>':''}</div><div><b>${esc(p.name)}</b><small class="gHs">好感 ${Array.from({length:3},(_,i)=>i<ha?`<span class="${newHeart&&i===ha-1?'hnew':''}">♥</span>`:'♡').join('')}${newHeart?'（新的一顆心！）':''}</small></div></div>
   <p class="gSay"><em>「${newHeart?'':'謝謝你！'}${esc(said)}」</em></p>
   <div class="gStamps">${Array.from({length:10},(_,i)=>`<div class="gStamp${i>=st-w&&i<st?' pop':''}">${i<st?seal(crS[i],''):''}</div>`).join('')}</div>
-  <div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn pri" data-ok="1">太好了</button></div>`,()=>{if(Q.length)fxRun(Q,()=>render())})}
+  <div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn pri" data-ok="1">太好了</button></div>`,()=>{if(Q.length)fxRun(Q,after);else after()})}
 
-ov.onclick=e=>{const t=e.target.closest('button,[data-owl]');if(!t||t.closest('.gPop'))return;const ds=t.dataset;
+ov.onclick=e=>{const t=e.target.closest('button,[data-owl],[data-desk]');if(e.target.closest('.gPop,.gFx'))return;deskSkip();if(!t)return;const ds=t.dataset;
+ if(ds.opt!=null){const o=view==='desk'&&DK&&DK.opts[+ds.opt];if(o){tone(600,.04,'triangle',.03);o[1]()}return}
+ if(ds.desk){home(1);return}
  if(ds.x){close();return}
+ if(ds.owl!=null){poke(+ds.owl);return}
  if(ds.tab!=null){tab=+ds.tab;render();return}
- if(ds.col){const c=document.getElementById('colBtn');if(c)c.click();return}
- if(ds.owl){owlI++;render();tone(520,.07,'sine',.05);tone(440,.09,'sine',.05,.08);return}
- if(ds.take){const c=findC(ds.take);if(!c)return;c.t=1;if(c.sil)c.td=today();save();tone(660,.08,'triangle',.05);render();H.toast('📜 收下委託單了！',1400);return}
+ if(ds.fktest){G.exam=null;const c=makeExam(2);if(c)G.exam=c;save();render();return}
+ if(ds.ridtest){G.exam=null;const c=makeExam(1);if(c)G.exam=c;save();render();return}
  if(ds.tomorrow){G.day='';G.swap='';refill();render();return}
- if(ds.silhint){const c=findC(ds.silhint);if(!c||c.hl>=2||silDay(c)<SILDAY[c.hl||0])return;c.hl=(c.hl||0)+1;c.hd=today();save();tone(520,.07,'sine',.05);tone(660,.09,'sine',.05,.08);render();
-  H.toast(c.hl===1?'咕咕：「我把燈拿近一點⋯⋯影子裡的線條看得到了嗎？」':'嚕嚕：「名字的第一個字，我幫你寫上去了。（推眼鏡）」',3200);return}
  if(ds.silday){const c=findC(ds.silday);if(c){silDay(c);const d=new Date(Date.UTC(...c.td.split('-').map((v,i)=>i===1?v-1:+v))-3*864e5);c.td=d.toISOString().slice(0,10);save();render()}return}
  if(ds.silreset){const c=findC(ds.silreset);if(c){c.hl=0;c.hd='';c.td=today();c.its.forEach(x=>x[2]=0);save();render()}return}
  if(ds.fake){const c=findC(ds.fake);if(c){c.its.forEach(x=>x[2]=x[1]);save();render()}return}
- if(ds.depart){G.mode=1;save();pill();close();setTimeout(()=>H.openMap(),200);H.toast('🧭 委託模式開始！挑一個地方出發吧',2200);return}
- if(ds.swap){const L=G.board.filter(c=>!c.t);if(!L.length||G.swap===today())return;
-  pop(`<div class="gH3" style="margin-top:0">要換掉哪一張？（每天 1 次）</div>${L.map(c=>`<button class="gTitle" data-swapk="${c.id}">${av(c.k,32)} ${esc(P[c.k].name)}<small>${c.its.map(x=>ITEMS[x[0]][0]).join('、')}</small></button>`).join('')}<div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn" data-ok="1">不換了</button></div>`);return}
- if(ds.done){const c=findC(ds.done);if(c&&fullC(c))finish(c);if(tab===0){const keep=[...ov.querySelectorAll('.gPop,.gFx')];render();keep.forEach(p=>ov.querySelector('.gw').appendChild(p))}return}
  if(ds.titles){const own=titles();
   pop(`<div class="gH3" style="margin-top:0">換一個稱號掛在名字旁</div>${own.length?own.map(t=>`<button class="gTitle${t===G.title?' on':''}" data-pick="${esc(t)}">🏅 ${esc(t)}<small>${t===G.title?'使用中':''}</small></button>`).join('')+`<button class="gTitle" data-pick="">不掛稱號</button>`:'<p class="gNote">還沒有稱號。完成委託拿地區、專長徽章，或和委託人變成好朋友，就會有稱號可以掛。</p>'}<div class="gAct" style="padding-right:0;justify-content:center"><button class="gBtn" data-ok="1">關閉</button></div>`);return}
 };
 let paused=0;
 /* 從公會打開收集冊時，收集冊要蓋在公會上面；關掉收集冊公會再回到最上面 */
 try{const co=document.getElementById('colOv');if(co)new MutationObserver(()=>document.body.classList.toggle('gcol',!co.classList.contains('hide'))).observe(co,{attributes:true,attributeFilter:['class']})}catch(_){}
-function close(){ov.classList.add('hide');try{const g=H.game();if(paused&&g&&g.running){g.t0+=performance.now()-paused}}catch(_){}paused=0}
-function playIntro(){const gw=ov.querySelector('.gw')||ov;const old=gw.querySelector('#gIntro');if(old)old.remove();
- const [who,line]=OWLSAY[owlI%OWLSAY.length],chars=[...line];
- const d=document.createElement('div');d.id='gIntro';
- d.innerHTML=`<div class="giCnt"></div><div class="giOwls"><span class="o1">${owl(0)}</span><span class="o2">${owl(1)}</span></div><div class="giBub"><b>${esc(who)}</b>：<span class="giT"></span><i class="giCur">▌</i></div>`;
- gw.appendChild(d);ov.classList.remove('gDrop');const tEl=d.querySelector('.giT');let i=0,timer=0,end=false,t1=0;
- setTimeout(()=>{tone(523,.06,'sine',.04);tone(659,.08,'sine',.04,.16)},120);
- const out=()=>{if(end)return;end=true;clearInterval(timer);clearTimeout(t1);d.classList.add('out');void ov.offsetWidth;ov.classList.add('gDrop');
-  [0,.12,.24].forEach(w=>tone(330,.05,'triangle',.03,w+.1));setTimeout(()=>d.remove(),330);setTimeout(()=>ov.classList.remove('gDrop'),1300)};
- const typed=ms=>{clearInterval(timer);tEl.textContent=line;d.classList.add('typed');clearTimeout(t1);t1=setTimeout(out,ms)};
- t1=setTimeout(()=>{timer=setInterval(()=>{if(end)return;if(i>=chars.length){typed(700);return}tEl.textContent+=chars[i++];if(i%2)tone(1180+Math.random()*160,.025,'square',.012)},48)},560);
- d.onclick=e=>{e.stopPropagation();if(d.classList.contains('typed'))out();else typed(450)}}
-H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();owlI=Math.floor(Math.random()*OWLSAY.length);tab=0;lastTab=-1;render();ov.classList.remove('hide');if(src!=='quiet')playIntro();try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
+function close(){clearInterval(dkT);ov.classList.add('hide');try{const g=H.game();if(paused&&g&&g.running){g.t0+=performance.now()-paused}}catch(_){}paused=0}
+H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();pill();
+ /* 今天第一次進來：貓頭鷹跳上櫃台、一個字一個字說；同一天再來直接出現選項 */
+ const d=today(),first=!G.hi&&!G.done,again=G.hi===d,gap=G.hi?dnum(d)-dnum(G.hi):0;G.hi=d;save();tab=0;lastTab=-1;DK=null;const [w,l]=greet(gap,first);dkHop=again||src==='quiet'?0:1;
+ ov.classList.remove('hide');desk(w,l,homeOpts(),null,{fast:again||src==='quiet'});if(!again&&src!=='quiet'){tone(523,.06,'sine',.04,.12);tone(659,.08,'sine',.04,.28)}
+ try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
  G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P,
  dbg:{refill,finish,makeC,makeGold,DTIER,newDay(){G.day='';G.swap='';refill()}}}; /* 測試用 */
 })();

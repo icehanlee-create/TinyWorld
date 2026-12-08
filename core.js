@@ -187,7 +187,7 @@ function chatSay(sc){const P=CHATSAY[sc];if(!P)return;const bag={};
   if(v.includes('M-14,-10 h28')&&!v.includes('class="qbob"')){if(Math.random()>=.75)return;const t=take(sp.kind)||take(v.includes('C-8,-2 -5,-9 0,-5')?'heart':v.includes('class="nt"')?'note':'dots');if(t)sp.say=t}
   else{const t=take(sp.kind);if(t)sp.say=t}})}
 /* ================= items ================= */
-let items=[];
+let items=[];let fakes=[]; /* 2026-12-08d 鑑定考：場景裡的假貨（t.fk＝真品 id），不放進 items，不影響計數 */
 const OCCK=new Set(['pineS','woodpile','tubStack','snowmanBig','toro','rockS','fruitTree','cow','bush','barrel','crate','rock','walker','gnome','hay','pine','round','pot']);
 function regionOf(x,y){for(const [k,g] of Object.entries(REG))if(x>=g.x&&x<=g.x+g.w&&y>=g.y&&y<=g.y+g.h)return k;return null}
 function sampleIn(reg,t){const g=REG[reg];
@@ -322,7 +322,7 @@ function placeItems(){
  if(om){om.innerHTML='';OM.sprites=null} /* 量完就清掉，手機上不留一堆看不見的圖形 */
 }
 /* 2026-12-04 委託模式：同一天同一關物件位置固定（guild.js GHOOK.plan／gone）。場景本來就固定（loadScene 用 mulberry32），只要擺放時用固定種子 */
-function gPlace(){let P_=null;try{P_=TYPES._g&&GHOOK.plan?GHOOK.plan(level):null}catch(e){console.error(e)}
+function gPlace(){fakes=[];let P_=null;try{P_=TYPES._g&&GHOOK.plan?GHOOK.plan(level):null}catch(e){console.error(e)}
  if(!P_){placeItems();return}
  const keep=TYPES,R0=Math.random;TYPES=P_.types;Math.random=mulberry32(P_.seed);
  try{placeItems()}finally{Math.random=R0;TYPES=keep}
@@ -344,6 +344,7 @@ function gPlace(){let P_=null;try{P_=TYPES._g&&GHOOK.plan?GHOOK.plan(level):null
   items=out}
  try{GHOOK.saveRec&&GHOOK.saveRec(level,items.map(it=>({i:it.t.id,x:r1(it.x),y:r1(it.y),s:Math.round(it.sc*1000)/1000,r:Math.round(it.rot*10)/10,f:it.fl?1:0,h:it.how,fl:it.float?1:0,o:it.occ?[it.occ.kind,r1(it.occ.x),r1(it.occ.y)]:0,g:it._g?1:0})))}catch(e){console.error(e)}
  items.forEach(it=>{it.x=r1(it.x);it.y=r1(it.y)});
+ fakes=items.filter(it=>it.t.fk&&!it._g&&TYPES.some(t=>t.id===it.t.fk)); /* 假貨：今天點過的（_g）不再出現 */
  items=items.filter(it=>{if(it._g)return false;const t=TYPES.find(x=>x.id===it.t.id);if(!t)return false;it.t=t;try{return !(GHOOK.gone&&GHOOK.gone(level,it))}catch(_){return true}});
  TYPES.forEach(t=>{if(!t._none)t._n=items.filter(it=>it.t.id===t.id).length})}
 const itemsL=$('#itemsL'),marks=$('#marks'),fx=$('#fx');
@@ -455,10 +456,10 @@ let clovers={story:null,bonus:null};
 const HOSTK=new Set(['bush','round','pine','pineS','barrel','crate','crateStack','hay','rock','rockS','woodpile','tubStack','fern','rubble','snowMound','fruitTree','pillarB','stele','suitcase','well','pot']);
 const HOSTN={bush:'草叢',round:'大樹',pine:'松樹',pineS:'小松樹',barrel:'木桶',crate:'箱子',crateStack:'一疊箱子',hay:'乾草堆',rock:'大石頭',rockS:'小石頭',woodpile:'柴堆',tubStack:'一疊木盆',fern:'蕨類',rubble:'碎石堆',snowMound:'雪堆',fruitTree:'果樹',pillarB:'斷掉的石柱',stele:'刻字石碑',suitcase:'皮箱',well:'水井',pot:'花盆'};
 /* 每關兩株：story＝完成小故事後才點得出來（第三顆星）；bonus＝自己找的隱藏幸運草（隱藏第四顆星） */
-function placeClover(){clovers={story:null,bonus:null};const SC=SCENES[scene],used=new Set(items.map(it=>it.occ).filter(Boolean));
+function placeClover(){clovers={story:null,bonus:null};const SC=SCENES[scene],used=new Set(items.concat(fakes).map(it=>it.occ).filter(Boolean));
  const hosts=sprites.filter(sp=>HOSTK.has(sp.kind)&&!used.has(sp)&&sp.x>SC.x0+60&&sp.x<SC.x1-60&&sp.y>420&&sp.y<(SC.y1||H)-60);
  const pick=(kind,ok)=>{for(let t=0;t<80&&hosts.length;t++){const h=hosts[Math.floor(Math.random()*hosts.length)];if(used.has(h)||!ok(h))continue;const side=Math.random()<.5?-1:1,x=h.x+side*h.w*.45,y=h.y-Math.min(h.h*.3,14);
-  if(isWater(x,y)||items.some(o=>Math.hypot(o.x-x,o.y-y)<50))continue;used.add(h);return {kind,x,y,host:h,found:false,revealed:false,rot:rnd(-30,30)}}return null};
+  if(isWater(x,y)||items.concat(fakes).some(o=>Math.hypot(o.x-x,o.y-y)<50))continue;used.add(h);return {kind,x,y,host:h,found:false,revealed:false,rot:rnd(-30,30)}}return null};
  const g=storySp.giver;
  if(STORIES[scene]&&g)clovers.story=pick('story',h=>Math.hypot(h.x-g.x,h.y-g.y)>350)||pick('story',()=>true);
  const cs=clovers.story;clovers.bonus=pick('bonus',h=>!cs||Math.hypot(h.x-cs.x,h.y-cs.y)>450)||pick('bonus',()=>true)}
@@ -470,17 +471,17 @@ function foundClover(c){c.found=true;if(c.kind==='story'){st.clover=true;colClov
  const spk=document.getElementById('cloverSpark-'+c.kind);if(spk)spk.remove();const el=document.getElementById('cloverEl-'+c.kind);if(el){el.classList.add('got');setTimeout(()=>el.style.display='none',600)}
  burst(c.x,c.y);floatText(c.x,c.y-20,c.kind==='bonus'?'隱藏幸運草！':'幸運草！');toast(c.kind==='bonus'?'✨ 找到隱藏的幸運草！過關時會多一顆隱藏星星':'🍀 拿到這一關的幸運草了！',2600);sfx.typeDone()}
 function renderItems(){
- itemsL.innerHTML=items.map((it,i)=>{
+ const all=items.concat(fakes);itemsL.innerHTML=all.map((it,i)=>{
   const sx=it.fl&&it.t.id!=='letter'&&!it.t.nofl?-it.sc:it.sc; /* 2026-11-21 使用者：有字的物件（例：字母積木）不要左右顛倒 → 物件類型加 nofl:true 就不會隨機翻面 */
   let s=`<g class="item" data-i="${i}" transform="translate(${f(it.x)},${f(it.y)}) rotate(${f(it.rot)}) scale(${f(sx)},${f(it.sc)})"><g class="inner">${it.t.id==='fish'?'':it.float?`<ellipse cx="0" cy="${f(it.r*.55)}" rx="${f(it.r*1.25)}" ry="4" fill="#e6faf6" opacity=".85" stroke="#fff" stroke-width="1.2"/><path d="M${f(-it.r*1.6)},${f(it.r*.7)} q4,-3 8,0 M${f(it.r*1.0)},${f(it.r*.8)} q4,-3 8,0" fill="none" stroke="#fff" stroke-width="1.4"/>`:`<ellipse cx="2" cy="${f(it.r*.75)}" rx="${f(it.r*.9)}" ry="3" fill="#000" opacity=".18" stroke="none"/>`}${ART[it.t.id]}</g></g>`;
   if(it.occ)s+=`<g class="still">${it.occ.svg}</g>`;
   return s}).join('');
  [clovers.story,clovers.bonus].forEach(c=>{if(!c)return;itemsL.insertAdjacentHTML('afterbegin',`<g id="cloverEl-${c.kind}" class="item" style="display:none" transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.rot)})"><g class="inner">${CLOVER}</g></g>`);
   if(c.kind==='bonus')addSpark(c,'slow')});
- itemsL.querySelectorAll('.item[data-i]').forEach(el=>items[+el.dataset.i].el=el);
+ itemsL.querySelectorAll('.item[data-i]').forEach(el=>all[+el.dataset.i].el=el);
  marks.innerHTML='';fx.innerHTML='';
  document.querySelectorAll('#bg .still').forEach(e=>e.classList.remove('still'));
- items.forEach(it=>{if(it.occ){const e=document.querySelector(`#bg [data-n="${it.occ.n}"]`);if(e)e.classList.add('still')}});
+ all.forEach(it=>{if(it.occ){const e=document.querySelector(`#bg [data-n="${it.occ.n}"]`);if(e)e.classList.add('still')}});
 }
 
 /* ================= view ================= */
@@ -568,19 +569,19 @@ function iconVB(id){if(ICONVB[id])return ICONVB[id];let vb='-21 -21 42 42';
 const icon=id=>`<svg viewBox="${iconVB(id)}"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${ART[id]}</g></svg>`;
 const leftOf=id=>items.filter(it=>!it.found&&(!id||it.t.id===id)).length;
 function renderTray(){{const R=ROOMC();if(R&&R.tray){R.tray($('#chips'));return}} /* 室內小關卡：下方換成點單圖卡 */
- const SL=id=>TYPES._g&&GHOOK.sil?GHOOK.sil(id):0,SN=(id,nm)=>TYPES._g&&GHOOK.name?GHOOK.name(id,nm):nm; /* 2026-12-05 剪影考：還沒找到第一個的東西畫成剪影、名字藏起來（guild.js） */
- $('#chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t.id}" aria-label="${SN(t.id,t.name)}"><span class="ic${SL(t.id)?' sil'+SL(t.id):''}">${icon(t.id)}<span class="ok">✓</span></span><span class="dots${PTD(t)>4?' many':''}">${'<i></i>'.repeat(PTD(t))}</span>${TYPES._g?'<span class="gsum"></span>':''}</button>`).join('');
- $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=TYPES.find(x=>x.id===b.dataset.t),n=leftOf(t.id);trayTip(b,TYPES._g&&GHOOK.tip?GHOOK.tip(t,n):SEC()?(n?`${t.name}：找到 ${PER()-n} / ${PER()}`:`${t.name}：找齊了 ✓`):n?`${t.name}：還有 ${n} 個`:`${t.name}：全部找到了 ✓`)})}
+ const SL=id=>TYPES._g&&GHOOK.sil?GHOOK.sil(id):0,SN=(id,nm)=>TYPES._g&&GHOOK.name?GHOOK.name(id,nm):nm,RD=id=>TYPES._g&&GHOOK.rid?GHOOK.rid(id):null,IC=id=>{const r=RD(id);return r&&r.ic||icon(id)}; /* RD：2026-12-08c 謎語考，圖換成「謎一」 */ /* 2026-12-05 剪影考：還沒找到第一個的東西畫成剪影、名字藏起來（guild.js） */
+ $('#chips').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t.id}" aria-label="${SN(t.id,t.name)}"><span class="ic${SL(t.id)?' sil'+SL(t.id):''}${(RD(t.id)||{}).ic?' rid':''}">${IC(t.id)}<span class="ok">✓</span></span><span class="dots${PTD(t)>4?' many':''}">${'<i></i>'.repeat(PTD(t))}</span>${TYPES._g?'<span class="gsum"></span>':''}</button>`).join('');
+ $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=TYPES.find(x=>x.id===b.dataset.t),n=leftOf(t.id),rd=RD(t.id);trayTip(b,TYPES._g&&GHOOK.tip?GHOOK.tip(t,n):SEC()?(n?`${t.name}：找到 ${PER()-n} / ${PER()}`:`${t.name}：找齊了 ✓`):n?`${t.name}：還有 ${n} 個`:`${t.name}：全部找到了 ✓`,rd)})}
 /* 點下方列的物件：說明直接顯示在那個物件正上方，不跑到畫面最上面 */
-let trayTipT;function trayTip(chip,msg){const tray=$('#tray');let el=document.getElementById('trayTip');if(!el){el=document.createElement('div');el.id='trayTip';tray.appendChild(el)}
- el.textContent=msg;const tr=tray.getBoundingClientRect(),cr=chip.getBoundingClientRect(),cx=cr.left+cr.width/2-tr.left;el.style.left='0px';el.classList.add('show');
+let trayTipT;function trayTip(chip,msg,rid){const tray=$('#tray');let el=document.getElementById('trayTip');if(!el){el=document.createElement('div');el.id='trayTip';tray.appendChild(el)}
+ el.textContent=msg;el.classList.toggle('rid',!!rid);const tr=tray.getBoundingClientRect(),cr=chip.getBoundingClientRect(),cx=cr.left+cr.width/2-tr.left;el.style.left='0px';el.classList.add('show');
  const w=el.offsetWidth,L=Math.max(w/2+8,Math.min(tr.width-w/2-8,cx));el.style.left=L+'px';el.style.setProperty('--ax',(cx-L+w/2)+'px');
- clearTimeout(trayTipT);trayTipT=setTimeout(()=>el.classList.remove('show'),1800)}
+ clearTimeout(trayTipT);trayTipT=setTimeout(()=>el.classList.remove('show'),rid?5000:1800)} /* 謎語要留久一點才讀得完 */
 function updateCounts(bump){{const R=ROOMC();if(R&&R.counts){R.counts(bump);return}} /* 室內小關卡：表頭顯示第幾杯 */
  let tot=TYPES.reduce((a,t)=>a+PT(t),0),got=tot-leftOf();if(TYPES._g&&GHOOK.counts){[got,tot]=GHOOK.counts();tot=Math.max(1,tot)} /* 委託模式：表頭顯示全部委託的合計，不透露這一關有幾個 */$('#foundN').textContent=got;$('#foundTxt').textContent=`${got} / ${tot}`;$('#trayProg').textContent=`${got}/${tot}`;
  const C=2*Math.PI*18;$('#ringArc').setAttribute('stroke-dasharray',`${f(C*got/tot)} ${f(C)}`);
  TYPES.forEach(t=>{const n=TYPES._g&&GHOOK.left?GHOOK.left(t.id):leftOf(t.id),c=$(`.chip[data-t="${t.id}"]`);if(!c)return;if(n===0&&!c.classList.contains('done'))$('#chips').appendChild(c);c.classList.toggle('done',n===0);c.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<PTD(t)-n));if(TYPES._g&&GHOOK.chip){const g_=c.querySelector('.gsum');if(g_)g_.textContent=GHOOK.chip(t)}
-  if(TYPES._g&&GHOOK.sil){const ic=c.querySelector('.ic'),lv=GHOOK.sil(t.id),was=ic.classList.contains('sil1')||ic.classList.contains('sil2');ic.classList.toggle('sil1',lv===1);ic.classList.toggle('sil2',lv===2);if(was&&!lv){ic.classList.remove('silRev');void ic.offsetWidth;ic.classList.add('silRev')}c.setAttribute('aria-label',GHOOK.name?GHOOK.name(t.id,t.name):t.name)}});
+  if(TYPES._g&&GHOOK.sil){const ic=c.querySelector('.ic'),lv=GHOOK.sil(t.id),rd=GHOOK.rid?GHOOK.rid(t.id):null,hadR=ic.classList.contains('rid'),nowR=!!(rd&&rd.ic),was=ic.classList.contains('sil1')||ic.classList.contains('sil2')||hadR;if(hadR!==nowR){const sv=ic.querySelector('svg');if(sv)sv.outerHTML=nowR?rd.ic:icon(t.id);ic.classList.toggle('rid',nowR)}ic.classList.toggle('sil1',lv===1);ic.classList.toggle('sil2',lv===2);if(was&&!lv&&!nowR){ic.classList.remove('silRev');void ic.offsetWidth;ic.classList.add('silRev')}c.setAttribute('aria-label',GHOOK.name?GHOOK.name(t.id,t.name):t.name)}});
  if(bump){const c=$(`.chip[data-t="${bump}"]`);if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');if(!c.classList.contains('done'))c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}}}
 
 /* ================= game ================= */
@@ -640,7 +641,7 @@ let howOrig=null,ruleOrig=null;
 function renderStart(){const L=LEVELS[level];{const hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=`這一關要找的 ${TYPES.length} 樣東西`;hd.querySelector('span').textContent=TYPES._g?'📜 委託模式（不算星星）':`每樣 ${L.per||4} 個`}
   const how=document.querySelector('#startOv .how'),rule=document.querySelector('#startOv .rule');if(howOrig===null){howOrig=how.innerHTML;ruleOrig=rule.innerHTML}
   const SX=L.secret&&SECRETS[level];how.innerHTML=SX&&SX.how?SX.how:howOrig;rule.innerHTML=SX&&SX.rule?SX.rule:ruleOrig;$('#startBtn').textContent=SX?'開始探險':'開始尋找'}$('#startTitle').textContent=L.title;$('#startDesc').innerHTML=borrowed.length?`這次<b>${borrowed.map(t=>t.short).join('、')}</b>也跑來這裡了！`:'';
- $('#startGrid').innerHTML=TYPES.map(t=>{const lv=TYPES._g&&GHOOK.sil?GHOOK.sil(t.id):0;return `<div><span class="t${lv?' sil'+lv:''}">${icon(t.id)}</span>${lv&&GHOOK.name?GHOOK.name(t.id,t.short):t.short}</div>`}).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
+ $('#startGrid').innerHTML=TYPES.map(t=>{const rd=TYPES._g&&GHOOK.rid?GHOOK.rid(t.id):null;if(rd)return `<div class="ridRow"><span class="t${rd.ic?'':' sil1'}">${rd.ic||icon(t.id)}</span><span>${rd.t.map(s=>s+'。').join('<br>')}</span></div>`;const lv=TYPES._g&&GHOOK.sil?GHOOK.sil(t.id):0;return `<div><span class="t${lv?' sil'+lv:''}">${icon(t.id)}</span>${lv&&GHOOK.name?GHOOK.name(t.id,t.short):t.short}</div>`}).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
  {const R=ROOMC();if(R&&R.startInfo){const I=R.startInfo(),hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=I.b;hd.querySelector('span').textContent=I.span}$('#startGrid').innerHTML=I.grid}} /* 室內小關卡：開始畫面列這一局的材料 */
  let best=null;try{best=parseFloat(localStorage.getItem('townhunt-best-L'+level))}catch(_){}$('#startBest').textContent=best?`這一關最佳紀錄 ${Math.floor(best/60)}:${String(Math.floor(best%60)).padStart(2,'0')}`:''}
 /* ---- exploration fog ---- */
@@ -673,7 +674,7 @@ function applyTestUI(){document.querySelectorAll('.tbtn').forEach(b=>b.style.dis
    存成文字 'lv12'（雲端合併時文字取新上傳那份；數字會取大的）。 */
 function rememberLv(n){try{if(testMode||window.TEST_LEVEL)return;const L=LEVELS[n];if(!L)return;const m=(L.secret||L.room)?L.home:n;if(m&&LEVELS[m]&&!LEVELS[m].secret&&!LEVELS[m].room)localStorage.setItem('townhunt-lastlv','lv'+m)}catch(_){}}
 function newGame(keepView){cloudTick(1);rememberLv(level);if(PANO)panoSet(false);WINGO=0;const S=SEC();
- if(S){items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
+ if(S){fakes=[];items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
  reunionReset();story={step:0,done:false};storyBubble();renderTray();updateCounts();
  st={running:true,t0:performance.now(),hintsLeft:HINTS,misses:0,clover:false,bonus:false};setHintUI();
  measure();if(S)S.start();else if(!keepView){const c=LEVELS[level].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base}}clampV();apply();reveal(true);clearInterval(timer);timer=setInterval(tick,250);tick();
@@ -708,9 +709,10 @@ function askExit(n){const E=EXITS[n],A=E.ask||{},ov=$('#exitOv')||(()=>{const d=
  ov.querySelector('#exitWait').onclick=()=>{ov.classList.add('hide');resume();if(A.waitMsg)toast(A.waitMsg,3600)}}
 function onTap(sx,sy){if(!st.running||PANO)return;const wx=(sx-view.tx)/view.s,wy=(sy-view.ty)/view.s;{const S=SEC();if(S){S.tap(wx,wy);return}}if(!isRevealed(wx,wy))return;let best=null,bd=1e9,near=false;
  for(const c of [clovers.story,clovers.bonus])if(c&&c.revealed&&!c.found&&Math.hypot(c.x-wx,c.y-wy)<Math.max(14,13/view.s)){foundClover(c);return}
- for(const it of items){if(!isRevealed(it.x,it.y))continue;const d=Math.hypot(it.x-wx,it.y-wy),lim=Math.max(it.r*it.sc+3,13/view.s);if(d<lim){if(it.found)near=true;else if(d<bd){best=it;bd=d}}}
- if(best)found(best);else if(!near)miss(wx,wy)}
+ for(const it of fakes.length?items.concat(fakes):items){if(!isRevealed(it.x,it.y))continue;const d=Math.hypot(it.x-wx,it.y-wy),lim=Math.max(it.r*it.sc+3,13/view.s);if(d<lim){if(it.found)near=true;else if(d<bd){best=it;bd=d}}}
+ if(best){if(best.t.fk)fakeTap(best);else found(best)}else if(!near)miss(wx,wy)}
 function svgEl(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fakeTap(it){it.found=true;sfx.miss();if(it.occ)it.el.parentNode.appendChild(it.el);const el=it.el,off=()=>{el.classList.add('got');setTimeout(()=>{el.style.display='none'},600)};try{GHOOK.fake(it,off)}catch(e){console.error(e);off()}} /* 鑑定考：點到假貨 → 比較卡（guild.js），關掉後假貨消失 */
 function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GHOOK.found(it.t.id,it)}catch(e){console.error(e)}it.el.classList.add('got');const rr=it.r*it.sc+8;
  if(it.occ){it.el.parentNode.appendChild(it.el)}
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
@@ -806,7 +808,7 @@ $('#gameTitle').onclick=()=>{tCount++;clearTimeout(tTimer);tTimer=setTimeout(()=
 /* 測試用直接過關：只算星星，不寫進收集冊（收集冊只記真的找到的東西） */
 $('#winBtn').onclick=()=>{if(!st.running)return;items.forEach(it=>{it.found=true});st.clover=true;st.bonus=true;if(story)story.done=true;updateCounts();win()};
 $('#resetBtn').onclick=()=>{prog={unlocked:1,found:[]};saveProg();try{LEVELS.forEach((L_,n)=>{if(!L_)return;localStorage.removeItem('townhunt-best-L'+n);localStorage.removeItem('townhunt-stars-L'+n)});RESETKEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem('townhunt-col');/* 2026-11-20：秘境、找路關卡的記錄（例如復活島海圖 townhunt-rapa）在那一關的檔案還沒載入時不在 RESETKEYS 裡 → 一律清掉 townhunt- 開頭的記錄（音效開關、測試模式開關保留），再重新整理，記憶體裡的舊狀態也一起清掉 */Object.keys(localStorage).filter(k=>k.startsWith('townhunt-')&&k!=='townhunt-muted'&&k!=='townhunt-test').forEach(k=>localStorage.removeItem(k))}catch(_){}COL={i:{},c:{},s:{},b:{}};st.running=false;clearInterval(timer);setLevel(1);toast('進度已重置：只開放第 1 關，收集冊也清空了',2600);setTimeout(()=>location.reload(),1800);return;
- items=[];itemsL.innerHTML='';const lw=document.getElementById('lockWall');lw.classList.remove('gone2');buildFog();setLevel(1);measure();const c=LEVELS[1].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base};clampV();apply();toast('進度已重置，只開放第 1 關')};
+ items=[];fakes=[];itemsL.innerHTML='';const lw=document.getElementById('lockWall');lw.classList.remove('gone2');buildFog();setLevel(1);measure();const c=LEVELS[1].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base};clampV();apply();toast('進度已重置，只開放第 1 關')};
 const closeMenu=()=>$('#menu').classList.add('hide');
 $('#menuBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('hide')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#menuBtn'))closeMenu()},true);
@@ -850,7 +852,7 @@ function fixNotes(root){if(!root)return;root.querySelectorAll('.nt').forEach(g=>
  g.setAttribute('transform',m.a*m.d-m.b*m.c<0?`translate(${x+9},${y}) scale(-1,1)`:`translate(${x},${y})`)})}
 function loadScene(n){if(scene===n)return;scene=n;SCN=n;NGHOOKS.forEach(h=>{try{h(0)}catch(e){console.error(e)}}); /* 換場景時先清掉上一個場景的動態圖層 */ROADS.length=0;sizeCanvas(n);sprites.length=0;occ.fill(0);
  for(let j=0;j<GR;j++)for(let i=0;i<GC;i++)wat[j*GC+i]=isWater(i*CELL+CELL/2,j*CELL+CELL/2)?1:0;rng=mulberry32(77+n*101);
- items=[];itemsL.innerHTML='';
+ items=[];fakes=[];itemsL.innerHTML='';
  $('#bg').innerHTML=buildScene(n);
  fixNotes($('#bg'));
  spEls=[...document.querySelectorAll('#bg .sp')].map(el=>({el,x:+el.dataset.x,y:+el.dataset.y,on:false}));
@@ -1379,7 +1381,7 @@ window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuf
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
  ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
- itemsNow:()=>items,foundNow:it=>found(it), /* 測試用 */
+ itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 測試模式：選單列出測試中的關卡（編號 900 以上、還沒接上主線的主線關卡），在 Claude 作品裡也能直接玩（2026-11-12） */
 LEVELS.forEach((L_,n)=>{if(!L_||((n<900||L_.secret)&&!L_.room)||document.getElementById('tLv'+n))return; /* 2026-11-24h 室內小關卡（還沒有入口）也列在測試選單 */const b=document.createElement('button');b.id='tLv'+n;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>🧪 測試中的關卡：${L_.title}</span>`;
