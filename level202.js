@@ -101,9 +101,9 @@ const dishes=[
  {id:'bread202',act:'knead',name:'國王麵包環',ings:['flour202','egg202','butter202','honey202'],n:[3,2,2,1],col:'#d8963a',kind:'ring'},
  {id:'apie202',act:'knead',name:'蘋果派',ings:['flour202','apple202','butter202','egg202'],n:[3,3,2,1],col:'#d89a4a',kind:'pie'},
  {id:'mpie202',act:'knead',name:'起司肉派',ings:['flour202','beef202','chee202','egg202'],n:[3,2,3,1],col:'#e8b84a',kind:'pie2'}];
-/* 一局的組合：攪拌、翻炒、揉麵各一道，食材不重複 */
+/* 一局的組合：攪拌、翻炒、揉麵各一道。2026-12-08h 使用者：食材可以重複（不重複的話只湊得出 2 組，有 3 道永遠抽不到） */
 function combos(){const by=k=>dishes.filter(d=>d.act===k),out=[];
- for(const a of by('stir'))for(const b of by('fry'))for(const c of by('knead')){const A=[...a.ings,...b.ings,...c.ings];if(new Set(A).size===A.length)out.push([a,b,c])}return out}
+ for(const a of by('stir'))for(const b of by('fry'))for(const c of by('knead'))out.push([a,b,c]);return out}
 
 /* 菜的圖（±20）：col＝放錯時變的怪顏色 */
 function dishArt(d,col){const c=col||d.col,P=`<ellipse cx="0" cy="8" rx="19" ry="6.5" fill="#fbf8f0"/><ellipse cx="0" cy="7" rx="13" ry="3.8" fill="none" stroke="#d8d0c0" stroke-width="1.2"/>`;
