@@ -46,13 +46,13 @@ body.secret.hasDark #secDark{display:block}body.secret.pano #secDark,body.secret
 const joy=document.createElement('div');joy.id='joy';joy.innerHTML='<div class="jb"></div><div class="jk"></div>';
 document.getElementById('app').appendChild(joy);
 const JV={x:0,y:0,id:null};const knob=joy.querySelector('.jk');
-function joyAt(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),R=44;
+function joyAt(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const q=r.width/136||1;let dx=(e.clientX-cx)/q,dy=(e.clientY-cy)/q;const d=Math.hypot(dx,dy),R=44;
  if(d>R){dx*=R/d;dy*=R/d}knob.style.transform=`translate(${dx}px,${dy}px)`;JV.x=dx/R;JV.y=dy/R}
 joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();JV.id=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}joy.classList.add('on');joyAt(e);
  const tip=joy.querySelector('.jt');if(tip){tip.remove();try{localStorage.setItem('townhunt-secret-tip','1')}catch(_){}}});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===JV.id)joyAt(e)});
 const joyEnd=e=>{if(e.pointerId!==JV.id)return;JV.id=null;JV.x=JV.y=0;knob.style.transform='';joy.classList.remove('on')};
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);joy.addEventListener('lostpointercapture',joyEnd);
 /* 電腦測試：方向鍵／WASD */
 const KEYS={};window.addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=1});window.addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=0});
 const keyVec=()=>{const x=(KEYS.arrowright||KEYS.d?1:0)-(KEYS.arrowleft||KEYS.a?1:0),y=(KEYS.arrowdown||KEYS.s?1:0)-(KEYS.arrowup||KEYS.w?1:0);const d=Math.hypot(x,y);return d?{x:x/d,y:y/d}:null};
@@ -66,6 +66,14 @@ const JDEF=jbtn.innerHTML;jbtn.setAttribute('aria-label','跳');   /* 2026-12-03
 document.getElementById('app').appendChild(jbtn);
 jbtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jbtn.classList.add('on');if(ACTIVE&&ACTIVE.jump)ACTIVE.jump()});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>jbtn.addEventListener(k,()=>jbtn.classList.remove('on')));
+/* 2026-12-09b 玩家回報：按著搖桿和跳躍鍵，整個畫面突然被瀏覽器放大 → 秘境裡搖桿、跳躍鍵、場景的觸碰一律不給瀏覽器處理（遊戲只用 pointer 事件） */
+[joy,jbtn].forEach(el=>['touchstart','touchmove','touchend'].forEach(k=>el.addEventListener(k,e=>{if(e.cancelable)e.preventDefault()},{passive:false})));
+['touchstart','touchmove'].forEach(k=>document.getElementById('stage').addEventListener(k,e=>{if(ACTIVE&&e.cancelable&&!(e.target.closest&&e.target.closest('button,.zpill,#panoBar')))e.preventDefault()},{passive:false}));
+/* 最後一道保險：還是被放大的話（index.html 會自動還原），搖桿和跳躍鍵跟著看得到的範圍走，一樣按得到 */
+const VV=window.visualViewport;
+function vvFix(){for(const el of [joy,jbtn]){el.style.transform='';el.style.transformOrigin='';if(!VV||VV.scale<1.02)continue;
+ const r=el.getBoundingClientRect(),s=VV.scale;el.style.transformOrigin='0 0';el.style.transform=`translate(${VV.offsetLeft+r.left/s-r.left}px,${VV.offsetTop+r.top/s-r.top}px) scale(${1/s})`}}
+if(VV){VV.addEventListener('resize',vvFix);VV.addEventListener('scroll',vvFix)}
 window.addEventListener('keydown',e=>{if(e.key===' '&&ACTIVE&&ACTIVE.jump&&document.body.classList.contains('hasJump')){e.preventDefault();ACTIVE.jump()}});
 /* ---------- 暗處的亮光圈（C.light 有設定的秘境才有）：螢幕上一層半透明暗色，主角和燈的位置挖出漸層的洞（CSS 遮罩，不用模糊濾鏡） ---------- */
 const dark=document.createElement('div');dark.id='secDark';document.getElementById('stage').appendChild(dark);
@@ -191,7 +199,7 @@ function make(C){
  const DUV=[[1,0],[.7071,.7071],[0,1],[-.7071,.7071],[-1,0],[-.7071,-.7071],[0,-1],[.7071,-.7071]];
  function tryJump(){if(!C.jump||J.on||busy()||pano||!on||P.cz)return;const cfg=C.jump,[ux,uy]=DUV[P.dir],st=5;
   /* 2026-12-03o C.jump.custom(P,dir)：秘境自己決定這一跳（例：爬二樓屋頂、甩鉤繩）。回傳 null＝照一般規則；{fail:'提示'}＝跳不上去；{x,y,then,T,h,spin}＝跳到那裡，落地後呼叫 then() */
-  if(cfg.custom){const q=cfg.custom(P,P.dir,E);if(q){if(q.fail){Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:P.x,y1:P.y,T:.34,h:14,spin:0,rot:0,z:0,then:null});const t=performance.now();if(t-farT>1200){farT=t;H.toast(q.fail,1800)}return}
+  if(cfg.custom){const q=cfg.custom(P,P.dir,E);if(q){if(q.ride)return;/* 12-09b：秘境自己處理這一跳（滑降繩） */if(q.fail){Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:P.x,y1:P.y,T:.34,h:14,spin:0,rot:0,z:0,then:null});const t=performance.now();if(t-farT>1200){farT=t;H.toast(q.fail,1800)}return}
     Object.assign(J,{on:true,t:0,x0:P.x,y0:P.y,x1:q.x,y1:q.y,T:q.T||cfg.T||.62,h:q.h||cfg.h||46,spin:q.spin??1,rot:0,z:0,then:q.then||null});P.walk=false;try{H.tone(520,.08,'triangle',.06);H.tone(780,.1,'triangle',.05,.1)}catch(_){}if(q.start)q.start();return}}
   let gap=-1,land=null,hitSolid=false;
   for(let d=st;d<=cfg.max;d+=st){const x=P.x+ux*d,y=P.y+uy*d;

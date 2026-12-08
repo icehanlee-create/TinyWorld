@@ -390,6 +390,8 @@ let ROPE=null;   /* 甩鉤繩的時候畫一條繩子 */
 const WIDE=[{row:1,xa:1520,xb:1700,go:'北'},{row:5,xa:1440,xb:1640,go:'北'}];
 const wideAt=(x,y)=>WIDE.find(w=>{const bs=BLK.filter(b=>b.row===w.row);const y0=Math.min(...bs.map(b=>b.y0)),y1=Math.max(...bs.map(b=>b.y1));return x>w.xa-2&&x<w.xb+2&&y>y0-8&&y<y1+4})||null;
 function jumpCustom(P,dir,E){const [ux,uy]=DUV8[dir],cur=PL.up;
+ /* 0. 站在滑降繩的柱子旁邊按跳 → 抓住竹筒滑下去（2026-12-09b） */
+ if(zipNear(P,50)){zipRide(E);return {ride:1}}
  /* 1. 站在天水桶上、面向北邊 → 跳上那一塊二樓屋頂 */
  if(cur&&cur.kind==='step'&&uy<-.5){const u=cur.tier;return {x:clampN(P.x,u.x0+8,u.x1-8),y:u.y1-8,h:60,then:()=>{PL.up=u}}}
  /* 2. 在一樓屋頂：前面是天水桶 → 跳上水桶；前面是二樓的牆 → 有台階或鉤繩才上得去 */
@@ -412,8 +414,11 @@ const stepArt=()=>`<ellipse cx="0" cy="2" rx="22" ry="4" fill="#000" opacity=".2
 const beamArt=()=>`<rect x="-4" y="-5" width="30" height="7" fill="#a8803a" stroke-width="1.6"/><g transform="translate(28,-2)"><path d="M0,-6 L1.6,-1.6 L6,0 L1.6,1.6 L0,6 L-1.6,1.6 L-6,0 L-1.6,-1.6Z" fill="#fff6b0" stroke="#e0b44a" stroke-width="1"><animate attributeName="opacity" values="0;1;0;0" dur="2.4s" repeatCount="indefinite"/></path></g>`;
 /* 3A 滑降繩：火見櫓旁 → 大街南邊的屋頂（只能往下滑） */
 const ZIP={x0:1700,y0:612,x1:1905,y1:1330,top0:-74,top1:-30};
-const zipPost=(h,coil)=>`<path d="M0,0 V${-h}" stroke="#6a4a32" stroke-width="5"/><path d="M0,0 V${-h}" stroke="#8a6a44" stroke-width="2.4"/><circle cx="0" cy="${-h}" r="4" fill="#a8803a"/>`+(coil?`<ellipse cx="-12" cy="-6" rx="10" ry="4" fill="#c9a46a"/><ellipse cx="-12" cy="-6" rx="5" ry="2" fill="#8a6a44"/>`:'')+(coil?`<g transform="translate(10,${-h+6}) rotate(28)"><rect x="-9" y="-4" width="18" height="8" rx="3" fill="#8ab060"/><path d="M-3,-4 V4 M3,-4 V4" stroke="#5a7a3a" stroke-width="1"/></g>`:'');
+const zipPost=(h,coil)=>`<path d="M0,0 V${-h}" stroke="#6a4a32" stroke-width="5"/><path d="M0,0 V${-h}" stroke="#8a6a44" stroke-width="2.4"/><circle cx="0" cy="${-h}" r="4" fill="#a8803a"/>`+(coil?`<ellipse cx="-12" cy="-6" rx="10" ry="4" fill="#c9a46a"/><ellipse cx="-12" cy="-6" rx="5" ry="2" fill="#8a6a44"/>`:'')+(coil?`<g transform="translate(10,${-h+6}) rotate(28)"><rect x="-14" y="-6" width="28" height="12" rx="4" fill="#9ccb64"/><path d="M-5,-6 V6 M5,-6 V6" stroke="#5a7a3a" stroke-width="1.4"/></g><g transform="translate(26,${-h-8})"><path d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2Z" fill="#fff6b0" stroke="#e0b44a" stroke-width="1"><animate attributeName="opacity" values="0;1;0;0" dur="2.4s" repeatCount="indefinite"/></path></g>`:'');
 let ZIPON=false;
+const zipNear=(P,d)=>!PL.up&&Math.hypot(P.x-ZIP.x0,P.y-ZIP.y0)<d;
+/* 點到上面的柱子、竹筒，或靠近柱子的那一段繩子 */
+const zipHit=(x,y)=>{if(Math.abs(x-ZIP.x0-4)<36&&y>ZIP.y0-100&&y<ZIP.y0+18)return true;const ax=ZIP.x0+8,ay=ZIP.y0+ZIP.top0+6,k=(y-ay)/(ZIP.y1+ZIP.top1-ay);return k>0&&k<.28&&Math.abs(x-(ax+(ZIP.x1-6-ax)*k))<24};
 function zipRide(E){if(ZIPON)return;ZIPON=true;E.cut(1);E.pause();E.P.view='';const P=E.P,t0=performance.now(),D=1900,ax=ZIP.x0+8,ay=ZIP.y0+ZIP.top0+6,bx=ZIP.x1-6,by=ZIP.y1+ZIP.top1;
  try{[880,784,698,587].forEach((n,i)=>H.tone(n,.12,'triangle',.04,i*.3))}catch(_){}P.dir=1;P.view='';
  const st=t=>{const k=Math.min(1,(t-t0)/D),e=k*k*(3-2*k),rx=ax+(bx-ax)*e,ry=ay+(by-ay)*e;P.x=rx;P.y=ry+47;ZIPT={x:rx,y:ry};E.drawDyn();E.cam(false);ropeDraw(P,E);
@@ -467,7 +472,7 @@ function featTap(x,y,E){
   CATB.solid.off=true;CATB.awayT=25;const c=E.ent.cats103;if(c){c._a=null;c.art=()=>catsArt(true);c.drawn=null;E.redraw()}H.burst(x,CATB.y-10);try{H.tone(784,.08,'triangle',.05);H.tone(988,.08,'triangle',.04,.1)}catch(_){}
   H.toast('喵～（貓咪們伸了個懶腰，慢吞吞地讓出一條路）',2200);return true}
  if(WATCH.b&&Math.abs(x-WATCH.x)<20&&y<WATCH.y+8&&y>WATCH.y-64){H.toast(WSAY[WATCH.say++%WSAY.length],2600);WATCH.wait=Math.max(WATCH.wait,1.5);try{H.tone(660,.08,'triangle',.05)}catch(_){}return true}
- if(Math.abs(x-ZIP.x0)<26&&y>ZIP.y0-90&&y<ZIP.y0+10){if(PL.up||Math.hypot(E.P.x-ZIP.x0,E.P.y-ZIP.y0)>110){H.toast('（一條往大街南邊斜斜拉下去的繩子⋯走近一點才抓得到竹筒）',2000);return true}zipRide(E);return true}
+ if(zipHit(x,y)){if(!zipNear(E.P,160)){H.toast('（一條往大街南邊斜斜拉下去的繩子⋯走近一點才抓得到竹筒）',2000);return true}zipRide(E);return true}
  if(Math.abs(x-ZIP.x1)<26&&y>ZIP.y1-60&&y<ZIP.y1+10){H.toast('（滑降繩的另一頭⋯從火見櫓旁邊才滑得下來）',1800);return true}
  for(const u of UP)if(u.hook&&u.beam&&Math.hypot(x-u.beam.x-14,y-u.beam.y)<26){H.toast(hasHook(E)?'屋簷突出一根木樑⋯站在牆下按跳，就能甩鉤繩爬上去！':'屋簷突出一根木樑，好像可以勾住什麼⋯',2200);return true}
  return false}
@@ -532,7 +537,7 @@ const C={n:N,movers:[],start:{x:START.x,y:START.y},startDir:6,speed:185,terrain,
  /* 2026-12-03m 使用者：跳躍鍵不放文字，圖示用 B 跳起來的小忍者（左下往右上斜斜跳，左下角速度線） */
  jump:{custom:jumpCustom,icon:`<g transform="translate(5,0) rotate(-35) scale(.74) translate(0,27)">${kid({...HERO,view:'side',pose:'up2',legs:'run',mood:2})}</g><g stroke="${OL}" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M-15,14 l-11,11"/><path d="M-7,19 l-9,9"/><path d="M-21,7 l-8,8"/></g>`,max:150,margin:18,hop:44,T:.64,h:52,cy:24*HS,far:'太遠了，跳不過去⋯\n大街、水道要等山車、板車或船靠過來再跳！'},
  /* 主角周圍一圈亮光；巷子的燈籠、月亮附近也亮一點 */
- light:{r:170,color:'rgba(6,10,30,.7)',lights:()=>PLAT.map(p=>({x:p.x,y:p.y-40,r:p.kind==='cart'?90:140})).concat(LANTERNS,[{x:MOON.x,y:MOON.y,r:420},{x:TOWER.x+22,y:TOWER.y-212,r:120}])},
+ light:{r:170,color:'rgba(6,10,30,.7)',lights:()=>PLAT.map(p=>({x:p.x,y:p.y-40,r:p.kind==='cart'?90:140})).concat([{x:ZIP.x0+8,y:ZIP.y0-50,r:95}],LANTERNS,[{x:MOON.x,y:MOON.y,r:420},{x:TOWER.x+22,y:TOWER.y-212,r:120}])},
  clover:`<g transform="scale(.85)"><path d="M0,2 Q2,10 -2,16" fill="none" stroke="#4f7a3a" stroke-width="2"/>${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><path d="M0,0 C-7,-3 -9,-12 -3,-13 C-1,-13 0,-11 0,-10 C0,-11 1,-13 3,-13 C9,-12 7,-3 0,0Z" fill="#6fae4a"/></g>`).join('')}<circle r="2" fill="#f5c842" stroke-width="1"/></g>`,
  openArt:h=>FK[h.kind].open(),flipName:h=>FK[h.kind].name,emptyMsg:h=>FK[h.kind].empty,
  where:(g,h)=>{const dx=h.x-g.x,dy=h.y-g.y,dirs=['東','東南','南','西南','西','西北','北','東北'],k=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
@@ -548,8 +553,8 @@ const C={n:N,movers:[],start:{x:START.x,y:START.y},startDir:6,speed:185,terrain,
   for(const sp of H.sprites){if(!sp.say)continue;if(Math.abs(x-sp.x)<sp.w*.5+tol&&y<=sp.y+8+tol&&y>=sp.y-sp.h-8-tol){H.toast(sp.say,3400);try{H.tone(660,.08,'triangle',.05)}catch(_){}return true}}
   if(Math.hypot(x-MOON.x,y-MOON.y)<MOON.r+10){H.toast('🌕 好大的滿月⋯仔細看，裡面好像有一隻兔子在搗麻糬？',2800);return true}
   return false},
- how:`<div><b style="font-size:22px">🕹️</b>左下角搖桿<br>走路</div><div><b style="font-size:22px">⤴️</b>右下按鈕<br>跳過窄巷、跳上船</div><div><b style="font-size:22px">🪣</b>站上天水桶<br>再跳上二樓</div><div><b style="font-size:22px">🌕</b>找齊後在梯子下<br>往上推爬火見櫓</div>`,
- rule:'屋頂之間的窄巷按右下的按鈕跳過去；大街和水道要先跳到來回走的山車、板車或屋形船上。二樓屋頂要先站上天水桶再跳；屋簷有木樑的高屋頂，要撿到鉤繩才爬得上去。火見櫓旁邊有一條滑降繩，可以滑到大街南邊。有兩條巷子特別寬，跳不過去，要從別的屋頂繞過去。全部找齊後，走到北邊火見櫓的梯子下面，把搖桿往上推爬上去賞月就過關。<br>幫頭上有「！」的人完成小故事，他會告訴你 🍀 幸運草藏在哪裡。（聽說還藏著別的秘密⋯）',
+ how:`<div><b style="font-size:22px">🕹️</b>左下搖桿<br>走路</div><div><b style="font-size:22px">⤴️</b>右下按鈕<br>跳</div>`,   /* 2026-12-09b 使用者：開頭講解縮短，其他玩法讓玩家自己發現 */
+ rule:'月夜的屋頂上藏著不少機關，自己去發現吧！',
  homeBtn:'回到忍者學校',homeNote:'忍者學校升旗台旁的夜間特訓告示，隨時可以再去'};
 const E=H.SECRET.make(C);
 
@@ -749,7 +754,7 @@ function ask(){pause();const can=!H.canDiscover||H.canDiscover(N);
  if(!can){ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center">${pv}<b style="font-size:21px;display:block;margin-bottom:6px">明天再出發吧</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">今天已經發現兩個新地方了，腳有點痠⋯<br>新的冒險明天再出發吧！走過的地方隨時都能回去玩。</p><button class="pbtn" id="m103ok">好</button></div>`;
   ov.classList.remove('hide');ov.querySelector('#m103ok').onclick=()=>{ov.classList.add('hide');resume()};return}
  const again=been();
- ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center">${pv}<b style="font-size:21px;display:block;margin-bottom:6px">${again?'今晚也要特訓嗎？':'要參加夜間特訓嗎？'}</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${again?'老師：月亮又出來囉，屋頂上等你！':'老師：今晚是滿月，城下町的屋頂上有夜間特訓。<br>按「跳」就能跳過屋頂之間的窄巷⋯<br>對了，我的貓頭鷹還沒回來，你也幫我留意一下。'}</p><button class="pbtn" id="m103go">🌙 跳上月夜屋頂</button><div class="row2" style="display:flex;margin-top:10px"><button class="sbtn" id="m103wait">之後再說</button></div></div>`;
+ ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center">${pv}<b style="font-size:21px;display:block;margin-bottom:6px">${again?'今晚也要特訓嗎？':'要參加夜間特訓嗎？'}</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${again?'老師：月亮又出來囉，屋頂上等你！':'老師：今晚是滿月，城下町的屋頂上有夜間特訓。<br>對了，我的貓頭鷹還沒回來，你也幫我留意一下。'}</p><button class="pbtn" id="m103go">🌙 跳上月夜屋頂</button><div class="row2" style="display:flex;margin-top:10px"><button class="sbtn" id="m103wait">之後再說</button></div></div>`;
  ov.classList.remove('hide');
  ov.querySelector('#m103go').onclick=()=>{ov.classList.add('hide');pausedAt=0;H.goLevel(N,1)};
  ov.querySelector('#m103wait').onclick=()=>{ov.classList.add('hide');resume();H.toast('老師：好，想來的時候，再看看這張告示吧！',2600)}}

@@ -215,6 +215,9 @@ function frontBlocked(sp){return sprites.some(o=>o!==sp&&o.y>sp.y&&o.y-topOf(o)<
    SPOTS 一筆：[kind, fy, fx]：位置＝東西腳底 + (±fx×寬, −fy×高)；fx>0.5 表示放在旁邊（左右其中一邊）；或 [kind, sp=>[dx,dy]] 自己算。
    沒有設定的關卡或物件（例如秘境、借來的物件）就照舊。 */
 const SPOTS={},BLEND={};
+/* 2026-12-08 使用者（第 27 關）：物件不一定都要藏起來，也可以拿在角色手上、顏色相近融進佈景。OCCX[關卡]＝這一關露一角的比例（沒設就用 OCC_SHARE）；
+   有設的關卡，其餘的輪流用 SPOTS（拿在手上）和 BLEND（顏色相近；一筆可以寫 [kind, sp=>[dx,dy]]，放在那個東西的身上）。 */
+const OCCX={};
 /* 2026-12-03 使用者：物件常常和干擾物擺在一起（原因：各關 BLEND 把那個物件自己的干擾物也列進去，blendPos 就把物件放在干擾物旁邊）→ 物件一律不放在干擾物旁邊 */
 const DECOYNEAR=58,nearDecoy=(c,d=DECOYNEAR)=>sprites.some(s=>isDecoy(s.kind)&&Math.abs(s.x-c.x)<d&&Math.abs(s.y-10-c.y)<d&&Math.hypot(s.x-c.x,s.y-10-c.y)<d);
 const spotOK=(c,minD)=>c.x>(SCENES[scene].x0||0)+12&&c.x<(SCENES[scene].x1||1e9)-12&&!isWater(c.x,c.y)&&!edgeHid(c.x,c.y)&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD)&&!nearDecoy(c);
@@ -228,8 +231,8 @@ function spotPos(t,used,regs){const cap=s=>Math.max(1,Math.round(s.w/30)),full=s
  return null}
 function blendPos(t,used,regs){const L=(BLEND[scene]||{})[t.id];if(!L||!L.length)return null;
  const inReg=s=>regs.some(k=>{const g=REG[k];return g&&s.x>g.x&&s.x<g.x+g.w&&s.y>g.y&&s.y<g.y+g.h});
- let cands=sprites.filter(s=>!used.has(s)&&L.includes(s.kind)&&!isDecoy(s.kind));const near=cands.filter(inReg);if(near.length)cands=near;if(!cands.length)return null;
- for(let k=0;k<30;k++){const s=cands[Math.floor(Math.random()*cands.length)],side=Math.random()<.5?-1:1,c={x:s.x+side*rnd(.35,.6)*Math.max(s.w,26),y:s.y-rnd(0,.25)*s.h};if(!spotOK(c,55))continue;used.add(s);return c}
+ const at=s=>L.find(e=>e===s.kind||(Array.isArray(e)&&e[0]===s.kind));let cands=sprites.filter(s=>(!used.has(s)||(s.w>150&&Array.isArray(at(s))))&&at(s)&&!isDecoy(s.kind));const near=cands.filter(inReg);if(near.length)cands=near;if(!cands.length)return null;
+ for(let k=0;k<30;k++){const s=cands[Math.floor(Math.random()*cands.length)],side=Math.random()<.5?-1:1,e_=at(s),q_=Array.isArray(e_)?e_[1](s):null,c=q_?{x:s.x+q_[0],y:s.y+q_[1]}:{x:s.x+side*rnd(.35,.6)*Math.max(s.w,26),y:s.y-rnd(0,.25)*s.h};if(!spotOK(c,55))continue;used.add(s);return c}
  return null}
 /* ---- 2026-12-02b 露一角實測擺放（使用者：要找的東西 70～80% 用露一角，露出 30～65%）
    引擎把遮擋佈景和物件真的畫在一個看不見的量測層，用 isPointInFill／isPointInStroke 取樣，
@@ -306,8 +309,8 @@ function placeItems(){
   omPrep([...all])}
  for(const t of TYPES){
   const regs=shuffle(t.regions.slice()),hasSpot=!!((SPOTS[scene]||{})[t.id]);
-  const NP=t._n!=null?t._n:4,nC=t.id==='fish'||!om?0:Math.min(NP,Math.max(1,Math.round(NP*OCC_SHARE-.01)));
-  const cIdx=new Set(shuffle([...Array(NP).keys()]).slice(0,nC));
+  const NP=t._n!=null?t._n:4,nC=t.id==='fish'||!om?0:Math.min(NP,Math.max(1,Math.round(NP*(OCCX[scene]??OCC_SHARE)-.01)));
+  const cIdx=new Set(shuffle([...Array(NP).keys()]).slice(0,nC));let alt=Math.random()<.5?1:0;
   for(let i=0;i<NP;i++){
    let p=null,mode='old',sc=rnd(.72,.87),fl=Math.random()<.5;const flp=fl&&t.id!=='letter'&&!t.nofl;
    if(cIdx.has(i)){const rr=t.r*.84,want=rnd(.4,.52);
@@ -324,7 +327,7 @@ function placeItems(){
        {const O=sp._om;if(items.some(o=>o.occ!==sp&&o.x>O.x0-18&&o.x<O.x1+18&&o.y>O.y0-18&&o.y<O.y1+18))continue} /* 這個遮擋物的複本畫在前面物件的上面，不能蓋到別的物件 */
        p={x:c.x,y:c.y,occ:sp};mode='corner';usedOcc.add(sp);occSide.set(sp,pass===0?side:'both');break}
       if(p)break}}}
-   const how=hasSpot&&t.id!=='fish'?(Math.random()<.5?'spot':'blend'):'old';
+   const how=hasSpot&&t.id!=='fish'?(OCCX[scene]!=null?(p||alt++%2===0?'spot':'blend'):Math.random()<.5?'spot':'blend'):'old';
    if(p){}
    else if(how==='spot'){p=spotPos(t,spotUse,[regs[i%regs.length]])||spotPos(t,spotUse,regs);if(p)mode='spot'}
    else if(how==='blend'){p=blendPos(t,usedOcc,[regs[i%regs.length]])||blendPos(t,usedOcc,regs);if(p)mode='blend';else{mode='rand';for(let k=0;k<60&&!p;k++){const c=sampleIn(regs[(i+k)%regs.length],t);if(c&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<60)&&!nearDecoy(c))p=c}}}
@@ -738,11 +741,16 @@ function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GH
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
  burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.short} ${GHOOK.chip(it.t)}`:n?`${it.t.short} 還有 ${n}`:`${it.t.short} 全部找到！`);updateCounts(it.t.id);
  if(n===0)sfx.typeDone();else sfx.found();if(TYPES._g){if(GHOOK.allDone&&GHOOK.allDone()&&GHOOK.done)GHOOK.done()}else if(leftOf()===0)win()} /* 委託模式：全部委託湊齊才跳窗，不透露這一關找完了沒 */
+/* 2026-12-09 使用者：巨大的佈景點擊範圍太大，旁邊的東西點不到 → sprite 設 shapeHit:true 的，最後才判斷，而且要真的點在畫出來的圖形上（影子不算） */
+function shapeAt(sp,wx,wy){const el=document.querySelector(`#bg [data-n="${sp.n}"]`),sv=el&&el.ownerSVGElement;if(!sv)return false;const base=el.parentNode.getScreenCTM();if(!base)return false;const P0=sv.createSVGPoint();P0.x=wx;P0.y=wy;const S0=P0.matrixTransform(base);
+ for(const q of el.querySelectorAll('path,circle,ellipse,rect,polygon')){if(q.closest('clipPath,defs')||q.getAttribute('fill')==='none'||+(q.getAttribute('opacity')||1)<.45)continue;try{const m=q.getScreenCTM();if(m&&q.isPointInFill(S0.matrixTransform(m.inverse())))return true}catch(_){}}
+ return false}
 function miss(wx,wy){if(tapSecretHint(wx,wy)){talkTick();return}if(tapExit(wx,wy))return;
  const onStory=[storySp.target,storySp.giver,storySp.helper].some(sp=>sp&&Math.abs(wx-sp.x)<Math.max(sp.w*.6,14)&&wy<=sp.y+6&&wy>=sp.y-sp.h-4); /* 2026-11-18 修：故事角色站在彩蛋範圍裡（例如滑沙場的斜坡）時，先算點到故事角色 */
  if(!onStory&&TAPHOOKS[scene]&&TAPHOOKS[scene](wx,wy)){talkTick();return} /* 場景裡的小互動（例如第 4 關圖騰眨眼），不算點錯 */
  st.misses++;sfx.miss();
- let hit=null;for(let i=sprites.length-1;i>=0;i--){const sp=sprites[i],sc=(sp.s||1);if(['bird','balloon'].includes(sp.kind))continue;if(Math.abs(wx-sp.x)<sp.w*.5&&wy<=sp.y+4&&wy>=sp.y-sp.h){hit=i;break}}
+ let hit=null;for(let i=sprites.length-1;i>=0;i--){const sp=sprites[i],sc=(sp.s||1);if(['bird','balloon'].includes(sp.kind)||sp.shapeHit)continue;if(Math.abs(wx-sp.x)<sp.w*.5&&wy<=sp.y+4&&wy>=sp.y-sp.h){hit=i;break}}
+ if(hit===null)for(let i=sprites.length-1;i>=0;i--)if(sprites[i].shapeHit&&shapeAt(sprites[i],wx,wy)){hit=i;break}
  /* 故事角色、走失的動物、藏幸運草的東西優先判定（就算前面有別人擋著） */
  for(const sp of [storySp.target,storySp.giver,storySp.helper,clovers.story&&!clovers.story.revealed&&story&&story.done?clovers.story.host:null,clovers.bonus&&!clovers.bonus.revealed?clovers.bonus.host:null]){if(sp&&Math.abs(wx-sp.x)<Math.max(sp.w*.6,14)&&wy<=sp.y+6&&wy>=sp.y-sp.h-4){hit=sprites.indexOf(sp);break}}
  if(hit!==null&&onSpriteTap(sprites[hit]))st.misses--;
@@ -1404,7 +1412,7 @@ if(!TL){try{const v=+String(localStorage.getItem('townhunt-lastlv')||'').replace
 window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuffle,limb,shade,wob,OL,SNOW,SKIN,HAIR,SHIRT,PANTS,HATS,kid,chibi,act,wrapAn,heart,bubble,noteM,peekHead,faceHead,headOnly,
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
- ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
+ ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
  itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 測試模式：選單列出測試中的關卡（編號 900 以上、還沒接上主線的主線關卡），在 Claude 作品裡也能直接玩（2026-11-12） */
