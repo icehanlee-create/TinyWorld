@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* 2026-12-08g 使用者：除了冒險地圖和場景，畫面大小固定。iPhone Safari 不理 user-scalable=no，所以擋掉瀏覽器自己的兩指縮放；場景、地圖用 pointer 事件縮放，不受影響 */
+(function(){var o={passive:false,capture:true};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},o)});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1&&e.cancelable)e.preventDefault()},o)})();</script>
 <meta name="theme-color" content="#f4ede0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>奇幻小鎮大搜查</title>
 <style>
 :root{--bg:#f3e7cb;--ink:#2b2420;--muted:#7a6e60;--accent:#c4572f;--ok:#4f8a3a;--card:#fffaf0;--line:#dccfae;--bar:#3a4250}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}/* 12-08g 只能捲動，不讓瀏覽器放大整個畫面；場景、冒險地圖自己處理兩指縮放 */
 html,body{margin:0;height:100%;background:#2f3a4a;color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:#f4ede0;cursor:grab}
 #world,#fogWorld{position:absolute;left:0;top:0;width:2800px;height:1800px;transform-origin:0 0;will-change:transform}
