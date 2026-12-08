@@ -84,7 +84,6 @@ Object.assign(REG,{
  sk8S:{x:640,y:1940,w:1220,h:440},sk8Mid:{x:640,y:1440,w:1220,h:500},sk8Shrine:{x:840,y:300,w:820,h:700},
  sk8W:{x:620,y:300,w:300,h:1140},sk8E:{x:1640,y:300,w:260,h:1140},sk8Stair:{x:980,y:1000,w:540,h:440},sk8All:{x:620,y:260,w:1260,h:2120}});
 H.SCREG[N]=['sk8S','sk8Mid','sk8Shrine','sk8W','sk8E','sk8Stair','sk8All'];
-WATERFN[N]=()=>false;
 /* ================= 5. 幾何：小徑、小溪（座標是場景座標，往北＝y 變小） ================= */
 const bz=(p,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return [a*p[0][0]+b*p[1][0]+c*p[2][0]+d*p[3][0],a*p[0][1]+b*p[1][1]+c*p[2][1]+d*p[3][1]]};
 const sample=(segs,n=30)=>{const o=[];segs.forEach(p=>{for(let i=0;i<=n;i++){const [x,y]=bz(p,i/n);o.push([x,y])}});return o};
@@ -94,6 +93,8 @@ const TP=sample(TRAILSEG),SP=sample(STREAMSEG);
 const dmin=(P,x,y)=>P.reduce((m,q)=>Math.min(m,Math.hypot(q[0]-x,q[1]-y)),1e9);
 const segD=s=>'M'+s[0][0]+s.map(p=>' C'+p[1]+' '+p[2]+' '+p[3]).join('');
 const trailD=segD(TRAILSEG),streamD=segD(STREAMSEG);
+/* 2026-12-08i 使用者：人站在河面上聊天 → 小溪登記成水，路人、故事角色、佈景、物件都不放在河上（溪寬 96，兩岸多留一點） */
+WATERFN[N]=(x,y)=>dmin(SP,x,y)<62;
 const okPos=(x,y)=>{if(y>1400&&dmin(TP,x,y)<85)return false;if(dmin(SP,x,y)<75)return false;
  if(x>1120&&x<1380&&y>940&&y<1460)return false;if(x>760&&x<875&&y>560&&y<1070)return false;if(x>740&&x<960&&y>1060&&y<1340)return false;if(x>730&&x<1770&&y>955&&y<1045)return false;if(x>880&&x<1150&&y>2060&&y<2350)return false;/* 拍照、早操留空地 */
  if(x>1170&&x<1330&&y>600&&y<960)return false;return true};
@@ -223,8 +224,9 @@ const weddingG=()=>{let t='';
  t+=sh8(34,.12);
  t+=act(-14,-44,1,{view:'back',pose:'stand',top:'kimono',bottom:'kimono',kim:'A',shirt:'#fbfbf6',obi:'#fbfbf6',pat:'#efeae0',hat:-1,hair:'#2f2622',hs:1,extra:wataboshi},'step');
  t+=act(16,-44,1,{view:'back',pose:'stand',top:'kimono',bottom:'kimono',kim:'C',shirt:'#2b2b30',obi:'#8a8a90',pat:'#2b2b30',hat:-1,hair:'#2f2622',hs:1},'step');
- t+=act(-40,-20,1,{view:'bq',pose:'hold',...kimo({kim:'C',shirt:'#c8362f',hs:1})},'step');
- t+=`<path d="M-33,-52 L-26,-124" stroke="#8a5a32" stroke-width="2.6"/><ellipse cx="-26" cy="-126" rx="27" ry="11" fill="#d8413a" stroke-width="1.8"/><path d="M-53,-126 Q-26,-119 1,-126 M-26,-137 V-115" fill="none" stroke="#a8322e" stroke-width="1.2"/><circle cx="-26" cy="-128" r="3" fill="#2b2420" stroke="none"/>`;
+ /* 2026-12-08i 使用者：紅傘像飄在空中 → 撐傘的人側身朝新娘，傘柄握在手上、畫在身體前面（傘和人同一個群組，一起動） */
+ t+=act(-44,-18,1,{view:'side',pose:'hold',...kimo({kim:'C',shirt:'#c8362f',hs:0,hair:'#2f2622',skin:'#f6d2b0'})},'');
+ t+=`<path d="M-31,-28 L-24,-124" stroke="${OL}" stroke-width="5.4"/><path d="M-31,-28 L-24,-124" stroke="#8a5a32" stroke-width="2.8"/><ellipse cx="-26" cy="-126" rx="27" ry="11" fill="#d8413a" stroke-width="1.8"/><path d="M-53,-126 Q-26,-119 1,-126 M-26,-137 V-115" fill="none" stroke="#a8322e" stroke-width="1.2"/><circle cx="-26" cy="-128" r="3" fill="#2b2420" stroke="none"/><circle cx="-30.6" cy="-35" r="3.6" fill="#f6cda8" stroke-width="1.4"/>`;
  t+=act(-14,22,1,{view:'back',pose:'stand',...kimo({kim:'C',shirt:'#3e5e8a',hs:1})},'step')+act(16,24,1,{view:'back',pose:'stand',...kimo({kim:'A',shirt:'#8a6aa8',pat:'#fde4ec',hs:2})},'step');
  return t};
 /* 手水舍：小孩舀水太用力，潑到旁邊的爸爸 */

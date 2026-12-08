@@ -150,14 +150,19 @@ function edgeBack(sc){const {X0,X1,Y1,m,mL,mR,mB}=edgeInfo(sc),id=n=>`ec${sc}${n
   g+=`<path d="M${X0-m},${a} H${X0+1} V${b} H${X0-m}Z" fill="${c}" stroke="none"/>`;
   g+=`<path d="M${X0+1},${c0} C${X0-46},${c0+6} ${X0-74},${mid-hh*.48} ${X0-70},${mid} C${X0-66},${mid+hh*.55} ${X0-40},${c1-6} ${X0+1},${c1}Z" fill="${cc}" stroke="${OL}" stroke-width="2.2"/><path d="M${X0-20},${mid-hh*.45} q-14,30 -8,70 M${X0-38},${mid} q-6,40 6,80" fill="none" stroke="${cl}" stroke-width="2"/>`}
  return d+'</defs>'+`<rect x="${X0-m}" y="${-m}" width="${X1-X0+2*m}" height="${m}" fill="${SKYC[sc]||'#f6efe0'}" stroke="none"/>`+g}
-function edgeDeco(sc){const {X0,X1,Y1,mL,mR,mB,dL,dR,dB}=edgeInfo(sc),R=mulberry32(900+sc),pool=(EDGEDECO[sc]||EDGEDECO[1]).filter(([k])=>KIND[k]),tot=pool.reduce((a,b)=>a+b[1],0);if(!tot)return'';
+/* 2026-12-08j 使用者：草叢、人跑到樹和竹子上面。原因：場地外圍的樹和竹子整批畫在所有佈景下面，站得比較前面也會被場內的東西蓋住
+   → edgeDeco 改回傳清單（也記在 EDGEF），buildScene 和場內佈景一起依腳底 y 排序。 */
+let EDGEF=[];
+const edgeHid=(x,y)=>EDGEF.some(e=>e.y>y&&Math.abs(x-e.x)<e.hw&&y>e.y-e.ht);
+function edgeDeco(sc){EDGEF=[];const {X0,X1,Y1,mL,mR,mB,dL,dR,dB}=edgeInfo(sc),R=mulberry32(900+sc),pool=(EDGEDECO[sc]||EDGEDECO[1]).filter(([k])=>KIND[k]),tot=pool.reduce((a,b)=>a+b[1],0);if(!tot)return EDGEF;
  const pick=()=>{let q=R()*tot;for(const[k,w]of pool)if((q-=w)<0)return k;return pool[0][0]},src=(x,y)=>[x<X0&&mL?2*X0-x:x>X1&&mR?2*X1-x:x,y>Y1&&mB?2*Y1-y:y],pts=[],LH_=EDGELAND[sc];
  const RT=roadTester(),dOut=(x,y)=>Math.max(x<X0?X0-x:0,x>X1?x-X1:0,y>Y1?y-Y1:0),tryP=(x,y)=>{const o_=dOut(x,y);if(o_<6||R()>.46*(1-o_/200))return;const lh=LH_&&LH_(x,y);if(lh===false)return;if(lh===true){pts.push([x,y]);return}const[sx,sy]=src(x,y);if(sy<(SKYY[sc]||0)+30)return;for(const[dx,dy]of[[0,0],[-18,0],[18,0],[0,-10]])if(isWater(sx+dx,sy+dy))return;if(RT.test(sx,sy))return;pts.push([x,y])};
  if(dL)for(let y=0;y<Y1+(dB?160:-20);y+=44)for(let x=X0-170;x<X0-8;x+=52)tryP(x+R()*30,y+R()*30);
  if(dR)for(let y=0;y<Y1+(dB?160:-20);y+=44)for(let x=X1+8;x<X1+170;x+=52)tryP(x+R()*30,y+R()*30);
  if(dB)for(let y=Y1+14;y<Y1+170;y+=44)for(let x=dL?X0:X0-150;x<(dR?X1:X1+150);x+=52)tryP(x+R()*30,y+R()*30);
  pts.sort((a,b)=>a[1]-b[1]);RT.done();
- return `<g class="edgeDeco" stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">`+pts.map(([x,y])=>{const k=pick();let inner=KIND[k].fn();if(heavyOf(k))inner=`<g stroke-width="2.7">${inner}</g>`;return T(x,y,.9+R()*.25,inner,R()<.5)}).join('')+'</g>'}
+ return EDGEF=pts.map(([x,y])=>{const k=pick(),K_=KIND[k];let inner=K_.fn();if(heavyOf(k))inner=`<g stroke-width="2.7">${inner}</g>`;const s=.9+R()*.25,svg=`<g class="edgeDeco">${T(x,y,s,inner,R()<.5)}</g>`;
+  return {x,y,w:(K_.w||40)*s,h:(K_.h||40)*s,hw:(K_.w||40)*s*.7,ht:(K_.h||40)*s*1.08,kind:k,svg}})}
 function buildScene(sc){
  const IMP=SCENE_IMPL[sc];
  groundSvg=IMP.ground(); /* 每關在自己的檔案登記 SCENE_IMPL[關卡]：{ground,structures,scatter} */
@@ -174,7 +179,7 @@ function buildScene(sc){
  IMP.scatter();
  chatSay(sc);
  sprites.sort((a,b)=>a.y-b.y);
- return `<g id="gnd" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${groundSvg}</g>`+edgeBack(sc)+edgeDeco(sc)+`<g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${sprites.map(s=>s.svg).join('')}</g>`;
+ return `<g id="gnd" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${groundSvg}</g>`+edgeBack(sc)+`<g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${sprites.concat(edgeDeco(sc)).sort((a,b)=>a.y-b.y).map(s=>s.svg).join('')}</g>`;
 }
 
 /* 2026-12-02 路人台詞池（使用者）：CHATSAY[關卡]={dots:[…],heart:[…],note:[…],某kind:[…]}。
@@ -193,6 +198,7 @@ function regionOf(x,y){for(const [k,g] of Object.entries(REG))if(x>=g.x&&x<=g.x+
 function sampleIn(reg,t){const g=REG[reg];
  for(let i=0;i<60;i++){const x=rnd(g.x+10,g.x+g.w-10),y=rnd(g.y+10,g.y+g.h-10);
   const water=isWater(x,y);
+  if(edgeHid(x,y))continue;
   if(t.id==='fish'){if(reg==='fishstall')return{x,y};if(water&&isWater(x-16,y)&&isWater(x+16,y))return{x,y}}
   else if(!water)return{x,y};
   else if(t.float&&canFloat(x,y,t))return{x,y,float:true};}
@@ -211,7 +217,7 @@ function frontBlocked(sp){return sprites.some(o=>o!==sp&&o.y>sp.y&&o.y-topOf(o)<
 const SPOTS={},BLEND={};
 /* 2026-12-03 使用者：物件常常和干擾物擺在一起（原因：各關 BLEND 把那個物件自己的干擾物也列進去，blendPos 就把物件放在干擾物旁邊）→ 物件一律不放在干擾物旁邊 */
 const DECOYNEAR=58,nearDecoy=(c,d=DECOYNEAR)=>sprites.some(s=>isDecoy(s.kind)&&Math.abs(s.x-c.x)<d&&Math.abs(s.y-10-c.y)<d&&Math.hypot(s.x-c.x,s.y-10-c.y)<d);
-const spotOK=(c,minD)=>c.x>(SCENES[scene].x0||0)+12&&c.x<(SCENES[scene].x1||1e9)-12&&!isWater(c.x,c.y)&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD)&&!nearDecoy(c);
+const spotOK=(c,minD)=>c.x>(SCENES[scene].x0||0)+12&&c.x<(SCENES[scene].x1||1e9)-12&&!isWater(c.x,c.y)&&!edgeHid(c.x,c.y)&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD)&&!nearDecoy(c);
 function spotPos(t,used,regs){const cap=s=>Math.max(1,Math.round(s.w/30)),full=s=>(used.get(s)||0)>=cap(s); /* 大的東西（神社、山屋）可以放好幾個 */const L=(SPOTS[scene]||{})[t.id];if(!L||!L.length)return null;
  const inReg=s=>regs.some(k=>{const g=REG[k];return g&&s.x>g.x-60&&s.x<g.x+g.w+60&&s.y>g.y-60&&s.y<g.y+g.h+60});
  let cands=sprites.filter(s=>!full(s)&&L.some(e=>e[0]===s.kind));if(!cands.length)return null;
@@ -276,6 +282,19 @@ function omFind(t,sp,side,sc,want,fl){const O=omOcc(sp);if(!O||!O.ok)return null
   for(let k=0;k<11;k++){const m=(a+b)/2;if(omExp(O,pts,sc,m,cy)<want)a=m;else b=m}
   const x=(a+b)/2,e=omExp(O,pts,sc,x,cy);if(e>=OCC_LO&&e<=OCC_HI)return {x,y:cy,e}}
  return null}
+/* 2026-12-08i 使用者：草叢長在樹上、竹子上。露一角的遮擋物複本畫在最上層，frontBlocked 只看佔位大小，竹葉、樹冠超出佔位就漏掉。
+   改量實際形狀（全部關卡；12-08j 起前面的東西包含外圍裝飾）：前面（腳底更低）的東西如果蓋到遮擋物或物件，就不用這個遮擋物。 */
+/* 每個佈景只量一次：它畫得到的格點記在 sp._cells（格距 4），之後只查表，開局不會變慢 */
+function omCells(list){const need=list.filter(o=>!o._cells);if(!need.length)return;omPrep(need);
+ need.forEach(o=>{const F=omOcc(o),set=new Set();o._cells=set;if(!F||!F.ok)return;
+  F.sh.forEach(q=>{const one=[q];for(let j=Math.ceil(q.by0/4);j<=q.by1/4;j++)for(let i=Math.ceil(q.bx0/4);i<=q.bx1/4;i++){const k=i*4096+j;if(!set.has(k)&&omInside(one,i*4,j*4))set.add(k)}})})}
+function omCovered(sp,c){
+ if(!sp._front){const near=sprites.concat(EDGEF).filter(o=>o!==sp&&o.svg&&o.y>sp.y&&o.y-sp.y<330&&Math.abs(o.x-sp.x)<(o.w+sp.w)/2+110&&!/Mist$/.test(o.kind)&&o.h>18); /* 小草、花很矮，被蓋到看不出來，不算 */
+  omCells([sp,...near]);let n=0;for(const k of sp._cells)if(near.some(o=>o._cells.has(k))&&++n>=5)break;
+  sp._front={near,self:!sp._cells.size||n>=5}}
+ if(sp._front.self)return true;let n=0;
+ for(let j=Math.ceil((c.y-12)/4);j<=(c.y+12)/4;j++)for(let i=Math.ceil((c.x-12)/4);i<=(c.x+12)/4;i++){const k=i*4096+j;if(sp._front.near.some(o=>o._cells.has(k))&&++n>=3)return true}
+ return false}
 function placeItems(){
  items=[];
  const usedOcc=new Set(),spotUse=new Map(),occSide=new Map();
@@ -297,9 +316,10 @@ function placeItems(){
     const mine=regs[i%regs.length];
     for(const pass of [0,1]){if(p)break;
      let cands=base.filter(s=>pass===0?!occSide.has(s):occSide.get(s)&&occSide.get(s)!=='both');
-     cands=cands.slice().sort((a,b)=>(inR(b,mine)?1:0)-(inR(a,mine)?1:0)||((b._omw&&b._omw.isConnected?1:0)-(a._omw&&a._omw.isConnected?1:0))).slice(0,10);omPrep(cands);
-     for(const sp of cands){const sides=pass===0?shuffle([-1,1]):[-occSide.get(sp)];
+     cands=cands.filter(s=>!(s._front&&s._front.self)).sort((a,b)=>(inR(b,mine)?1:0)-(inR(a,mine)?1:0)||((b._omw&&b._omw.isConnected?1:0)-(a._omw&&a._omw.isConnected?1:0)));
+     for(let ci=0;ci<cands.length&&ci<48;ci++){const sp=cands[ci];if(ci%10===0)omPrep(cands.slice(ci,ci+10));const sides=pass===0?shuffle([-1,1]):[-occSide.get(sp)];
       for(const side of sides){const c=omFind(t,sp,side,sc,want,flp);if(!c||isWater(c.x,c.y)||nearDecoy(c,46))continue;
+       if(edgeHid(c.x,c.y)||omCovered(sp,c))continue;
        if(items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<(o.occ===sp?36:60)))continue;
        {const O=sp._om;if(items.some(o=>o.occ!==sp&&o.x>O.x0-18&&o.x<O.x1+18&&o.y>O.y0-18&&o.y<O.y1+18))continue} /* 這個遮擋物的複本畫在前面物件的上面，不能蓋到別的物件 */
        p={x:c.x,y:c.y,occ:sp};mode='corner';usedOcc.add(sp);occSide.set(sp,pass===0?side:'both');break}
