@@ -349,8 +349,8 @@ function make(C){
   /* 11-25d 使用者：改成斜斜地搖（↖↘ 或 ↗↙，隨時可以換），速度要求再快一倍。
      每「半趟」：從起點 P0 到最遠點 Pf；手指往回走超過 10px＝轉折。這半趟要夠長（C.shakeAmp）、夠快（C.shakeMs 內）、而且是斜的（水平、垂直的分量都要夠大）才算一下。 */
   const pt=e=>({x:e.clientX,y:e.clientY,t:performance.now()});
-  sk.onpointerdown=e=>{if(e.target.closest('#skNo'))return;const p=pt(e);SK.y0=p;SK.base=p;SK.p0=p;SK.pf=p;try{sk.setPointerCapture(e.pointerId)}catch(_){}};
-  sk.onpointermove=e=>{if(!SK||SK.y0===null)return;const p=pt(e),B=SK.base;
+  sk.onpointerdown=e=>{if(e.target.closest('#skNo')||!SK)return;if(SK.pid!=null&&SK.pid!==e.pointerId)return; /* 2026-12-08 使用者：兩指會很快搖完 → 只認第一根手指，其他手指不算 */SK.pid=e.pointerId;const p=pt(e);SK.y0=p;SK.base=p;SK.p0=p;SK.pf=p;try{sk.setPointerCapture(e.pointerId)}catch(_){}};
+  sk.onpointermove=e=>{if(!SK||SK.y0===null||e.pointerId!==SK.pid)return;const p=pt(e),B=SK.base;
    /* 11-25e 使用者：雪克杯跟著搖的方向轉過去（↖↘ 杯身往左上斜 -40°、↗↙ 往右上斜 +40°） */
    {const mx=p.x-SK.p0.x,my=p.y-SK.p0.y;if(Math.hypot(mx,my)>14&&Math.abs(mx)>6&&Math.abs(my)>6)SK.rot=mx*my>0?-40:40}
    cup.style.transform=`translate(${f(Math.max(-90,Math.min(90,p.x-B.x)))}px,${f(Math.max(-90,Math.min(90,p.y-B.y)))}px) rotate(${SK.rot||0}deg)`;
@@ -362,7 +362,7 @@ function make(C){
    if(amp>=(C.shakeAmp||55)&&dt>0&&dt<=(C.shakeMs||85)&&diag){clink();if(!SK)return}
    else if(amp>=30&&p.t-SK.last>1400){SK.last=p.t;slow(!diag)}
    SK.p0=SK.pf;SK.pf=p};
-  sk.onpointerup=sk.onpointercancel=()=>{if(!SK)return;SK.y0=null;cup.style.transform=''}}
+  sk.onpointerup=sk.onpointercancel=e=>{if(!SK||e.pointerId!==SK.pid)return;SK.y0=null;SK.pid=null;cup.style.transform=''}}
  /* 2026-11-25 後廚：料理動作由關卡自己做（C.act(c,api)）：api.items＝放進去的東西、api.done()＝做好了送出、api.cancel()＝先不要 */
  function actOpen(){const c=cups[cur];if(!c||serving||c.done)return;c.tipAt=tipNow();serving='shake';refresh();drawBubbles();drawPeople();let ok=1;
   C.act(c,{items:contents(c),right:rightMix(c),mixCol:()=>mixCol(c),

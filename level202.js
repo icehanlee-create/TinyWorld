@@ -430,8 +430,8 @@ function act(c,api){const kind=c.d.act,NN=ACTN[kind];
  let S_=null;
  /* 2026-11-26m 使用者：三種料理動作都要在 0.1 秒內（攪拌半圈、翻炒往上甩 48px、揉麵左右 58px 各自的時間門檻，毫秒） */
  const T202={stir:100,fry:100,knead:100};
- ov.onpointerdown=e=>{if(!A||A.end||e.target.closest('#aNo'))return;const t=performance.now();S_={x:e.clientX,y:e.clientY,t,acc:0,last:null,accT:t,low:e.clientY,lowT:t,top:e.clientY,armed:true,p0:{x:e.clientX,y:e.clientY,t},pf:{x:e.clientX,y:e.clientY,t},slowT:0};try{ov.setPointerCapture(e.pointerId)}catch(_){}};
- ov.onpointermove=e=>{if(!A||A.end||!S_)return;const x=e.clientX,y=e.clientY,t=performance.now();
+ ov.onpointerdown=e=>{if(!A||A.end||e.target.closest('#aNo'))return;if(S_&&S_.pid!==e.pointerId)return; /* 2026-12-08 使用者：兩指會很快做完 → 只認第一根手指 */const t=performance.now();S_={pid:e.pointerId,x:e.clientX,y:e.clientY,t,acc:0,last:null,accT:t,low:e.clientY,lowT:t,top:e.clientY,armed:true,p0:{x:e.clientX,y:e.clientY,t},pf:{x:e.clientX,y:e.clientY,t},slowT:0};try{ov.setPointerCapture(e.pointerId)}catch(_){}};
+ ov.onpointermove=e=>{if(!A||A.end||!S_||e.pointerId!==S_.pid)return;const x=e.clientX,y=e.clientY,t=performance.now();
   if(A.kind==='stir'){const C0=ctr(),dx=x-C0.x,dy=y-C0.y,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);const sp=ov.querySelector('#aspoon');if(sp)sp.setAttribute('transform',`translate(${f(dx/C0.k*.8)},${f(dy/C0.k*.8)}) rotate(${f(a*180/Math.PI+90)})`);
    if(r<22*C0.k){S_.last=null;return}if(S_.last!==null){let d=a-S_.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;S_.acc+=d;A.rot=(A.rot||0)+d*180/Math.PI;const sw=ov.querySelector('#aswirl');if(sw)sw.setAttribute('transform',`rotate(${f(A.rot)})`)}S_.last=a;
    if(Math.abs(S_.acc)>=Math.PI){if(t-S_.accT<=T202.stir)tick();else slow(t);S_.acc=0;S_.accT=t}return}
@@ -444,7 +444,7 @@ function act(c,api){const kind=c.d.act,NN=ACTN[kind];
   if(cu>=far){S_.pf=p;return}if(far-cu<10&&dd(p,S_.pf)<10)return;
   const v={x:S_.pf.x-S_.p0.x,y:S_.pf.y-S_.p0.y},amp=Math.abs(v.x),dt=S_.pf.t-S_.p0.t;
   if(amp>=58&&Math.abs(v.x)>=1.4*Math.abs(v.y)&&dt>0&&dt<=T202.knead)tick();else if(amp>=28)slow(t);S_.p0=S_.pf;S_.pf=p};
- ov.onpointerup=ov.onpointercancel=()=>{S_=null;const pan=ov.querySelector('#apan');if(pan)pan.setAttribute('transform','');const dg=ov.querySelector('#adough');if(dg)dg.setAttribute('transform','')};
+ ov.onpointerup=ov.onpointercancel=e=>{if(S_&&e.pointerId!==S_.pid)return;S_=null;const pan=ov.querySelector('#apan');if(pan)pan.setAttribute('transform','');const dg=ov.querySelector('#adough');if(dg)dg.setAttribute('transform','')};
  function slow(t){if(t-(S_&&S_.slowT||0)<1400)return;if(S_)S_.slowT=t;const tx=ov.querySelector('.stxt');if(!tx)return;tx.innerHTML=ACTSLOW[A.kind];clearTimeout(tx._t);tx._t=setTimeout(()=>{if(tx.isConnected&&A)tx.innerHTML=ACTTXT[A.kind]},1400)}}
 function tick(){if(!A||A.end)return;A.n++;const el=ov.querySelectorAll('.sring i')[A.n-1];if(el)el.classList.add('on');const nn=ov.querySelector('#aN');if(nn)nn.textContent=A.n;
  const big=ov.querySelector('#abig');if(big){big.classList.remove('hit');void big.offsetWidth;big.classList.add('hit')}

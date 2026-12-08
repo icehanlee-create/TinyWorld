@@ -191,24 +191,39 @@ const tally=id=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{if(x[0]===id){
 /* 2026-12-04 使用者：委託模式下藏起「重新開始」（不然可以一直重刷物件位置，等好找的出現） */
 /* 2026-12-04 使用者選 A：同一天、同一關，委託物件的位置固定（離開再進來、從地圖重選都一樣，明天才換）。
    G.pl={day,L:{關卡:[[物件,個數]…]（依第一次出現的順序）},F:{關卡:[[x,y]…]（今天在這一關找到的位置）}}；core.js newGame 用 GHOOK.plan 固定亂數種子擺放，再用 GHOOK.gone 拿掉找過的。 */
-const plDay=()=>{const d=today();if(!G.pl||G.pl.day!==d)G.pl={day:d,L:{},F:{}};return G.pl};
+const plDay=()=>{const d=today();if(!G.pl||G.pl.day!==d)G.pl={day:d,L:{},F:{},P:{}};if(!G.pl.P)G.pl.P={};return G.pl};
+/* 2026-12-08 使用者：切到別的場景再回來，物件位置會動（別的關卡檔案在背景載入後，會在這一關預留位置、場景亂數跟著變，固定種子擺出來就不一樣）
+   → 第一次擺好就把「實際位置」記下來（P[關卡]），之後照記錄擺；找到的那一個標 g:1。core.js gPlace 用 GHOOK.rec／saveRec。 */
+const dedupe=(a,key)=>{const seen=new Set();return (a||[]).filter(x=>{const k=key(x);if(seen.has(k))return false;seen.add(k);return true})}; /* 雲端合併陣列時會重複，去掉 */
 const strSeed=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const gmodeCls=n=>document.body.classList.toggle('gmode',!!(G.mode&&H.guildOn()&&n>=1&&n<=99));
+/* 2026-12-08 使用者：一定要湊得到（找不到時玩家會覺得是「已經沒得找了」而放棄）。
+   每次決定（或重新檢查）某關放幾個：還差的數量 rem，扣掉「今天別關已經擺了還沒找到的」，再扣掉「今天還沒去過的其他關最多能放的（每關 4 個）」，
+   剩下的一定要放在這一關；好幾關都有的平常還是 2～4 個。今天已經擺過、但後來又收下新委託不夠用的，在這一關補（core.js gPlace 補擺）。 */
+const PERMAX=4;
+const leftIn=(m,id)=>{const pl=plDay(),P_=pl.P[m];if(P_&&P_.length)return P_.filter(e=>e.i===id&&!e.g).length;const e=(pl.L[m]||[]).find(x=>x[0]===id);return e?e[1]:0}; /* 某關今天擺了、還沒找到的 */
+const supply=(id,n)=>{const pl=plDay(),L_=ITEMS[id]?ITEMS[id][2].filter(m=>m!==n&&H.LEVELS[m]&&open_(m)):[];let a=0,k=0;
+ L_.forEach(m=>{if((pl.L[m]||[]).some(x=>x[0]===id))a+=leftIn(m,id);else k++});return {a,k}}; /* a＝別關今天還找得到的；k＝今天還沒去、還可以放的關數 */
 H.GHOOK.types=n=>{gmodeCls(n);if(!G.mode||n<1||n>99||!H.guildOn())return null;const L=H.LEVELS[n];if(!L||!L.types)return null;const nd=need();
- const ts=Object.keys(nd).map(id=>{const own=L.types.find(t=>t.id===id);if(own)return own;const T_=H.typeOf&&H.typeOf(id);return {...(T_||{id,name:ITEMS[id][0],short:ITEMS[id][0],r:15,rot:10}),regions:[],_none:1}}).map(t=>{if(t._none)return {...t,_n:0};const [h,q]=tally(t.id),rem=Math.max(1,q-h),nl=ITEMS[t.id]?ITEMS[t.id][2].filter(m=>H.LEVELS[m]&&open_(m)).length:1;
-  return {...t,_n:nl<=1?Math.min(rem,8):Math.min(rem,2+Math.floor(R()*3))}}); /* 只在這一關有的：一次放滿還差的數量；好幾關都有的：2～4 個 */
  const pl=plDay(),PL=pl.L[n]||(pl.L[n]=[]);let ch=0;
- ts.forEach(t=>{const e=PL.find(x=>x[0]===t.id);if(e)t._n=e[1];else{PL.push([t.id,t._n]);ch=1}});if(ch)save(); /* 今天第一次在這一關出現的物件才決定個數，之後固定 */
+ const ts=Object.keys(nd).map(id=>{const own=L.types.find(t=>t.id===id);if(own)return own;const T_=H.typeOf&&H.typeOf(id);return {...(T_||{id,name:ITEMS[id][0],short:ITEMS[id][0],r:15,rot:10}),regions:[],_none:1}}).map(t=>{if(t._none)return {...t,_n:0};
+  const [h,q]=tally(t.id),rem=Math.max(1,q-h),nl=ITEMS[t.id]?ITEMS[t.id][2].filter(m=>H.LEVELS[m]&&open_(m)).length:1,{a,k}=supply(t.id,n),must=rem-a-PERMAX*k;
+  const e=PL.find(x=>x[0]===t.id);
+  if(e){const here=leftIn(n,t.id),add=Math.max(0,must-here);if(add>0){e[1]+=add;ch=1}return {...t,_n:e[1]}} /* 今天擺過：不夠才在這一關補 */
+  const base=nl<=1?rem:Math.min(rem,2+Math.floor(R()*3));const c=Math.max(base,Math.min(rem,must));PL.push([t.id,c]);ch=1;return {...t,_n:c}});
+ if(ch)save(); /* 今天第一次在這一關出現的物件才決定個數，之後固定（不夠時只會加） */
  return ts.length?ts:null};
 /* core.js newGame：委託模式時照今天的計畫擺放（固定種子）；計畫裡已經不需要的物件、今天找過的位置，擺完再拿掉 */
-H.GHOOK.plan=n=>{if(!G.mode||n<1||n>99)return null;const pl=plDay(),PL=pl.L[n],L=H.LEVELS[n];if(!PL||!L||!L.types)return null;
+H.GHOOK.plan=n=>{if(!G.mode||n<1||n>99)return null;const pl=plDay();if(pl.L[n])pl.L[n]=dedupe(pl.L[n],x=>x[0]);const PL=pl.L[n],L=H.LEVELS[n];if(!PL||!L||!L.types)return null;
  const types=PL.map(([id,c])=>{const own=L.types.find(t=>t.id===id);return own?{...own,_n:c}:null}).filter(Boolean);
  return types.length?{seed:strSeed(pl.day+'|'+n),types}:null};
+H.GHOOK.rec=n=>{const P_=plDay().P[n];return P_&&P_.length?dedupe(P_,e=>e.i+'|'+e.x+'|'+e.y):null};
+H.GHOOK.saveRec=(n,a)=>{plDay().P[n]=a;save()};
 H.GHOOK.gone=(n,it)=>{const F=(plDay().F[n])||[];return F.some(p=>Math.abs(p[0]-it.x)<1&&Math.abs(p[1]-it.y)<1)}; /* 2026-12-01e 使用者：委託模式下每一關都直接找，物件列列出全部委託要的東西（這一關沒有的放 0 個），不透露在不在這一關 */
 /* 路人會提公會（還沒進過公會時）：和秘境、新地方的提示放在同一個籤筒 */
 H.GHOOK.hints=()=>G.found||!H.guildOn()?[]:['聽說小鎮東邊小路轉角那座藍屋頂的石頭塔樓，開了一間冒險者公會！','冒險者公會的接待姊姊就站在小鎮東邊那座塔樓門口，說鎮上好多人都有事想拜託冒險者呢。','你去過冒險者公會了嗎？就在小鎮東邊、羊圈前面那座塔樓。'];
 H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.max(0,q-h)};H.GHOOK.counts=()=>{let h=0,q=0;taken().forEach(c=>c.its.forEach(x=>{h+=Math.min(x[2],x[1]);q+=x[1]}));return[h,q]};H.GHOOK.allDone=()=>taken().length>0&&taken().every(fullC);
-H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
+H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);(pl.P[n]||[]).forEach(e=>{if(e.i===id&&Math.abs(e.x-it.x)<1&&Math.abs(e.y-it.y)<1)e.g=1});save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
  if(c.sil&&x[2]===1){const nm_=ITEMS[id]?ITEMS[id][0]:id;setTimeout(()=>H.toast(`原來是「${nm_}」！`,2200),350);try{H.updateCounts()}catch(_){}}
  if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
 H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};

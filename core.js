@@ -168,7 +168,7 @@ function buildScene(sc){
  const VPLAN=Object.assign({},VPLANX); /* 路人安排：各關檔案自己 Object.assign(VPLANX,{…}) */
  for(const [reg,plan] of Object.entries(VPLAN)){if(!SCREG[sc].includes(reg))continue;const g=REG[reg];
   const list=[];for(const [k,n] of Object.entries(plan))for(let i=0;i<Math.round(n*(DENS[sc]||1));i++)list.push(k);
-  list.sort(()=>r()-.5);
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[list[i],list[j]]=[list[j],list[i]]} /* 2026-12-08：原本 list.sort(()=>r()-.5)，瀏覽器的排序做法會變（跑久了結果不一樣），同一關的路人、佈景就會換位置 → 改成固定的洗牌 */
   for(const kind of list){const K=KIND[kind];for(let t=0;t<500;t++){const x=sr(g.x+K.w/2,g.x+g.w-K.w/2),y=sr(g.y+K.h*.5,g.y+g.h);
    if(!canPlace(x,y,K.w,K.h,false,.75))continue;add(x,y,K.w,K.h,kind,K.fn(),{fl:r()<.5,sh:.75});break}}}
  IMP.scatter();
@@ -326,7 +326,25 @@ function gPlace(){let P_=null;try{P_=TYPES._g&&GHOOK.plan?GHOOK.plan(level):null
  if(!P_){placeItems();return}
  const keep=TYPES,R0=Math.random;TYPES=P_.types;Math.random=mulberry32(P_.seed);
  try{placeItems()}finally{Math.random=R0;TYPES=keep}
- items=items.filter(it=>{const t=TYPES.find(x=>x.id===it.t.id);if(!t)return false;it.t=t;try{return !(GHOOK.gone&&GHOOK.gone(level,it))}catch(_){return true}});
+ /* 2026-12-08 使用者：切到別的場景再回來，位置會動、甚至跑到明顯的地方。原因：別的關卡檔案在背景載入後會在這一關預留位置（RESERVE 等），
+    場景亂數跟著變，固定種子擺出來的位置就不同 → 第一次擺好就記下實際位置（guild.js GHOOK.rec／saveRec），之後照記錄擺。
+    遮擋物還在（同種類、位置一樣或附近）就跟著它；遮擋物不見了，那一個改用這次新擺的位置。 */
+ let rec=null;try{rec=GHOOK.rec?GHOOK.rec(level):null}catch(e){console.error(e)}
+ const r1=v=>Math.round(v*10)/10;
+ if(rec){const fresh=items,used=new Set(),out=[];
+  const findOcc=o=>{let b=null,bd=1e9;for(const s of sprites){if(s.kind!==o[0])continue;const d=Math.hypot(s.x-o[1],s.y-o[2]);if(d<bd){bd=d;b=s}}return bd<=80?b:null};
+  rec.forEach(e=>{const t=P_.types.find(x=>x.id===e.i);if(!t)return;
+   let it={t,x:e.x,y:e.y,float:!!e.fl,occ:null,r:t.r,rot:e.r,sc:e.s,fl:!!e.f,found:false,how:e.h,_g:!!e.g};
+   if(e.o){const sp=findOcc(e.o);if(sp){it.x=r1(e.x+sp.x-e.o[1]);it.y=r1(e.y+sp.y-e.o[2]);it.occ=sp}
+    else{const alt=fresh.find(f=>f.t.id===t.id&&!used.has(f)&&!out.some(o=>Math.hypot(o.x-f.x,o.y-f.y)<50));if(alt){used.add(alt);alt._g=!!e.g;it=alt}else it.how='rand'}}
+   out.push(it)});
+  P_.types.forEach(t=>{const had=rec.filter(e=>e.i===t.id).length;let more=(t._n||0)-had;if(more<=0)return; /* 今天後來才收下的委託物件、或委託變多不夠用要補的（guild.js 加了個數）：用這次新擺的 */
+   for(const f of fresh){if(more<=0)break;if(f.t.id!==t.id||used.has(f)||out.some(o=>Math.hypot(o.x-f.x,o.y-f.y)<50))continue;used.add(f);out.push(f);more--}
+   for(const f of fresh){if(more<=0)break;if(f.t.id!==t.id||used.has(f)||out.includes(f))continue;used.add(f);out.push(f);more--}});
+  items=out}
+ try{GHOOK.saveRec&&GHOOK.saveRec(level,items.map(it=>({i:it.t.id,x:r1(it.x),y:r1(it.y),s:Math.round(it.sc*1000)/1000,r:Math.round(it.rot*10)/10,f:it.fl?1:0,h:it.how,fl:it.float?1:0,o:it.occ?[it.occ.kind,r1(it.occ.x),r1(it.occ.y)]:0,g:it._g?1:0})))}catch(e){console.error(e)}
+ items.forEach(it=>{it.x=r1(it.x);it.y=r1(it.y)});
+ items=items.filter(it=>{if(it._g)return false;const t=TYPES.find(x=>x.id===it.t.id);if(!t)return false;it.t=t;try{return !(GHOOK.gone&&GHOOK.gone(level,it))}catch(_){return true}});
  TYPES.forEach(t=>{if(!t._none)t._n=items.filter(it=>it.t.id===t.id).length})}
 const itemsL=$('#itemsL'),marks=$('#marks'),fx=$('#fx');
 /* ---- 小故事：每關一位頭上有「？」的角色，幫他找到東西就送幸運草 ---- */
