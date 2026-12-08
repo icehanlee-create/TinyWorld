@@ -285,6 +285,10 @@ H.GHOOK.q=id=>tally(id)[1];H.GHOOK.left=id=>{const [h,q]=tally(id);return Math.m
 H.GHOOK.found=(id,it)=>{if(it){const pl=plDay(),n=H.level();(pl.F[n]||(pl.F[n]=[])).push([Math.round(it.x*10)/10,Math.round(it.y*10)/10]);(pl.P[n]||[]).forEach(e=>{if(e.i===id&&Math.abs(e.x-it.x)<1&&Math.abs(e.y-it.y)<1)e.g=1});save()}const c=taken().find(c=>c.its.some(x=>x[0]===id&&x[2]<x[1]));if(!c)return;const x=c.its.find(x=>x[0]===id&&x[2]<x[1]);x[2]++;save();
  if((c.sil||c.rid)&&x[2]===1){const nm_=ITEMS[id]?ITEMS[id][0]:id;setTimeout(()=>H.toast(`原來是「${nm_}」！`,2200),350);try{H.updateCounts()}catch(_){}}
  if(fullC(c))setTimeout(()=>H.toast(`📜 ${P[c.k].name}的委託湊齊了！`,2200),700)};
+/* 收集冊：委託模式、或從公會打開時，列出每一關全部的東西；從公會按「去這裡玩」而且手上有還沒湊齊的委託 → 直接開始委託模式 */
+const inGuild=()=>!ov.classList.contains('hide');
+H.GHOOK.colAll=()=>H.guildOn()&&(!!G.mode||inGuild());
+H.GHOOK.colGo=n=>{if(!inGuild())return;if(n<100&&!G.mode&&taken().some(c=>!fullC(c))){G.mode=1;save();pill();H.toast('🧭 委託模式開始！',1800)}close()};
 H.GHOOK.chip=t=>{const [h,q]=tally(t.id);return `${h}/${q}`};
 H.GHOOK.tip=t=>{const rd=ridOf(t.id);if(rd)return `謎${rd.no}：${rd.t.join('。\n')}。`;const [h,q]=tally(t.id),nm_=silName(t.id,t.name);return h>=q?`${nm_}：委託要的都湊齊了 ✓`:`${nm_}：委託找到 ${h} / ${q}`};
 H.GHOOK.sil=id=>{try{return silLv(id)}catch(_){return 0}};H.GHOOK.rid=id=>{try{const r=ridOf(id);return r?{...r,ic:r.sil?'':ridIco(r.no)}:null}catch(_){return null}}; /* 謎語考 */

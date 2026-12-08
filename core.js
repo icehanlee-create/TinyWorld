@@ -1181,28 +1181,32 @@ function panoShow(url){let ov=document.getElementById('panoImgOv');if(!ov){ov=do
 document.getElementById('tClover').onclick=()=>cloverGo(clovers.story,'故事幸運草');
 document.getElementById('tBonus').onclick=()=>cloverGo(clovers.bonus,'隱藏幸運草');
 let colUnder=[];
-function openCol(){if(BGBUSY){whenReady(openCol);return}let got=0,tot=0;const seen=new Set(),SEC=[];
+function openCol(){if(BGBUSY){whenReady(openCol);return}let got=0,tot=0;const seen=new Set(),SEC=[],CNT=new Set();
+ let ALL=false;try{ALL=!!(GHOOK.colAll&&GHOOK.colAll())}catch(_){} /* 2026-12-08f 使用者：委託模式的收集冊，每一關列出那一關有的全部東西（平常只列第一次出現的） */
  /* 2026-11-21w 使用者選 b：上面一排區域分頁，下面每關一列（進度條），點了才展開 12 格 */
  const row=(n,types,secret)=>{const L=LEVELS[n],m=MAPNODES.find(x=>x.n===n);let g_=0;
-  const cells=types.map(t=>{const ok=!!COL.i[t.id];tot++;if(ok){got++;g_++}return `<div class="${ok?'':'no'}"><span class="ic">${icon(t.id)}</span>${ok?`<span>${t.short}</span>`:''}</div>`}).join('');   /* 2026-11-21w 收集冊 B 冒險手帳：拍立得卡片；使用者：沒找到的不寫字，改放灰色虛線輪廓（貼紙書 D 的剪影） */
+  const cells=types.map(t=>{const ok=!!COL.i[t.id],dup=!secret&&CNT.has(t.id);if(!secret)CNT.add(t.id);if(!dup)tot++;if(ok){if(!dup)got++;g_++}return `<div class="${ok?'':'no'}"><span class="ic">${icon(t.id)}</span>${ok?`<span>${t.short}</span>`:''}</div>`}).join('');   /* 2026-11-21w 收集冊 B 冒險手帳：拍立得卡片；使用者：沒找到的不寫字，改放灰色虛線輪廓（貼紙書 D 的剪影） */
   const op=COLOPEN.has(n),pc=types.length?Math.round(100*g_/types.length):0;
   return {n,g:groupOf(n),html:`<section class="colsec${secret?' secret':''}${op?' open':''}" data-n="${n}"><h4 role="button" aria-expanded="${op}"><span class="cnm">${secret?'🗝️ 秘境．':''}${m?m.name:'第 '+n+' 關'}</span><span class="cpb"><i style="width:${pc}%"></i></span><span class="cpn">${g_}/${types.length}</span><span class="cfl">${COL.c[n]?'🍀':''}${COL.b[n]?'✨':''}${STORIES[n]&&COL.s[n]?'📖':''}</span><span class="cgc">▾</span></h4>
-  <div class="colin"><div class="clvrow"><span class="clv4 ${COL.c[n]?'':'no'}">🍀 ${COL.c[n]?'已找到':'還沒找到'}</span>${COL.b[n]?'<span class="clv4">✨ 隱藏幸運草</span>':''}</div><div class="colgrid">${cells}</div>${STORIES[n]?`<div class="storyrow ${COL.s[n]?'':'no'}">✏️ ${COL.s[n]?'寫下了：'+STORIES[n].title+' ✓':'小故事：還沒寫下來'}</div>`:''}</div></section>`}};
+  <div class="colin"><div class="clvrow"><span class="clv4 ${COL.c[n]?'':'no'}">🍀 ${COL.c[n]?'已找到':'還沒找到'}</span>${COL.b[n]?'<span class="clv4">✨ 隱藏幸運草</span>':''}<button type="button" class="colgo" data-go="${n}">${n===level&&st.running?'回到這裡':'去這裡玩'} ▸</button></div><div class="colgrid">${cells}</div>${STORIES[n]?`<div class="storyrow ${COL.s[n]?'':'no'}">✏️ ${COL.s[n]?'寫下了：'+STORIES[n].title+' ✓':'小故事：還沒寫下來'}</div>`:''}</div></section>`}};
  if(COLTAB===null){COLTAB=groupOf(level).name;COLOPEN.add(level)}
  const rows=[];
- for(const n of openMain()){const L=LEVELS[n];if(!L||!L.types)continue;const fresh=L.types.filter(t=>!seen.has(t.id));fresh.forEach(t=>seen.add(t.id));rows.push(row(n,fresh,false))}
+ for(const n of openMain()){const L=LEVELS[n];if(!L||!L.types)continue;const fresh=L.types.filter(t=>ALL||!seen.has(t.id));fresh.forEach(t=>seen.add(t.id));rows.push(row(n,fresh,false))}
  for(const n of SECRET_IDS){if(!secretSeen(n))continue;const L=LEVELS[n];if(!L.types){ensureLevel(n,openCol);return}rows.push(row(n,L.types,true))}
  const GL=[];rows.forEach(r=>{if(!GL.includes(r.g))GL.push(r.g)});GL.sort((a,b)=>(a===SECGRP)-(b===SECGRP)||(a===OTHGRP)-(b===OTHGRP));
 const RT=(window.TH&&TH.ROOM)?(TH.ROOM.tabs?TH.ROOM.tabs(n=>secretSeen(n)):[{name:'調酒',html:TH.ROOM.book?TH.ROOM.book(n=>secretSeen(n)):''}].filter(t=>t.html)):[],RB=RT.length,RN=RT.map(t=>t.name);   /* 2026-11-25j 調酒圖鑑：去過的酒吧才有「調酒」分頁；11-25 晚宴後廚加「料理」分頁（room.js 的 tabs） */
 if(COLTAB!=='全部'&&!RN.includes(COLTAB)&&!GL.some(g=>g.name===COLTAB))COLTAB='全部';
  const tabs=['全部',...GL.map(g=>g.name),...RN].map(t=>`<button class="ctab${t===COLTAB?' on':''}" data-t="${t}">${t}</button>`).join('');
  $('#colBody').innerHTML=`<div class="ctabs">${tabs}</div><div class="colscroll">`+rows.map(r=>r.html.replace('<section ',`<section data-g="${r.g.name}"${COLTAB==='全部'||r.g.name===COLTAB?'':' hidden'} `)).join('')+RT.map(t=>`<section class="colsec dbsec" data-g="${t.name}"${COLTAB===t.name?'':' hidden'}>${t.html}</section>`).join('')+`</div>`;   /* 2026-11-22b 使用者：收集冊大小固定、表頭＋標籤列凍結，只有 .colscroll 捲動 */
- $('#colSub').textContent=`已收集 ${got} / ${tot} 種東西`;
+ $('#colSub').textContent=ALL?'委託中：各地所有的東西':`已收集 ${got} / ${tot} 種東西`;
+ document.querySelectorAll('#colBody .colgo').forEach(b=>b.onclick=e=>{e.stopPropagation();colGo(+b.dataset.go)});
  document.querySelectorAll('#colBody .ctab').forEach(b=>b.onclick=()=>{COLTAB=b.dataset.t;document.querySelectorAll('#colBody .ctab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#colBody .colsec').forEach(x=>x.hidden=!(x.dataset.g===COLTAB||(COLTAB==='全部'&&!RN.includes(x.dataset.g))));const sc=$('#colBody .colscroll');if(sc)sc.scrollTop=0});
  if(RB&&TH.ROOM.bind)TH.ROOM.bind($('#colBody'));
  document.querySelectorAll('#colBody .colsec h4').forEach(h=>h.onclick=()=>{const sec=h.parentNode,n=+sec.dataset.n,on=sec.classList.toggle('open');h.setAttribute('aria-expanded',on);on?COLOPEN.add(n):COLOPEN.delete(n)});
  if(!$('#colOv').classList.contains('hide'))return;
  colUnder=['startOv','winOv'].filter(id=>!$('#'+id).classList.contains('hide'));colUnder.forEach(id=>$('#'+id).classList.add('hide'));$('#colOv').classList.remove('hide')}
+/* 2026-12-08f 使用者：從收集冊直接進場景玩。底下收起來的開始／過關畫面交給 goLevel（和從冒險地圖進去一樣） */
+function colGo(n){if(BGBUSY){whenReady(()=>colGo(n));return}try{GHOOK.colGo&&GHOOK.colGo(n)}catch(e){console.error(e)}mapUnder=colUnder;colUnder=[];$('#colOv').classList.add('hide');goLevel(n)}
 document.getElementById('colBtn').onclick=()=>{closeMenu&&closeMenu();openCol()};
 /* 2026-11-21w 使用者：冒險地圖要有地方切換到收集冊 → 地圖表頭加「📖 收集冊」、收集冊表頭加「🗺️ 地圖」，互相切換（底下原本的開始／過關畫面跟著交接，關掉後照樣回來） */
 (()=>{const mk=(id,txt,lab)=>{const b=document.createElement('button');b.id=id;b.className='mswap';b.type='button';b.innerHTML=txt;b.setAttribute('aria-label',lab);return b};
