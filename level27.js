@@ -1,4 +1,4 @@
-/* 奇幻小鎮大搜查．古戰場（第 27 關，找路發現；忍者系列第四段）
+/* 奇幻小鎮大搜查．忍界演武場（第 27 關，找路發現；忍者系列第四段）
    使用者定案（2026-12-08）：忍術大戰留下的奇景上辦忍者比武大會、黃昏決賽；立體大景（歪的大坑、斜裂谷、岩柱擂台、吊橋、高低岩台）、不對稱、
    招式痕跡（冰浪、原木、古樹、雷柱、玻璃地、巨大忍具）大小不一散在各處；龜殼山、穿山甲岩；入口＝忍者大村（26）北邊山壁東側放鬼面大風箏的人；
    物件＝老朋友 2（護額、煙霧彈）＋新 10；不 BORROW；小故事「不敢上場的決賽選手」；不畫在冒險地圖上，卡片放櫻花山城組。
@@ -305,7 +305,7 @@ function scatterAll(){const S=H.dbg.storySp();
 SCENE_IMPL[N]={ground,structures,scatter:scatterAll};
 if(H.CHATSAY)H.CHATSAY[N]={"dots":["聽說決賽選手有一個還沒來，不會是迷路了吧？","這個大坑，是當年一個噴嚏炸出來的（大概）。","那道冰浪站了兩百年，一滴都沒有融。","我的分身去排隊買仙貝，到現在還沒回來。","你看那支大苦無，誰丟的？手臂要多粗啊！","我們村輸了三年，今年改成比吃便當。","裁判的扇子好像又弄丟了⋯⋯今年第四把。","別往谷底看，看了腿會軟。我看過，所以我坐著。","雷劈的石柱摸一下，頭髮會站起來喔。","那座龜殼山昨天好像換了一邊睡。"],
  "heart":["等你拿到冠軍，金葫蘆要分我裝水喔。","夕陽好美⋯⋯你的影子也好長。","我們從吊橋走回去，慢慢走。"],
- "note":["♪ 青隊紅隊，誰輸誰請客～","♪ 嘿喲嘿喲，古戰場的夕陽～","（吹口哨）咻～咻咻～決賽～"],
+ "note":["♪ 青隊紅隊，誰輸誰請客～","♪ 嘿喲嘿喲，忍界演武場的夕陽～","（吹口哨）咻～咻咻～決賽～"],
  "handInHand":["牽好，坑邊不要跑。","等一下坐第一排，聽得到選手打嗝。","我們去跟穿山甲岩拍張畫像！"],
  "dogWalk":["牠對那塊有尾巴的石頭叫了半天。"],
  "carryBox":["借過！這箱是醫療班的貼布，今天用得特別快。","讓一讓！評審的仙貝補貨囉！","這箱是加油用的毛球，會掉毛，小心。"],
@@ -373,8 +373,8 @@ const EX={x:1850,y:975};
 const HT=H.HATS24||{};
 const svg=found=>`<g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><style>.kx27{animation:kx27 3.4s ease-in-out infinite alternate;transform-origin:0 160px}@keyframes kx27{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}</style><ellipse cx="3" cy="2" rx="16" ry="4" fill="#000" opacity=".12" stroke="none"/><g transform="translate(34,-186)"><g class="kx27"><path d="M0,30 Q0,110 -14,161" fill="none" stroke="#fff" stroke-width="1.8"/><g stroke-width="7">${H.KITE27?H.KITE27(.15):''}</g></g></g>${act(0,0,1,{view:'side',pose:'up',top:'long',bottom:'pants',shirt:'#353b5c',pants:'#353b5c',boots:'#262a36',hair:'#353b5c',hs:0,hat:(HT.F||[])[0]??-1,skin:H.SKIN[1],belt:'#8a2f2f',plain:true})}${found?'':`<g class="qbob">${H.bubble(-14,-74,'dots').replace(/r="1\.7"/g,'r="1.75"')}</g>`}</g>`;
 const pv=()=>`<div style="width:220px;height:110px;border-radius:10px;overflow:hidden">${(H.PV27?H.PV27():'').replace('width="120" height="84" viewBox="0 0 120 84"','width="220" height="110" viewBox="0 8 120 66" preserveAspectRatio="xMidYMid slice"')}</div>`;
-H.EXITS[N]={x:EX.x,y:EX.y,w:90,h:110,svg,ask:{pv,title:'要抓著大風箏飛去古戰場嗎？',
- text:'放風箏的忍者：今天山的另一邊有比武大會，黃昏就要決賽了！<br>那裡是<b>古戰場</b>：凍住的大浪、雷劈的石柱、比房子還大的手裡劍⋯⋯風剛剛好，抓緊就能飛過去！',
- again:'放風箏的忍者：又要去古戰場？風正好，抓緊囉！',
+H.EXITS[N]={x:EX.x,y:EX.y,w:90,h:110,svg,ask:{pv,title:'要抓著大風箏飛去忍界演武場嗎？',
+ text:'放風箏的忍者：今天山的另一邊有比武大會，黃昏就要決賽了！<br>那裡是<b>忍界演武場</b>：凍住的大浪、雷劈的石柱、比房子還大的手裡劍⋯⋯風剛剛好，抓緊就能飛過去！',
+ again:'放風箏的忍者：又要去忍界演武場？風正好，抓緊囉！',
  go:'🪁 抓緊大風箏',wait:'之後再說',waitMsg:'放風箏的忍者：好，我在這裡等風，也等你。'}};
 })();
