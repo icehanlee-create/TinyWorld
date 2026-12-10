@@ -1058,9 +1058,9 @@ function mapFly(n){const m=MAPNODES.find(x=>x.n===n);if(!m||!MV)return;if(MV.svg
 /* 2026-12-01e 使用者：委託模式下點關卡就直接開始找（不顯示開始畫面） */
 function showStart(){if(TYPES._g){$('#startOv').classList.add('hide');$('#startBtn').onclick();return}$('#startOv').classList.remove('hide')}
 function goLevel(n,viaExit){if(!viaExit&&!WINGO&&updNow({a:'go',n}))return;if(BGBUSY){whenReady(()=>goLevel(n,viaExit));return}if(PANO)panoSet(false);if(LEVELS[n]&&LEVELS[n].secret&&isNewPlace(n)){if(!canDiscover(n)){toast(DAYMSG.replace('<br>',''),4200);return}noteDiscover(n)}if(WINGO&&WINGO===n)viaExit=true;WINGO=0;if(LEVELS[n]&&LEVELS[n].file&&!LEVELS[n].types){ensureFull(n,()=>goLevel(n,viaExit));return}
- if((viaExit||!rodeHas(n))&&NEXTINFO[n]){$('#mapOv').classList.add('hide');mapUnder=[];st.running=false;clearInterval(timer);['winOv','startOv'].forEach(id=>$('#'+id).classList.add('hide'));rodeAdd(n);
+ if((viaExit||!rodeHas(n))&&NEXTINFO[n]){$('#mapOv').classList.add('hide');mapUnder=[];cloudTick(1);st.running=false;clearInterval(timer);['winOv','startOv'].forEach(id=>$('#'+id).classList.add('hide'));rodeAdd(n);
   ride(()=>{loadScene(n);setLevel(n);newGame();clockHold();$('#time').textContent='0:00'},()=>{clockRun(true);toast(`${LEVELS[n].title}，開始！`,2200)},NEXTINFO[n].ride);return}
- $('#mapOv').classList.add('hide');const under=mapUnder;mapUnder=[];if(n===level&&scene===n&&!st.running&&under.includes('startOv')){setLevel(n);showStart();return}if(n===level&&scene===n&&st.running&&!!(GHOOK.types&&LEVELS[n]&&!LEVELS[n].secret&&GHOOK.types(n))===!!TYPES._g)return; /* 2026-12-01d 委託模式開關之後點同一關：要重新開一局 */st.running=false;clearInterval(timer);$('#winOv').classList.add('hide');
+ $('#mapOv').classList.add('hide');const under=mapUnder;mapUnder=[];if(n===level&&scene===n&&!st.running&&under.includes('startOv')){setLevel(n);showStart();return}if(n===level&&scene===n&&st.running&&!!(GHOOK.types&&LEVELS[n]&&!LEVELS[n].secret&&GHOOK.types(n))===!!TYPES._g)return; /* 2026-12-01d 委託模式開關之後點同一關：要重新開一局 */cloudTick(1);st.running=false; /* 2026-12-10 使用者：從地圖換關也要記流水帳「離開」（委託模式不會過關、也沒有重新開始，以前整局都沒記到；找路人問路就走的局也是） */clearInterval(timer);$('#winOv').classList.add('hide');
  if(scene!==n){curtain(()=>{loadScene(n);setLevel(n);measure();const c=LEVELS[n].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base};clampV();apply();showStart()},'前往'+MAPNODES.find(m=>m.n===n).name+'⋯')}
  else{setLevel(n);showStart()}}
 /* 地圖打開時先把底下的開始／過關面板收起來，關地圖再放回去（避免 iPhone 疊圖錯亂） */
@@ -1294,7 +1294,7 @@ let UPD=0,UPDT=0;
 function updCheck(force){if(window.TEST_LEVEL||UPD||!window.VER||!VER.v||document.hidden)return;const t=Date.now();if(!force&&t-UPDT<60000)return;UPDT=t;
  fetch('ver.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.f&&j.v!==VER.v)UPD=1}).catch(()=>{})}
 function updNow(todo){if(UPD!==1)return false;UPD=2;try{sessionStorage.setItem('townhunt-upd',JSON.stringify(todo))}catch(_){}
- st.running=false;clearInterval(timer);toast('小鎮有新消息，馬上回來⋯',2000);setTimeout(()=>{loadOv(true);location.reload()},700);return true}
+ cloudTick(1);st.running=false;clearInterval(timer);toast('小鎮有新消息，馬上回來⋯',2000);setTimeout(()=>{loadOv(true);location.reload()},700);return true}
 function updAfter(){let t=null;try{t=JSON.parse(sessionStorage.getItem('townhunt-upd')||'null');sessionStorage.removeItem('townhunt-upd')}catch(_){}return t}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 setInterval(()=>updCheck(true),300000);
@@ -1424,6 +1424,12 @@ window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuf
  ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
  itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,pick:(x,y)=>{const i=pickSprite(x,y);return i===null?null:sprites[i]},sprites:()=>sprites,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
+/* 2026-12-10 使用者：流水帳的「模式」都是「一般」。原因之一：委託模式中關掉遊戲、再打開時，公會程式（guild.js）比第一局晚載入，
+   右上角顯示「委託中」，但這一局其實是平常的東西，流水帳也記成一般 → 公會程式載入好時，如果現在這一關應該是委託模式，就照委託模式重開這一局（不另外記一筆）。 */
+TH.gReady=()=>{try{const n=level,L=LEVELS[n];if(!L||L.secret||L.room||TYPES._g||!GHOOK.types||!GHOOK.types(n))return;
+ if(st.running){if(CL.lv){const R=statOf(CL.lv);R.s=Math.max(0,R.s-1);saveStats()}CL.lv=0;curtain(()=>{setLevel(n);newGame()})}
+ else{setLevel(n);if(!$('#startOv').classList.contains('hide'))showStart()}}catch(e){console.error(e)}};
+
 /* 測試模式：選單列出測試中的關卡（編號 900 以上、還沒接上主線的主線關卡），在 Claude 作品裡也能直接玩（2026-11-12） */
 LEVELS.forEach((L_,n)=>{if(!L_||((n<900||L_.secret)&&!L_.room)||document.getElementById('tLv'+n))return; /* 2026-11-24h 室內小關卡（還沒有入口）也列在測試選單 */const b=document.createElement('button');b.id='tLv'+n;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>🧪 測試中的關卡：${L_.title}</span>`;
  b.onclick=()=>{closeMenu();toast('🧪 載入測試中的關卡⋯',1400);ensureUpTo(899,()=>goLevel(n))};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);

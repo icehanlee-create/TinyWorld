@@ -767,4 +767,5 @@ H.GUILD={open(src){if(src!=='map'&&!G.found){G.found=1;save();pill()}refill();pi
  try{const g=H.game();if(g&&g.running)paused=performance.now()}catch(_){}},close,
  G:()=>G,reset(){G=fresh();save();pill()},ITEMS,P,
  dbg:{refill,finish,makeC,makeGold,DTIER,newDay(){G.day='';G.swap='';refill()}}}; /* 測試用 */
+try{H.gReady&&H.gReady()}catch(_){} /* 2026-12-10 關掉再打開時，第一局先開成平常模式 → 公會載入好就改回委託模式（core.js TH.gReady） */
 })();
