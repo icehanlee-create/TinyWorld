@@ -67,8 +67,8 @@ document.getElementById('app').appendChild(jbtn);
 jbtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jbtn.classList.add('on');if(ACTIVE&&ACTIVE.jump)ACTIVE.jump()});
 ['pointerup','pointercancel','pointerleave'].forEach(k=>jbtn.addEventListener(k,()=>jbtn.classList.remove('on')));
 /* 2026-12-09b 玩家回報：按著搖桿和跳躍鍵，整個畫面突然被瀏覽器放大 → 秘境裡搖桿、跳躍鍵、場景的觸碰一律不給瀏覽器處理（遊戲只用 pointer 事件） */
-[joy,jbtn].forEach(el=>['touchstart','touchmove','touchend'].forEach(k=>el.addEventListener(k,e=>{if(e.cancelable)e.preventDefault()},{passive:false})));
-['touchstart','touchmove'].forEach(k=>document.getElementById('stage').addEventListener(k,e=>{if(ACTIVE&&e.cancelable&&!(e.target.closest&&e.target.closest('button,.zpill,#panoBar')))e.preventDefault()},{passive:false}));
+[joy,jbtn].forEach(el=>['touchstart','touchmove','touchend'].forEach(k=>el.addEventListener(k,e=>{if(e.cancelable&&!(window.PGZ&&PGZ()&&e.touches&&e.touches.length>1))e.preventDefault()},{passive:false})));
+['touchstart','touchmove'].forEach(k=>document.getElementById('stage').addEventListener(k,e=>{if(ACTIVE&&e.cancelable&&!(window.PGZ&&PGZ())&&!(e.target.closest&&e.target.closest('button,.zpill,#panoBar')))e.preventDefault()},{passive:false}));
 /* 最後一道保險：還是被放大的話（index.html 會自動還原），搖桿和跳躍鍵跟著看得到的範圍走，一樣按得到 */
 const VV=window.visualViewport;
 function vvFix(){for(const el of [joy,jbtn]){el.style.transform='';el.style.transformOrigin='';if(!VV||VV.scale<1.02)continue;

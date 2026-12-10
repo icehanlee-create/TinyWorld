@@ -4,13 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>/* 2026-12-08g 使用者：除了冒險地圖和場景，畫面大小固定。iPhone Safari 不理 user-scalable=no，所以擋掉瀏覽器自己的兩指縮放；場景、地圖用 pointer 事件縮放，不受影響 */
-(function(){var o={passive:false,capture:true};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},o)});
-document.addEventListener('touchmove',function(e){if((e.touches.length>1||(e.scale&&e.scale!==1))&&e.cancelable)e.preventDefault()},o);
-/* 2026-12-09b 玩家回報：秘境裡兩手同時按搖桿和跳，整個畫面被瀏覽器放大。第二根手指放下去就擋、連點兩下也擋；真的被放大了就自動還原 */
-var ctl=function(t){return t&&t.closest&&t.closest('button,a,input,textarea,select,.overlay')};
-document.addEventListener('touchstart',function(e){if(e.touches.length>1&&e.cancelable&&!ctl(e.target))e.preventDefault()},o);
-var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<350&&e.cancelable&&document.body.classList.contains('secret')&&!ctl(e.target))e.preventDefault();lt=n},o);
-var vv=window.visualViewport,tm=0,k=0;if(vv){var fix=function(){if(vv.scale<1.01)return;clearTimeout(tm);tm=setTimeout(function(){if(vv.scale<1.01)return;
+/* 2026-12-10b 玩家回報（古戰場）：還是偶爾被放大、看不到下方物件列，而且縮不回來。
+   ①物件列是按鈕又能左右滑，原本「第二根手指」的檢查會略過按鈕 → 物件列不再略過；
+   ②萬一還是被放大（PGZ），所有攔截都暫停、場景也讓給瀏覽器（html.pgz），玩家可以自己兩指縮回原本大小 */
+(function(){var o={passive:false,capture:true},vv=window.visualViewport,de=document.documentElement;
+var PGZ=window.PGZ=function(){return !!(vv&&vv.scale>1.01)};
+var mark=function(){de.classList.toggle('pgz',PGZ())};
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){if(!PGZ())e.preventDefault()},o)});
+document.addEventListener('touchmove',function(e){if(!PGZ()&&(e.touches.length>1||(e.scale&&e.scale!==1))&&e.cancelable)e.preventDefault()},o);
+/* 2026-12-09b 玩家回報：秘境裡兩手同時按搖桿和跳，整個畫面被瀏覽器放大。第二根手指放下去就擋、連點兩下也擋 */
+var ctl=function(t){return t&&t.closest&&t.closest('button,a,input,textarea,select,.overlay')&&!t.closest('#chips')};
+var inChips=function(l){for(var i=0;i<l.length;i++){var t=l[i].target;if(t&&t.closest&&t.closest('#chips'))return true}return false};
+document.addEventListener('touchstart',function(e){mark();if(PGZ()||e.touches.length<2||!e.cancelable)return;var t=e.changedTouches[0];if(!ctl(t&&t.target)||inChips(e.touches))e.preventDefault()},o);
+var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(!PGZ()&&n-lt<350&&e.cancelable&&document.body.classList.contains('secret')&&!ctl(e.target))e.preventDefault();lt=n},o);
+var tm=0,k=0;if(vv){var fix=function(){mark();if(!PGZ())return;clearTimeout(tm);tm=setTimeout(function(){if(!PGZ())return;
  var m=document.querySelector('meta[name=viewport]');k=1-k;m.content='width=device-width, initial-scale=1, minimum-scale=1, maximum-scale='+(k?'1.0':'1')+', user-scalable=no, viewport-fit=cover';window.scrollTo(0,0)},120)};
 vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix)}})();</script>
 <meta name="theme-color" content="#f4ede0">
@@ -201,6 +208,7 @@ body.secret .chip .ok{width:17px;height:17px;font-size:9px;right:-4px;top:-4px}
 #loadOv .fl{transform-origin:100px 170px;animation:lflk 1.6s ease-in-out infinite}#loadOv .ff{animation:lff 2.4s ease-in-out infinite}#loadOv .ff.f2{animation-delay:.6s}#loadOv .ff.f3{animation-delay:1.1s}#loadOv .ff.f4{animation-delay:1.7s}
 @keyframes lflk{0%,100%{transform:scale(1,1)}40%{transform:scale(.94,1.05)}70%{transform:scale(1.03,.97)}}@keyframes lff{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
 #stage{overflow:hidden;touch-action:none;background:#f4ede0;cursor:grab}
+html.pgz *,html.pgz #stage,html.pgz #mapSvg,html.pgz #loadOv{touch-action:manipulation!important}/* 12-10b 被瀏覽器放大時，整頁（含場景）都讓玩家兩指縮回來 */
 /* 2026-11-11 手機（觸控、可以兩指縮放）藏起右邊的縮放按鈕，電腦保留 */
 @media (hover:none) and (pointer:coarse){.zpill{display:none!important}}
 
