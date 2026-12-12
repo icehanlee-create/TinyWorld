@@ -410,12 +410,12 @@ function onSpriteTap(sp){const S=STORIES[scene];
   const want=SEQ[story.step];
   if(role===want){const msg=[S.ask,S.need,S.got,S.ok][story.step];story.step++;
    if(story.step>=SEQ.length){finishStory();return true}
-   toast(msg,4200);storyBubble();if(story.step===3)sfx.found();if(story.step===4&&S.reunion)reunion(S);return true}
+   toastStay(msg);storyBubble();if(story.step===3)sfx.found();if(story.step===4&&S.reunion)reunion(S);return true}
   // 順序不對：給提示，不扣分
   const hint=role==='giver'?(story.step===0?S.ask:`${S.who}：拜託你了，${story.step>=4?'快帶回來給我！':'找到了嗎？'}`)
    :role==='target'?(story.step===0?'這是誰家的寶貝？好像有人在找牠⋯':story.step===2?S.need:(story.step>=4&&S.reunion)?`牠已經回到${S.who}身邊了，去跟${S.who}說說話吧！`:'牠乖乖跟著你，快帶回去吧！')
    :(story.step<2?'（看起來正在忙⋯也許之後會需要幫忙）':'已經幫過你囉！');
-  toast(hint,3200);if(story.step===0&&role==='giver')story.step=1;return true}
+  toastStay(hint);if(story.step===0&&role==='giver')story.step=1;return true}
  for(const c of [clovers.story,clovers.bonus]){if(c&&!c.revealed&&!c.found&&sp===c.host){if(c.kind==='story'&&!(story&&story.done))return false;revealClover(c);return true}}
  if(sp.say){toast(sp.say,1800);talkTick();return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
  return false}
@@ -450,7 +450,7 @@ function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!
   w.remove();setTimeout(()=>prints.remove(),2500);
   for(let i=0;i<3;i++)setTimeout(()=>floatText(g.x+(i-1)*18,g.y-70-i*6,'💗'),i*180);
   try{[784,988,1175,1568].forEach((q,i)=>tone(q,.18,'triangle',.12,i*.09))}catch(_){}
-  setTimeout(()=>{if(story===my)reunionCard(S,()=>{if(story!==my)return;story.busy=false;toast(R.say||`${S.who}：（張開雙手）你回來了！⋯⋯快過來讓我說聲謝謝！`,3200)})},700)};
+  setTimeout(()=>{if(story===my)reunionCard(S,()=>{if(story!==my)return;story.busy=false;toastStay(R.say||`${S.who}：（張開雙手）你回來了！⋯⋯快過來讓我說聲謝謝！`)})},700)};
  requestAnimationFrame(step)}
 /* 重新開始時：團聚搬走的目標回到原本的位置和樣子（使用者 11-24 回報） */
 function reunionReset(){const ov=document.getElementById('reuOv');if(ov)ov.remove();const tg=storySp&&storySp.target,h=tg&&tg._home;if(!h)return;
@@ -467,7 +467,7 @@ function reunionCard(S,done){let ov=document.getElementById('reuOv');if(ov)ov.re
  ov.addEventListener('pointerdown',close);setTimeout(close,2800)}
 function finishStory(){if(!story||story.done)return;story.done=true;story.step=SEQ.length;const S=STORIES[scene];storyBubble();colStory(level);sfx.typeDone();
  const c=clovers.story,g=storySp.giver;if(g){burst(g.x,g.y-40);floatText(g.x,g.y-70,'📖 故事完成！')}
- if(c&&!c.found){addSpark(c,'fast');toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我剛剛看到 🍀 幸運草藏在${dirFrom(g||{x:c.x,y:c.y},c)}的${HOSTN[c.host.kind]||'東西'}後面，去點點看！`,6000)}
+ if(c&&!c.found){addSpark(c,'fast');toastStay(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我剛剛看到 🍀 幸運草藏在${dirFrom(g||{x:c.x,y:c.y},c)}的${HOSTN[c.host.kind]||'東西'}後面，去點點看！`)}
  else if(!c){st.clover=true;colClover(level);toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}
  else toast(`📖 故事完成：${S.title}！`,3200)}
 function dirFrom(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<160)return '這附近';
@@ -575,7 +575,15 @@ const muteBtn=$('#muteBtn'),setMuteUI=()=>muteBtn.innerHTML=(muted?ICO.mute:ICO.
 muteBtn.onclick=()=>{muted=!muted;setMuteUI();try{localStorage.setItem('townhunt-muted',muted?'1':'0')}catch(_){}if(!muted)tone(880,.1,'triangle',.15)};
 
 /* ================= UI ================= */
-const toastEl=$('#toast');let toastT;function toast(m,ms=1500){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),ms)}
+/* 2026-12-10b 使用者：小故事的說明有時候太長，玩家來不及看完 →
+   ①所有 toast 依字數延長（每字約 0.14 秒＋1.2 秒，最多 9 秒；不會比原本指定的短）；
+   ②toastStay（小故事的對話）留著不消失，玩家點畫面任何地方才關（那一下照常有作用），下方有一行小字提示 */
+const toastEl=$('#toast');let toastT,toastS=0;
+function toastOff(){toastS=0;toastEl.classList.remove('show','stay')}
+function toast(m,ms=1500,stay=false){toastEl.textContent=m;toastEl.classList.add('show');toastEl.classList.toggle('stay',!!stay);clearTimeout(toastT);toastS=stay?Date.now():0;
+ if(!stay)toastT=setTimeout(toastOff,Math.max(ms,Math.min(9000,1200+String(m).replace(/\s/g,'').length*140)))}
+function toastStay(m){toast(m,0,true)}
+document.addEventListener('pointerdown',()=>{if(toastS&&Date.now()-toastS>250)toastOff()},true);
 /* 2026-11-21 使用者：很多關卡的物件圖示上下左右被切到 → 圖示框自動配合每個物件的實際範圍（量一次記起來）。
    沒超出 ±19（留 2 給外框線）的照舊用 -21 -21 42 42；超出的以物件中心為準、框放大到剛好裝得下（圖示等於縮小一點），場景裡的物件大小不變。 */
 const ICONVB={};
