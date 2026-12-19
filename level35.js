@@ -358,6 +358,7 @@ function ending(done){if(document.getElementById('end35')){done&&done();return}
  ov.innerHTML=`<style>#end35{position:fixed;inset:0;z-index:99990;background:#1a1e2a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;animation:e35in .6s both}
 @keyframes e35in{from{opacity:0}to{opacity:1}}#end35 svg{width:min(92vw,420px);height:auto}
 #end35 .ln{min-height:5.2em;margin:10px 22px 0;color:#fff6e4;font-size:17px;line-height:1.7;text-align:center;max-width:420px}
+#end35 .more{color:#e8c060;font-size:14px;height:18px;margin-top:2px;animation:mo35 1.2s ease-in-out infinite}@keyframes mo35{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(3px)}}
 #end35 button{margin-top:14px;padding:10px 26px;border-radius:999px;border:0;background:#e8c060;color:#2b2420;font-size:16px;font-weight:700;opacity:0;transition:opacity .5s}
 #end35 .mistE{animation:mE35 4s ease-out both}@keyframes mE35{from{opacity:1}to{opacity:0}}#end35 .eye35{animation:eye35 2.4s ease-in-out 2.5s 2 both}@keyframes eye35{0%,100%{opacity:0}50%{opacity:1}}</style>
 <svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="esk35" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd8e6"/><stop offset="1" stop-color="#f1dfca"/></linearGradient></defs>
@@ -365,10 +366,12 @@ function ending(done){if(document.getElementById('end35')){done&&done();return}
 <g transform="translate(300,190)" stroke="${OL}" stroke-width="2" stroke-linejoin="round" opacity=".55"><path d="M-40,60 V30 H40 V60Z" fill="#f2eddc"/><path d="M-52,30 L-34,14 H34 L52,30Z" fill="#555568"/><path d="M-28,14 V-10 H28 V14Z" fill="#f2eddc"/><path d="M-40,-10 L-22,-26 H22 L40,-10Z" fill="#555568"/></g>
 <g transform="translate(160,330)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round">${armorBig()}</g>
 <g transform="translate(270,334) scale(2.1)" stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${oldman()}</g>
-<rect class="mistE" width="400" height="400" fill="#fffaf0"/></svg><div class="ln"></div><button type="button">回到現在</button>`;
+<rect class="mistE" width="400" height="400" fill="#fffaf0"/></svg><div class="ln"></div><div class="more"></div><button type="button">回到現在</button>`;
  document.body.appendChild(ov);const ln=ov.querySelector('.ln'),bt=ov.querySelector('button');let i=0,tm;
  const close=()=>{clearTimeout(tm);ov.style.transition='opacity .5s';ov.style.opacity='0';setTimeout(()=>{ov.remove();done&&done()},520)};
- const next=()=>{if(i>=ENDL.length){bt.style.opacity='1';return}ln.textContent=ENDL[i++];try{if(i===1)tone(220,1.2,'sine',.03)}catch(_){}tm=setTimeout(next,i<=2?2400:3400)};
+ /* 2026-12-19 使用者：老人說話改成玩家點了才往下一段（下面有閃爍的 ▼） */
+ const mo=ov.querySelector('.more');
+ const next=()=>{if(i>=ENDL.length){bt.style.opacity='1';mo.textContent='';return}ln.textContent=ENDL[i++];try{if(i===1)tone(220,1.2,'sine',.03)}catch(_){}mo.textContent=i>=ENDL.length?'':'▼';if(i>=ENDL.length)tm=setTimeout(()=>{bt.style.opacity='1'},900)};
  tm=setTimeout(next,700);bt.onclick=e=>{e.stopPropagation();close()};ov.onclick=()=>{if(bt.style.opacity==='1')return;clearTimeout(tm);next()}}
 H.END35=ending;
 /* 過關畫面出現時（第 35 關）先播收尾過場；過關畫面還在後面，關掉過場就看得到星星 */
