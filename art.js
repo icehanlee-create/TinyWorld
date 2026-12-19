@@ -187,17 +187,19 @@ function kid(o={}){o=outfitOf(o);
  return g+(o.extra||'');
 }
 /* 斜向四方向：fq＝正面偏右（翻轉就是正面偏左），bq＝背面偏右（翻轉就是背面偏左） */
+/* 2026-12-19 使用者選 C：正斜（fq）身體也跟著轉——身體收窄、往面向那邊斜一點、遠側淡陰影；近的肩膀往前、近腳在前（全部關卡一起變） */
+const FQB=b=>`<g transform="translate(1.8,0) scale(.8,1) skewY(-4)">${b}<path d="M4.6,-17.4 Q9.6,-12 9.4,-4.2 Q7.6,-3.4 6.2,-3.6 Q7,-11 3.6,-17.6Z" fill="#1a1030" opacity=".2" stroke="none"/></g>`;
 function kidQ(o,L,v,p){dressStart(o,L.sk,L.sh,L.pa);const front=v==='fq',legs=o.legs||p,cy=p==='crouch'?5:0;
  const A=front?(ARMS.side[p]||ARMS.side.stand):(ARMS.back[p]||ARMS.back.stand);
- const s0=front?[-5,-14]:[-6,-14],s1=front?[5,-14]:[6,-14];
+ const s0=front?[-3,-14.5]:[-6,-14],s1=front?[4,-14.5]:[6,-14];
  const arm=(a,b)=>armLimb(`M${a[0]},${a[1]+cy} L${b[0]},${b[1]+cy}`,L.sh);
  let g='';
  if(front)g+=arm(s1,A[1]);else g+=arm(s0,A[0])+arm(s1,A[1]); /* 斜前方：遠的手（畫面右邊）先畫，藏在身體後面 */
  if(legs==='sit')g+=legLimb('M-2,-5 L7,-4 L8,0',L.pa,4);
  else if(legs==='walk'||legs==='run')g+=legLimb('M-1,-6 L-5,0',L.pa,4.2)+legLimb('M2,-6 L5,0',L.pa,4.2);
  else if(legs==='crouch')g+=legLimb('M-3,-1 L6,-4 L5,0',L.pa,4.2);
- else g+=legRect(-6,L.pa)+legRect(0.8,L.pa);
- let u=bodyD(L.sh);
+ else g+=front?legRect(-5,L.pa)+`<g transform="translate(0,-1)">${legRect(1.2,L.pa)}</g>`:legRect(-6,L.pa)+legRect(0.8,L.pa);
+ let u=front?FQB(bodyD(L.sh)):bodyD(L.sh);
  if(front)u+=armLimb(`M${s0[0]},${s0[1]} L${A[0][0]-4},${A[0][1]}`,L.sh); /* 近的手（畫面左邊）畫在身體前面 */
  let h=`<circle cy="-35" r="13" fill="${L.sk}"/>`;
  if(front){h+=`<ellipse cx="-12.5" cy="-33" rx="2.2" ry="3" fill="${L.sk}"/>`+`<g transform="translate(-.8,-35) scale(1.07,1.04) translate(0,35)">${HAIRS[L.hs](L.hr)}</g>`+`<g transform="translate(3.2,0) scale(.84,1)">${face(o.eyes==='closed'?3:(o.mood??ri(0,3)))}</g>`;

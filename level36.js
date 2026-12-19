@@ -350,6 +350,10 @@ function moverStart(){try{
   const sc=((it.el.getAttribute('transform')||'').match(/scale\([^)]*\)/)||['scale(.8)'])[0];it._s=sc;
   const c=document.createElementNS('http://www.w3.org/2000/svg','g');c.innerHTML=ART[it.t.id]||'';c.setAttribute('transform',`translate(${f(it.x)},${f(it.y)}) ${sc}`);ovl.appendChild(c);it._c=c;it.el.style.visibility='hidden'});
  M.its=[bikeIt,pinIt,cardIt,kiteIt].filter(Boolean);
+ /* 12-19h：路邊不動的物件（例：長椅上的防曬乳）——單車、跑步的人從它前面經過時要被擋住（物件永遠畫在最上層，所以經過時先藏起來） */
+ const RTS=BIKEP.concat(RUNP);M.near=its.filter(i=>i.how!=='move'&&i.el&&(RTS.some(p=>Math.abs(i.x-p[0])<400&&i.y<p[1]+4&&i.y>p[1]-90)||i.occ&&RTS.some(p=>Math.abs(i.occ.x-p[0])<450&&i.occ.y<p[1]+4&&i.occ.y>p[1]-120)));
+ /* 12-19m：露一角的遮擋物（草叢等）在物件層有一份複本（.still），也會蓋在經過的單車上 → 經過時複本跟物件一起藏，露出 #bg 原本那株 */
+ M.near.forEach(i=>{const e=i.el.nextElementSibling;i._st=i.occ&&e&&e.classList.contains('still')?e:null});
  /* 拿著東西的人：這一局的物件被移走了，就顯示干擾物 */
  H.sprites.forEach(sp=>{if(!sp.hand||!/^h_/.test(sp.kind))return;const el=document.querySelector(`#bg [data-n="${sp.n}"] .hd36`);if(el)el.setAttribute('opacity',its.some(i=>!i.found&&i.how!=='move'&&Math.hypot(i.x-sp.x-sp.hand[0],i.y-sp.y-sp.hand[1])<8)?0:1)});
  MV=M;requestAnimationFrame(moverTick)}catch(e){console.error(e)}}
@@ -357,12 +361,17 @@ const setIt=(it,x,y)=>{if(!it||it.found)return;it.x=x;it.y=y;if(it._c)it._c.setA
 function moverTick(now){const M=MV;if(!M||H.scene()!==N||!document.getElementById('mv36')){if(H.scene()!==N)dropOverlay();return}
  (M.its||[]).forEach(it=>{if(it.found)settle(it)});
  const t=(now-M.t0)/1000;M.fr=(M.fr||0)+1;const dp=M.fr%8===1;
- M.bikes.forEach(b=>{const [d,dir]=pingpong(b.ph+t*b.sp,BR.L);const [x,y]=along(BR,d);b.g.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${dir},1)`);if(dp)M.depth(b.g,y);setIt(b.it,x+dir*18,y-48)});
- M.runners.forEach(q=>{const [d,dir]=pingpong(q.ph+t*q.sp,RR.L);const [x,y]=along(RR,d);const bob=Math.abs(Math.sin(t*9+q.ph))*-3;q.g.setAttribute('transform',`translate(${f(x)},${f(y+bob)}) scale(${dir},1)`);if(dp)M.depth(q.g,y);setIt(q.it,x+dir*16,y+bob-34)});
+ M.bikes.forEach(b=>{const [d,dir]=pingpong(b.ph+t*b.sp,BR.L);const [x,y]=along(BR,d);b.x=x;b.y=y;b.g.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${dir},1)`);if(dp)M.depth(b.g,y);setIt(b.it,x+dir*18,y-48)});
+ M.runners.forEach(q=>{const [d,dir]=pingpong(q.ph+t*q.sp,RR.L);const [x,y]=along(RR,d);q.x=x;q.y=y;const bob=Math.abs(Math.sin(t*9+q.ph))*-3;q.g.setAttribute('transform',`translate(${f(x)},${f(y+bob)}) scale(${dir},1)`);if(dp)M.depth(q.g,y);setIt(q.it,x+dir*16,y+bob-34)});
  M.cabs.forEach(c=>{const u=(c.ph+t/70)%1;const a=c.ln?CAB1:CAB0,b=c.ln?CAB0:CAB1;const x=a[0]+(b[0]-a[0])*u+(c.ln?10:0),y=a[1]+(b[1]-a[1])*u+(c.ln?4:0);c.g.setAttribute('transform',`translate(${f(x)},${f(y)})`);setIt(c.it,x+17,y-12)});
  let s='';M.kites.forEach(k=>{if(k.it&&k.it.found)return;const kx=k.x+k.d*(70+Math.sin(t*.55+k.ph)*46),ky=k.y-190+Math.cos(t*.8+k.ph)*24;s+=`<path d="M${f(k.x+k.d*21)},${f(k.y-25)} Q${f((k.x+kx)/2+k.d*30)},${f((k.y+ky)/2+30)} ${f(kx)},${f(ky+12)}" fill="none" stroke="#f4efe4" stroke-width="1.2"/>`;
   if(k.it)setIt(k.it,kx,ky);else k.g.setAttribute('transform',`translate(${f(kx)},${f(ky)}) rotate(${f(Math.sin(t*1.3+k.ph)*12)})`)});
  M.strings.innerHTML=s;
+ if(M.fr%3===0){const BB=M.bikes.concat(M.runners);(M.near||[]).forEach(it=>{const o=it.occ;
+  const oc=!!(it._st&&BB.some(b=>b.x!=null&&Math.abs(o.x-b.x)<(o.w||40)/2+28&&b.y>o.y&&b.y-78<o.y));
+  const cov=oc||!it.found&&BB.some(b=>b.x!=null&&Math.abs(it.x-b.x)<30&&it.y<b.y+2&&it.y>b.y-70);
+  if(cov!==!!it._cov){it._cov=cov;if(!it.found)it.el.style.visibility=cov?'hidden':''}
+  if(it._st&&oc!==!!it._oc){it._oc=oc;it._st.style.visibility=oc?'hidden':''}})}
  requestAnimationFrame(moverTick)}
 H.NGHOOKS.push(sc_=>{MV=null;if(sc_!==N){dropOverlay();return}setTimeout(moverStart,90)});
 H.MV36=()=>MV; /* 測試用 */
