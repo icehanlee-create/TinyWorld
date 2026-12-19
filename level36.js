@@ -306,6 +306,15 @@ const kiteO=(c)=>`<path d="M0,-16 L11,0 L0,14 L-11,0Z" fill="${c}" stroke-width=
 const fishKite=`<path d="M-16,0 Q-4,-12 12,-4 L20,-10 L18,0 L20,10 L12,4 Q-4,12 -16,0Z" fill="#e86a8e" stroke-width="1.6"/><circle cx="-8" cy="-2" r="2" fill="#2b2420" stroke="none"/><path d="M0,-6 Q4,0 0,6" fill="none" stroke="#fff" stroke-width="1.4"/>`;
 const boxKite=`<path d="M-11,-11 H11 V11 H-11Z" fill="#9a7ac8" stroke-width="1.6"/><path d="M-11,-11 L11,11 M11,-11 L-11,11" stroke="#f2e6c8" stroke-width="1.4"/><path d="M0,11 Q-4,18 0,22 Q4,26 1,30" fill="none" stroke-width="1.2"/>`;
 let MV=null;
+/* 12-19f：移動中的物件改畫在獨立的小 <svg>（疊在前景層上面、不擋點擊）。以前每一格都改前景層裡的物件位置，
+   iPhone 會整層重畫，其他要找的物件跟著閃（使用者回報：閃動的很多是要找的物件，反而太好找）。
+   前景層裡的原件先藏起來，小圖層畫一份複本跟著動；找到的那一刻把原件放回目前位置再顯示。單車、跑步的人、纜車、風箏還是畫在 #mv36（照 y 插進佈景之間）。 */
+const OVID='mvo36';
+function mkOverlay(){let o=document.getElementById(OVID);if(o)o.remove();const fg=document.getElementById('fgSvg');if(!fg)return null;
+ o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.id=OVID;o.setAttribute('viewBox',fg.getAttribute('viewBox'));o.style.cssText=fg.style.cssText;o.style.pointerEvents='none';
+ fg.parentNode.insertBefore(o,fg.nextSibling);const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('stroke',OL);g.setAttribute('stroke-width','2');g.setAttribute('stroke-linejoin','round');g.setAttribute('stroke-linecap','round');o.appendChild(g);return g}
+function dropOverlay(){const o=document.getElementById(OVID);if(o)o.remove()}
+function settle(it){if(it._done)return;it._done=1;if(it._c){it._c.remove();it._c=null}if(it.el){const tr=it.el.getAttribute('transform')||'';it.el.setAttribute('transform',tr.replace(/translate\([^)]*\)/,`translate(${f(it.x)},${f(it.y)})`).replace(/rotate\([^)]*\)/,'rotate(0)'));it.el.style.visibility=''}}
 function moverStart(){try{
  if(H.scene()!==N)return;const bg=document.getElementById('bg');if(!bg)return;
  const old_=document.getElementById('mv36');if(old_)old_.remove();
@@ -336,12 +345,17 @@ function moverStart(){try{
  const strings=mk('');
  KITEA.forEach(([x,y],i)=>{const g=mk(i===0?'':i===1?fishKite:boxKite);M.kites.push({g,x,y,ph:i*2.1,it:i===0?kiteIt:null,d:i%2?-1:1})});
  M.strings=strings;
- [bikeIt,pinIt,cardIt,kiteIt].forEach(it=>{if(it){it.how='move';it.rot=0}});
+ const ovl=mkOverlay();
+ [bikeIt,pinIt,cardIt,kiteIt].forEach(it=>{if(!it)return;it.how='move';it.rot=0;if(!it.el||!ovl)return;
+  const sc=((it.el.getAttribute('transform')||'').match(/scale\([^)]*\)/)||['scale(.8)'])[0];it._s=sc;
+  const c=document.createElementNS('http://www.w3.org/2000/svg','g');c.innerHTML=ART[it.t.id]||'';c.setAttribute('transform',`translate(${f(it.x)},${f(it.y)}) ${sc}`);ovl.appendChild(c);it._c=c;it.el.style.visibility='hidden'});
+ M.its=[bikeIt,pinIt,cardIt,kiteIt].filter(Boolean);
  /* 拿著東西的人：這一局的物件被移走了，就顯示干擾物 */
  H.sprites.forEach(sp=>{if(!sp.hand||!/^h_/.test(sp.kind))return;const el=document.querySelector(`#bg [data-n="${sp.n}"] .hd36`);if(el)el.setAttribute('opacity',its.some(i=>!i.found&&i.how!=='move'&&Math.hypot(i.x-sp.x-sp.hand[0],i.y-sp.y-sp.hand[1])<8)?0:1)});
  MV=M;requestAnimationFrame(moverTick)}catch(e){console.error(e)}}
-const setIt=(it,x,y)=>{if(!it||it.found||!it.el)return;it.x=x;it.y=y;const tr=it.el.getAttribute('transform')||'';it.el.setAttribute('transform',tr.replace(/translate\([^)]*\)/,`translate(${f(x)},${f(y)})`).replace(/rotate\([^)]*\)/,'rotate(0)'))};
-function moverTick(now){const M=MV;if(!M||H.scene()!==N||!document.getElementById('mv36'))return;
+const setIt=(it,x,y)=>{if(!it||it.found)return;it.x=x;it.y=y;if(it._c)it._c.setAttribute('transform',`translate(${f(x)},${f(y)}) ${it._s}`)};
+function moverTick(now){const M=MV;if(!M||H.scene()!==N||!document.getElementById('mv36')){if(H.scene()!==N)dropOverlay();return}
+ (M.its||[]).forEach(it=>{if(it.found)settle(it)});
  const t=(now-M.t0)/1000;M.fr=(M.fr||0)+1;const dp=M.fr%8===1;
  M.bikes.forEach(b=>{const [d,dir]=pingpong(b.ph+t*b.sp,BR.L);const [x,y]=along(BR,d);b.g.setAttribute('transform',`translate(${f(x)},${f(y)}) scale(${dir},1)`);if(dp)M.depth(b.g,y);setIt(b.it,x+dir*18,y-48)});
  M.runners.forEach(q=>{const [d,dir]=pingpong(q.ph+t*q.sp,RR.L);const [x,y]=along(RR,d);const bob=Math.abs(Math.sin(t*9+q.ph))*-3;q.g.setAttribute('transform',`translate(${f(x)},${f(y+bob)}) scale(${dir},1)`);if(dp)M.depth(q.g,y);setIt(q.it,x+dir*16,y+bob-34)});
@@ -350,7 +364,7 @@ function moverTick(now){const M=MV;if(!M||H.scene()!==N||!document.getElementByI
   if(k.it)setIt(k.it,kx,ky);else k.g.setAttribute('transform',`translate(${f(kx)},${f(ky)}) rotate(${f(Math.sin(t*1.3+k.ph)*12)})`)});
  M.strings.innerHTML=s;
  requestAnimationFrame(moverTick)}
-H.NGHOOKS.push(sc_=>{if(sc_!==N)return;MV=null;setTimeout(moverStart,90)});
+H.NGHOOKS.push(sc_=>{MV=null;if(sc_!==N){dropOverlay();return}setTimeout(moverStart,90)});
 H.MV36=()=>MV; /* 測試用 */
 
 /* ================= 7. 小故事「送上山的紅茶」（跑腿送貨） ================= */
