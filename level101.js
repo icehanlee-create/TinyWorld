@@ -208,7 +208,7 @@ const TYPES101=[
 LEVELS[N].types=TYPES101;
 Object.assign(ART,{moaiMini:moaiMiniArt,birdman:woodArt(true),pukao:pukaoArt,rongo:boardArt('#8a5a32'),obsidian:obsArt,shellNeck:neck(true),sootyEgg:eggArt(true),featherCrown:crownArt});
 const DECOYT={stoneMan:{id:'stoneMan',name:'石頭人',r:13,rot:8},woodCarve:{id:'woodCarve',name:'普通木雕',r:13,rot:12},brick:{id:'brick',name:'紅磚',r:12,rot:15},plank:{id:'plank',name:'空白木板',r:13,rot:20},
- coal:{id:'coal',name:'煤塊',r:11,rot:25},beadNeck:{id:'beadNeck',name:'木珠項鍊',r:12,rot:20},henEgg:{id:'henEgg',name:'雞蛋',r:10,rot:20},duster:{id:'duster',name:'雞毛撢子',r:13,rot:25}};
+ coal:{id:'coal',name:'煤塊',r:11,rot:25},beadNeck:{id:'beadNeck',name:'木珠項鍊',r:12,rot:20},henEgg:{id:'henEgg',name:'普通雞蛋',r:10,rot:20},duster:{id:'duster',name:'雞毛撢子',r:13,rot:25}};
 const DECOYART={stoneMan:stoneManArt,woodCarve:woodArt(false),brick:brickArt,plank:boardArt('#8f5f36'),coal:coalArt,beadNeck:neck(false),henEgg:eggArt(false),duster:dusterArt};
 Object.assign(DECOY,DECOYART);
 /* 特寫卡：每種一個檢查小動作（干擾物同一種動作，看了才分得出來） */
@@ -227,7 +227,7 @@ const INSPECT={
  shellNeck:IN('mag','🔍 用放大鏡看',neck(true),shellZoom,'一顆顆都是有螺紋的小貝殼——是<b>貝殼項鍊</b>！',{lens:[0,8]}),
  beadNeck:IN('mag','🔍 用放大鏡看',neck(false),beadZoom,'只是圓圓的木珠子，是<b>普通項鍊</b>。',{lens:[0,8],name:'木珠項鍊'}),
  sootyEgg:IN('light','💡 對著光看',eggArt(true),eggLit(true),'透光看，上面滿滿的斑點——是<b>鳥人蛋</b>！'),
- henEgg:IN('light','💡 對著光看',eggArt(false),eggLit(false),'光滑，沒有斑點，是<b>普通雞蛋</b>。',{name:'雞蛋'}),
+ henEgg:IN('light','💡 對著光看',eggArt(false),eggLit(false),'光滑，沒有斑點，是<b>普通雞蛋</b>。',{name:'普通雞蛋'}),
  featherCrown:IN('spin','🌀 轉一圈',crownArt,crownTop,'羽毛排成一圈，可以戴在頭上——是<b>羽毛頭飾</b>！'),
  duster:IN('spin','🌀 轉一圈',dusterArt,dusterSide,'下面有一根木柄，是<b>雞毛撢子</b>。',{name:'雞毛撢子'})};
 const DECOYS=[['stoneMan','quarryR'],['stoneMan','grassR'],['woodCarve','orongoR'],['brick','campR'],['brick','grassR'],['plank','beachR'],['coal','craterR','stonesF'],['coal','quarryR'],['beadNeck','tongR'],['henEgg','beachR','bushF'],['henEgg','grassR'],['duster','akiviR']];

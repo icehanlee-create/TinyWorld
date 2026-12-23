@@ -307,7 +307,7 @@ function holders(){const HS=[];LEVELS[N].types.forEach(t=>{const h=HOLD[t.id];if
   for(let i=0;i<400;i++){const x=sr(g.x+30,g.x+g.w-30),y=sr(g.y+60,g.y+g.h-10);if(!canPlace(x,y,50,66,false,.9)||blocked(x,y)||blocked(x,y-60))continue;if(onCarpet(x-X0,y,14))continue;if(HS.some(q=>Math.hypot(q[0]-x,q[1]-y)<110))continue;HS.push([x,y]);
    const d=r()<.5?1:-1,spr=r()<.45,b=spr?[14,-12]:HANDP.hold,hx=d*b[0],hy=spr?b[1]:b[1]-7;const dc=DE41[h.deco]||DECOY[h.deco]||'';
    const body=spr?fl(d,SPN[pk(['A','B','E','F','G','H'])](1)):PP(0,0,d,'side','hold',DES(),{mood:2});
-   const sp=add(x,y,spr?40:50,spr?48:66,'h_'+t.id,body+`<g class="hd41" opacity="0" transform="translate(${f(hx)},${f(hy)}) scale(.68)">${dc}</g>`,{sh:.9,say:spr?pk([`小精靈：「這個${t.short}是燈神交代的！」`,`小精靈：（抱著${t.short}轉圈圈）`,`小精靈：「${t.short}要送去哪裡？我忘了⋯⋯」`]):h.say});if(sp){sp.hand=[hx,hy];sp.w=30}break}})})}
+   const sp=add(x,y,spr?40:50,spr?48:66,'h_'+t.id,body+`<g class="hd41" opacity="0" transform="translate(${f(hx)},${f(hy)}) scale(.68)">${dc}</g>`,{sh:.9,say:spr?pk([`小精靈：「這個${t.name}是燈神交代的！」`,`小精靈：（抱著${t.name}轉圈圈）`,`小精靈：「${t.name}要送去哪裡？我忘了⋯⋯」`]):h.say});if(sp){sp.hand=[hx,hy];sp.w=30}break}})})}
 function moveSp(sp,p){if(!sp||!p)return;sp.svg=sp.svg.replace(/translate\([^)]*\)/,`translate(${f(p[0])},${f(p[1])})`).replace(/data-x="[^"]*" data-y="[^"]*"/,`data-x="${f(p[0])}" data-y="${f(p[1])}"`);sp.x=p[0];sp.y=p[1]}
 const KEEP=/^(fjet41|clap41|yard41|visit41|genie41|balc41|guard41|spw41|sprf41|spr41|stair41|basin41|sprg41|gard41|work41|bear41|crowd41|lamp41|chest41|storyGiver|storyTarget|storyHelper)$/;
 function scatterAll(){const S=H.dbg.storySp();

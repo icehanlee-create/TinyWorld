@@ -109,7 +109,7 @@ body.cine #world .an,body.pano #world .an,body.cine .drift{animation-play-state:
 .shead{display:flex;align-items:baseline;justify-content:space-between}.shead b{font-size:18px;font-weight:400}.shead span{font-size:13px;color:var(--muted)}
 #startDesc{margin:0;font-size:13px;color:var(--acc)}#startDesc:empty{display:none}
 .sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
-.sgrid div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}
+.sgrid div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;text-align:center;line-height:1.25;text-wrap:balance}
 .sgrid .t{width:58px;height:58px;border-radius:16px;background:var(--paper);border:2.5px solid var(--ink);display:grid;place-items:center}.sgrid svg{width:40px;height:40px}
 .how{display:flex;gap:6px;background:var(--paper);border:2px solid #e2d4b6;border-radius:14px;padding:10px 6px}.how div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);text-align:center;line-height:1.35}.how svg{color:var(--ink)}
 .rule{margin:0;font-size:13px;color:var(--muted);text-align:center}
@@ -210,7 +210,7 @@ body.secret .chip .ok{width:17px;height:17px;font-size:9px;right:-4px;top:-4px}
 #colOv .colsec.secret .cnm{color:#4a3d82}
 #colOv .colsec .cpb{height:10px;border-radius:2px;background:#fffaf0;transform:rotate(.6deg)}#colOv .colsec .cpb i{background:repeating-linear-gradient(-45deg,#9fc6e0 0 6px,#b9d8ec 6px 12px)}
 #colOv .colgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px;padding:12px 2px 2px}
-#colOv .colgrid div{position:relative;background:#fffdf6;border:1.6px solid var(--ink);padding:5px 5px 4px;gap:4px;box-shadow:1px 2px 0 rgba(59,42,26,.25);font-size:11px;transform:rotate(-2deg)}
+#colOv .colgrid div{position:relative;background:#fffdf6;border:1.6px solid var(--ink);padding:5px 5px 4px;gap:4px;box-shadow:1px 2px 0 rgba(59,42,26,.25);font-size:11px;text-wrap:balance;transform:rotate(-2deg)}
 #colOv .colgrid div:nth-child(3n+2){transform:rotate(2.2deg)}#colOv .colgrid div:nth-child(3n){transform:rotate(-.6deg)}
 #colOv .colgrid div::before{content:"";position:absolute;top:-7px;left:50%;width:30px;height:12px;margin-left:-15px;background:#f0a8b8;opacity:.85;transform:rotate(-4deg)}
 #colOv .colgrid div:nth-child(3n+2)::before{background:#9fd0e0;transform:rotate(5deg)}#colOv .colgrid div:nth-child(3n)::before{background:#f5d34a}
@@ -365,7 +365,7 @@ body.secret .chip .ok{width:17px;height:17px;font-size:9px;right:-4px;top:-4px}
   list.forEach(function(f){var sc=document.createElement('script');sc.src=vsrc(f);sc.async=false;
    sc.onload=function(){if(--left===0)fin()};sc.onerror=function(){bad=true;if(--left===0)fin()};document.body.appendChild(sc)})}
  /* 引擎 core.js、圖庫 art.js、關卡清單 levels.js 都載好才開始；每一關的內容在 level1.js、level2.js⋯（boot 依序載入） */
- function fin(){if(typeof boot==='function'&&typeof KIND!=='undefined'&&typeof LEVELS!=='undefined'&&LEVELS[1])boot();
+ function fin(){if(typeof boot==='function'&&typeof KIND!=='undefined'&&typeof LEVELS!=='undefined'&&LEVELS[1]){if(typeof fileCheck==='function')fileCheck(boot);else boot()}
   else{var el=document.getElementById('loading');if(el)el.textContent='找不到 core.js、art.js 或 levels.js，請確認它們和 index.html 放在同一個資料夾'}}
  if(location.protocol==='file:'||!window.fetch){start(null);return}
  setTimeout(function(){start(null)},2500); /* 網路太慢就不等了 */

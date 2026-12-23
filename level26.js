@@ -146,7 +146,7 @@ const TYPES=[
  {id:'hitai26',name:'護額',short:'護額',r:16,rot:10,regions:[md,tr,eN,sv]},
  {id:'ramen26',name:'拉麵',short:'拉麵',r:16,rot:6,regions:[sv,eS,md,wN]},
  {id:'tai26',name:'鯛魚燒',short:'鯛魚燒',r:15,rot:15,regions:[sv,md,wS,eS]},
- {id:'cat26',name:'招財貓',short:'招財貓',r:15,rot:6,regions:[sv,eS,tr,wN]},
+ {id:'cat26',name:'瞇眼招財貓',short:'瞇眼招財貓',r:15,rot:6,regions:[sv,eS,tr,wN]},
  {id:'key26',name:'大門鑰匙',short:'鑰匙',r:15,rot:20,regions:[sv,wS,eS,md]},
  {id:'nomi26',name:'石匠鑿子',short:'鑿子',r:15,rot:20,regions:[tr,wN,eN,md]},
  {id:'sensu26',name:'紅摺扇',short:'摺扇',r:15,rot:15,regions:[md,sv,eN,wS]},

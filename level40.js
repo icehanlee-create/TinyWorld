@@ -138,9 +138,9 @@ LEVELS[N].types=[
  {id:'crown40',name:'鑲寶石小王冠',short:'王冠',r:16,rot:8,regions:[alt,cS,mid,ls]},
  {id:'gob40',name:'金高腳杯',short:'高腳杯',r:16,rot:8,regions:[alt,cN,heap,mid]},
  {id:'key40',name:'大金鑰匙',short:'鑰匙',r:16,rot:16,regions:[pla,alt,ent,mid]},
- {id:'pearl40',name:'珍珠項鍊',short:'項鍊',r:15,rot:12,regions:[ls,gar,heap,'lake40']},
+ {id:'pearl40',name:'紅寶石珠鍊',short:'紅寶石珠鍊',r:15,rot:12,regions:[ls,gar,heap,'lake40']},
  {id:'orb40',name:'水晶球',short:'水晶球',r:15,rot:6,regions:[mid,alt,cry,'lake40']},
- {id:'msh40',name:'發光藍蘑菇',short:'蘑菇',r:15,rot:8,regions:[lw,ls,gar,'lake40']},
+ {id:'msh40',name:'單朵發光藍菇',short:'單朵發光藍菇',r:15,rot:8,regions:[lw,ls,gar,'lake40']},
  {id:'ele40',name:'金色小象',short:'小象',r:16,rot:8,regions:[pla,cN,alt,mid]},
  {id:'rug40',name:'捲起的小花毯',short:'小花毯',r:16,rot:10,regions:[mid,pla,sw,gar]},
  old('ban38',[cS,ls,gar,alt]),
@@ -275,7 +275,7 @@ function holders(){const HS=[];LEVELS[N].types.forEach(t=>{const h=HOLD[t.id];if
   for(let i=0;i<400;i++){const x=sr(g.x+30,g.x+g.w-30),y=sr(g.y+70,g.y+g.h-10);if(!canPlace(x,y,50,66,false,.9)||blocked(x,y)||blocked(x,y-60))continue;if(HS.some(q=>Math.hypot(q[0]-x,q[1]-y)<110))continue;HS.push([x,y]);
    const d=r()<.5?1:-1,spr=r()<.76,b=spr?[14,-12]:HANDP.hold,hx=d*b[0],hy=spr?b[1]:b[1]-7;const dc=DE40[h.deco]||DECOY[h.deco]||'';
    const body=spr?fl(d,spriteArt(pk(SPHOLD),true)):PP(0,0,d,'side','hold',statueO(),{mood:2});
-   const sp=add(x,y,spr?40:50,spr?48:66,'h_'+t.id,body+`<g class="hd40" opacity="0" transform="translate(${f(hx)},${f(hy)}) scale(.68)">${dc}</g>`,{sh:.9,say:spr?pk([`小精靈：「這個${t.short}是我先找到的！⋯⋯好啦，借你看一下。」`,`小精靈：（抱著${t.short}轉圈圈）亮晶晶、亮晶晶～`,`小精靈：「${t.short}好重喔，可是我不想放下。」`]):h.say});if(sp){sp.hand=[hx,hy];sp.w=30}break}})})}
+   const sp=add(x,y,spr?40:50,spr?48:66,'h_'+t.id,body+`<g class="hd40" opacity="0" transform="translate(${f(hx)},${f(hy)}) scale(.68)">${dc}</g>`,{sh:.9,say:spr?pk([`小精靈：「這個${t.name}是我先找到的！⋯⋯好啦，借你看一下。」`,`小精靈：（抱著${t.name}轉圈圈）亮晶晶、亮晶晶～`,`小精靈：「${t.name}好重喔，可是我不想放下。」`]):h.say});if(sp){sp.hand=[hx,hy];sp.w=30}break}})})}
 function moveSp(sp,p){if(!sp||!p)return;sp.svg=sp.svg.replace(/translate\([^)]*\)/,`translate(${f(p[0])},${f(p[1])})`).replace(/data-x="[^"]*" data-y="[^"]*"/,`data-x="${f(p[0])}" data-y="${f(p[1])}"`);sp.x=p[0];sp.y=p[1]}
 const KEEP=/^(stone40|mag40|pad40|lakesp40|storyGiver|storyTarget|storyHelper)$/;
 function scatterAll(){const S=H.dbg.storySp();

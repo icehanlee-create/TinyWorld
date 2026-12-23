@@ -111,7 +111,7 @@ LEVELS[N].types=[
  {id:'mug29',name:'木酒桶杯',short:'木杯',r:15,rot:8,regions:[bc,ne,cc,mz]},
  {id:'wrt29',name:'麥束花環',short:'花環',r:16,rot:12,regions:[nw,cc,ea,mz]},
  {id:'pic29',name:'格紋野餐籃',short:'野餐籃',r:16,rot:6,regions:[cw,se,bc,wt]},
- {id:'shoe29',name:'馬蹄鐵',short:'馬蹄鐵',r:15,rot:16,regions:[mz,cm,cc,ea]},
+ {id:'shoe29',name:'銀色馬蹄鐵',short:'銀色馬蹄鐵',r:15,rot:16,regions:[mz,cm,cc,ea]},
  {id:'peel29',name:'烤派鏟',short:'派鏟',r:16,rot:18,regions:[bc,se,cw,nc]}];
 
 /* ================= 4. 地面 ================= */

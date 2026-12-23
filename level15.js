@@ -98,8 +98,8 @@ SCL(ART,{headlamp15:.81,sulfur15:.81,geode15:.94,thermo15:.8,bat15:.82,cart15:.8
 SCL(DECOY,{hardhat15:.81,cheese15:.94,onion15:.82,pencil15:.77,umbrella15:.77,barrow15:.75,hoe15:.82,bluebell15:.92,sock15:.92,paper15:.8});
 
 /* ================= 4. 12 種 × 4 個 ================= */
-const OLD={tub:{id:'tub',name:'溫泉木桶',short:'木桶',r:14,rot:8},egg:{id:'egg',name:'溫泉蛋',short:'溫泉蛋',r:13,rot:20}};
-const old=(id,regions)=>({...(typeOf(id)||OLD[id]),...(id==='egg'?{name:'溫泉蛋',short:'溫泉蛋'}:{}),regions});
+const OLD={tub:{id:'tub',name:'溫泉木桶',short:'木桶',r:14,rot:8},egg:{id:'egg',name:'雞蛋',short:'雞蛋',r:13,rot:20}};
+const old=(id,regions)=>({...(typeOf(id)||OLD[id]),regions});
 const TYPES=[
  old('tub',['center15','colW15','camp15','geyser15']),old('egg',['terrace15','steamE15','camp15','restW15']),
  {id:'headlamp15',name:'礦工頭燈',short:'頭燈',r:16,rot:12,regions:['mine15','restW15','crystal15','batW15']},
@@ -109,7 +109,7 @@ const TYPES=[
  {id:'bat15',name:'倒掛小蝙蝠玩偶',short:'小蝙蝠',r:15,rot:8,regions:['lake15','batW15','colW15','center15']},
  {id:'cart15',name:'小礦車模型',short:'小礦車',r:16,rot:10,regions:['mine15','restW15','lake15','steamE15']},
  {id:'pick15',name:'十字鎬',short:'十字鎬',r:16,rot:20,regions:['mine15','colW15','camp15','lavaE15']},
- {id:'shroom15',name:'發光藍蘑菇',short:'藍蘑菇',r:15,rot:8,regions:['lake15','mossE15','batW15','center15']},
+ {id:'shroom15',name:'發光藍蘑菇叢',short:'發光藍蘑菇叢',r:15,rot:8,regions:['lake15','mossE15','batW15','center15']},
  {id:'salamander15',name:'白色小蠑螈玩偶',short:'小蠑螈',r:15,rot:20,regions:['lake15','mossE15','center15','terrace15']},
  {id:'map15',name:'洞窟探險地圖',short:'探險地圖',r:16,rot:12,regions:['camp15','batW15','mine15','center15']}];
 LEVELS[N].types=TYPES;

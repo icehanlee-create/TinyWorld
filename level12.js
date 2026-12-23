@@ -155,7 +155,7 @@ const TYPES=[
  {id:'bell12',name:'駱駝銅鈴',short:'銅鈴',r:14,rot:8,regions:['ride12','eastD12','slopeL12','westD12']},
  {id:'flags12',name:'賽跑彩旗串',short:'彩旗串',r:16,rot:6,regions:['track12','westD12','ride12','eastD12']},
  {id:'hourglass12',name:'沙漏',short:'沙漏',r:14,rot:10,regions:['slopeU12','track12','sportE12','sculptW12']},
- {id:'scarab12',name:'金色聖甲蟲',short:'聖甲蟲',r:14,rot:20,regions:['pyr12','sculptW12','sculptW12','sportE12']},
+ {id:'scarab12',name:'藍寶石聖甲蟲',short:'藍寶石聖甲蟲',r:14,rot:20,regions:['pyr12','sculptW12','sculptW12','sportE12']},
  {id:'palmfan12',name:'棕櫚葉扇',short:'葉扇',r:16,rot:14,regions:['track12','sportE12','slopeU12','westD12']},
  {id:'telescope12',name:'黃銅望遠鏡',short:'望遠鏡',r:17,rot:8,regions:['slopeU12','pyr12','track12','sculptW12']}];
 LEVELS[N].types=TYPES;

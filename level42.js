@@ -127,7 +127,7 @@ H.CH42={aladO,cuO,lmO,magO,priO,beard,at,PP,vestP,cuX,magX,cageA,trueLamp,LAMPD,
 /* ================= 3. 物件與干擾物（12 種 × 4 個；使用者 12-22 定案） ================= */
 for(const k in AR42)if(!ART[k])ART[k]=AR42[k];
 Object.assign(DECOY,DE42);
-const OLD={lan38:{id:'lan38',name:'星形雕花銅燈籠',short:'銅燈籠',r:16,rot:6},pea39:{id:'pea39',name:'孔雀羽毛',short:'羽毛',r:16,rot:16}};
+const OLD={lan38:{id:'lan38',name:'星形雕花銅燈籠',short:'銅燈籠',r:16,rot:6},pea39:{id:'pea39',name:'寬大孔雀羽毛',short:'寬大孔雀羽毛',r:16,rot:16}};
 const OLDART=D.OLDART||{};for(const k in OLDART){if(!ART[k])ART[k]=OLDART[k]}
 const old=(id,regions)=>({...(typeOf(id)||OLD[id]),regions});
 const uW='uW42',uE='uE42',mW='mW42',mE='mE42',lW='lW42',lE='lE42',wS='wS42',eS='eS42';

@@ -411,13 +411,13 @@ const TYPES=[
  old('scroll17',['north18c','plaza18c','carrE18c','chessE18c']),
  {id:'shears18c',name:'修枝大剪刀',short:'大剪刀',r:16,rot:20,regions:['ghW18c','lawn18c','east18c','north18c']},
  {id:'can18c',name:'銅澆花壺',short:'澆花壺',r:16,rot:10,regions:['ghW18c','east18c','lawn18c','aviE18c']},
- {id:'pearl18c',name:'珍珠項鍊',short:'項鍊',r:15,rot:15,regions:['carrE18c','plaza18c','south18c','swingW18c']},
+ {id:'pearl18c',name:'藍寶石珠鍊',short:'藍寶石珠鍊',r:15,rot:15,regions:['carrE18c','plaza18c','south18c','swingW18c']},
  {id:'mallet18c',name:'槌球木槌',short:'槌球木槌',r:16,rot:20,regions:['lawn18c','west18c','chessE18c','plaza18c']},
  {id:'cage18c',name:'金色鳥籠',short:'鳥籠',r:16,rot:8,regions:['aviE18c','north18c','south18c','west18c']},
  {id:'rose18c',name:'玫瑰花束',short:'花束',r:15,rot:15,regions:['east18c','ghW18c','plaza18c','carrE18c']},
  {id:'cup18c',name:'骨瓷茶杯組',short:'茶杯',r:15,rot:8,regions:['east18c','swingW18c','plaza18c','carrE18c']},
  {id:'sundial18c',name:'日晷',short:'日晷',r:15,rot:6,regions:['ghW18c','lawn18c','north18c','chessE18c']},
- {id:'feather18c',name:'孔雀羽毛',short:'孔雀羽毛',r:16,rot:20,regions:['lawn18c','west18c','aviE18c','swingW18c']},
+ {id:'feather18c',name:'細柄孔雀羽毛',short:'細柄孔雀羽毛',r:16,rot:20,regions:['lawn18c','west18c','aviE18c','swingW18c']},
  {id:'parasol18c',name:'蕾絲陽傘',short:'陽傘',r:16,rot:12,regions:['carrE18c','south18c','lawn18c','north18c']},
  {id:'snail18c',name:'花園蝸牛',short:'蝸牛',r:15,rot:8,regions:['west18c','aviE18c','lawn18c','south18c']}];
 LEVELS[N].types=TYPES;

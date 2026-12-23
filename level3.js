@@ -29,7 +29,7 @@ Object.assign(DECOY,{scarfBlue:scarfShape('#5a86b0','#fbf6ea'),mittenPlain:mitte
  acorn:`<ellipse cx="0" cy="3" rx="8" ry="10" fill="#c99a5b"/><path d="M-10,-1 Q-10,-11 0,-11 Q10,-11 10,-1 Q0,2 -10,-1Z" fill="#7a5235"/><path d="M0,-11 q1,-4 3,-5" fill="none" stroke-width="1.8"/>`});
 const TYPES1=LEVELS[1].types,TYPES2=LEVELS[2].types;
 const TYPES3=(()=>{const g=id=>[...TYPES1,...TYPES2].find(t=>t.id===id);
- return [{...g('letter'),regions:['inn','station','lake','slope']},{...g('egg'),name:'溫泉蛋',short:'溫泉蛋',regions:['onsen','onsen','inn','station']},{...g('cat'),regions:['inn','station','slope','onsen']},{...g('key'),regions:['inn','station','lake','slope']},
+ return [{...g('letter'),regions:['inn','station','lake','slope']},{...g('egg'),name:'雞蛋',short:'雞蛋',regions:['onsen','onsen','inn','station']},{...g('cat'),regions:['inn','station','slope','onsen']},{...g('key'),regions:['inn','station','lake','slope']},
  {id:'scarf',name:'紅圍巾',short:'圍巾',r:15,rot:25,regions:['station','inn','slope','lake']},
  {id:'mitten',name:'愛心毛線手套',short:'手套',r:14,rot:30,regions:['slope','lake','station','inn']},
  {id:'cocoa',name:'熱可可',short:'熱可可',r:14,rot:8,regions:['station','inn','onsen','station']},

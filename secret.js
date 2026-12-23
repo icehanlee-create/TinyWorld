@@ -344,7 +344,7 @@ function make(C){
 
  /* ---- 找到 ---- */
  function found(o){o.found=true;H.colAdd(o.id);drawItems();H.burst(o.x,o.y);const left=real.filter(x=>x.id===o.id&&!x.found).length;
-  H.floatText(o.x,o.y-26,left?o.t.short+'！':o.t.short+' 找齊了！');H.updateCounts(o.id);if(left)H.sfx.found();else H.sfx.typeDone();
+  H.floatText(o.x,o.y-26,left?o.t.name+'！':o.t.name+' 找齊了！');H.updateCounts(o.id);if(left)H.sfx.found();else H.sfx.typeDone();
   if(!real.some(x=>!x.found)){if(C.goal&&(C.goal.manual||!atGoal())){goalOn=true;arrowUntil=0;setTimeout(()=>H.toast(C.goal.msg,4200),600)}else setTimeout(()=>H.win(),500)}}
  /* 2026-11-21 樹籬迷宮：C.goal={x,y,r,msg,arrive}＝東西找齊後，還要走到這個地方才過關（沒有 C.goal 的秘境照舊：找齊就過關） */
  const atGoal=()=>C.goal&&Math.hypot(P.x-C.goal.x,(P.y-C.goal.y)*1.3)<C.goal.r;

@@ -65,7 +65,7 @@ const rg=(...a)=>a.map(k=>RS[k]);
 const old=(id,regions)=>({...typeOf(id),regions});
 const TYPES=[
  old('sk_dango',rg('pl','w','n','mid')),old('sk_wagasa',rg('s','e','mid','n')),
- {id:'sk_maneki',name:'招財貓',short:'招財貓',r:14,rot:12,regions:rg('s','mid','e','w')},
+ {id:'sk_maneki',name:'金幣招財貓',short:'金幣招財貓',r:14,rot:12,regions:rg('s','mid','e','w')},
  {id:'sk_furin',name:'風鈴',short:'風鈴',r:14,rot:15,regions:rg('pl','n','s','mid')},
  {id:'sk_geta',name:'木屐',short:'木屐',r:14,rot:22,regions:rg('w','e','pl','n')},
  {id:'sk_daruma',name:'達摩',short:'達摩',r:14,rot:8,regions:rg('mid','n','s','w')},

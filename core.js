@@ -673,8 +673,8 @@ function setLevel(n){level=n;document.body.classList.toggle('secret',!!(LEVELS[n
 let howOrig=null,ruleOrig=null;
 function renderStart(){const L=LEVELS[level];{const hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=`這一關要找的 ${TYPES.length} 樣東西`;hd.querySelector('span').textContent=TYPES._g?'📜 委託模式（不算星星）':`每樣 ${L.per||4} 個`}
   const how=document.querySelector('#startOv .how'),rule=document.querySelector('#startOv .rule');if(howOrig===null){howOrig=how.innerHTML;ruleOrig=rule.innerHTML}
-  const SX=L.secret&&SECRETS[level];how.innerHTML=SX&&SX.how?SX.how:howOrig;rule.innerHTML=SX&&SX.rule?SX.rule:ruleOrig;$('#startBtn').textContent=SX?'開始探險':'開始尋找'}$('#startTitle').textContent=L.title;$('#startDesc').innerHTML=borrowed.length?`這次<b>${borrowed.map(t=>t.short).join('、')}</b>也跑來這裡了！`:'';
- $('#startGrid').innerHTML=TYPES.map(t=>{const rd=TYPES._g&&GHOOK.rid?GHOOK.rid(t.id):null;if(rd)return `<div class="ridRow"><span class="t${rd.ic?'':' sil1'}">${rd.ic||icon(t.id)}</span><span>${rd.t.map(s=>s+'。').join('<br>')}</span></div>`;const lv=TYPES._g&&GHOOK.sil?GHOOK.sil(t.id):0;return `<div><span class="t${lv?' sil'+lv:''}">${icon(t.id)}</span>${lv&&GHOOK.name?GHOOK.name(t.id,t.short):t.short}</div>`}).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
+  const SX=L.secret&&SECRETS[level];how.innerHTML=SX&&SX.how?SX.how:howOrig;rule.innerHTML=SX&&SX.rule?SX.rule:ruleOrig;$('#startBtn').textContent=SX?'開始探險':'開始尋找'}$('#startTitle').textContent=L.title;$('#startDesc').innerHTML=borrowed.length?`這次<b>${borrowed.map(t=>t.name).join('、')}</b>也跑來這裡了！`:'';
+ $('#startGrid').innerHTML=TYPES.map(t=>{const rd=TYPES._g&&GHOOK.rid?GHOOK.rid(t.id):null;if(rd)return `<div class="ridRow"><span class="t${rd.ic?'':' sil1'}">${rd.ic||icon(t.id)}</span><span>${rd.t.map(s=>s+'。').join('<br>')}</span></div>`;const lv=TYPES._g&&GHOOK.sil?GHOOK.sil(t.id):0;return `<div><span class="t${lv?' sil'+lv:''}">${icon(t.id)}</span>${lv&&GHOOK.name?GHOOK.name(t.id,t.name):t.name}</div>`}).join('');if(GHOOK.startNote){try{const h=GHOOK.startNote(level,!!TYPES._g);if(h)$('#startDesc').innerHTML=h}catch(e){console.error(e)}}
  {const R=ROOMC();if(R&&R.startInfo){const I=R.startInfo(),hd=document.querySelector('#startOv .shead');if(hd){hd.querySelector('b').textContent=I.b;hd.querySelector('span').textContent=I.span}$('#startGrid').innerHTML=I.grid}} /* 室內小關卡：開始畫面列這一局的材料 */
  let best=null;try{best=parseFloat(localStorage.getItem('townhunt-best-L'+level))}catch(_){}$('#startBest').textContent=best?`這一關最佳紀錄 ${Math.floor(best/60)}:${String(Math.floor(best%60)).padStart(2,'0')}`:''}
 /* ---- exploration fog ---- */
@@ -751,7 +751,7 @@ function fakeTap(it){it.found=true;sfx.miss();if(it.occ)it.el.parentNode.appendC
 function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GHOOK.found(it.t.id,it)}catch(e){console.error(e)}it.el.classList.add('got');const rr=it.r*it.sc+8;
  if(it.occ){it.el.parentNode.appendChild(it.el)}
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
- burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.short} ${GHOOK.chip(it.t)}`:n?`${it.t.short} 還有 ${n}`:`${it.t.short} 全部找到！`);updateCounts(it.t.id);
+ burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.name} ${GHOOK.chip(it.t)}`:n?`${it.t.name} 還有 ${n}`:`${it.t.name} 全部找到！`);updateCounts(it.t.id);
  if(n===0)sfx.typeDone();else sfx.found();if(TYPES._g){if(GHOOK.allDone&&GHOOK.allDone()&&GHOOK.done)GHOOK.done()}else if(leftOf()===0)win()} /* 委託模式：全部委託湊齊才跳窗，不透露這一關找完了沒 */
 /* 2026-12-09 使用者：巨大的佈景點擊範圍太大，旁邊的東西點不到 → sprite 設 shapeHit:true 的，最後才判斷，而且要真的點在畫出來的圖形上（影子不算） */
 function shapeAt(sp,wx,wy){const el=document.querySelector(`#bg [data-n="${sp.n}"]`),sv=el&&el.ownerSVGElement;if(!sv)return false;const base=el.parentNode.getScreenCTM();if(!base)return false;const P0=sv.createSVGPoint();P0.x=wx;P0.y=wy;const S0=P0.matrixTransform(base);
@@ -1232,7 +1232,7 @@ function openCol(){if(BGBUSY){whenReady(openCol);return}let got=0,tot=0;const se
  let ALL=false;try{ALL=!!(GHOOK.colAll&&GHOOK.colAll())}catch(_){} /* 2026-12-08f 使用者：委託模式的收集冊，每一關列出那一關有的全部東西（平常只列第一次出現的） */
  /* 2026-11-21w 使用者選 b：上面一排區域分頁，下面每關一列（進度條），點了才展開 12 格 */
  const row=(n,types,secret)=>{const L=LEVELS[n],m=MAPNODES.find(x=>x.n===n);let g_=0;
-  const cells=types.map(t=>{const ok=!!COL.i[t.id],dup=!secret&&CNT.has(t.id);if(!secret)CNT.add(t.id);if(!dup)tot++;if(ok){if(!dup)got++;g_++}return `<div class="${ok?'':'no'}"><span class="ic">${icon(t.id)}</span>${ok?`<span>${t.short}</span>`:''}</div>`}).join('');   /* 2026-11-21w 收集冊 B 冒險手帳：拍立得卡片；使用者：沒找到的不寫字，改放灰色虛線輪廓（貼紙書 D 的剪影） */
+  const cells=types.map(t=>{const ok=!!COL.i[t.id],dup=!secret&&CNT.has(t.id);if(!secret)CNT.add(t.id);if(!dup)tot++;if(ok){if(!dup)got++;g_++}return `<div class="${ok?'':'no'}"><span class="ic">${icon(t.id)}</span>${ok?`<span>${t.name}</span>`:''}</div>`}).join('');   /* 2026-11-21w 收集冊 B 冒險手帳：拍立得卡片；使用者：沒找到的不寫字，改放灰色虛線輪廓（貼紙書 D 的剪影） */
   const op=COLOPEN.has(n),pc=types.length?Math.round(100*g_/types.length):0;
   return {n,g:groupOf(n),html:`<section class="colsec${secret?' secret':''}${op?' open':''}" data-n="${n}"><h4 role="button" aria-expanded="${op}"><span class="cnm">${secret?'🗝️ 秘境．':''}${m?m.name:'第 '+n+' 關'}</span><span class="cpb"><i style="width:${pc}%"></i></span><span class="cpn">${g_}/${types.length}</span><span class="cfl">${COL.c[n]?'🍀':''}${COL.b[n]?'✨':''}${STORIES[n]&&COL.s[n]?'📖':''}</span><span class="cgc">▾</span></h4>
   <div class="colin"><div class="clvrow"><span class="clv4 ${COL.c[n]?'':'no'}">🍀 ${COL.c[n]?'已找到':'還沒找到'}</span>${COL.b[n]?'<span class="clv4">✨ 隱藏幸運草</span>':''}<button type="button" class="colgo" data-go="${n}">${n===level&&st.running?'回到這裡':'去這裡玩'} ▸</button></div><div class="colgrid">${cells}</div>${STORIES[n]?`<div class="storyrow ${COL.s[n]?'':'no'}">✏️ ${COL.s[n]?'寫下了：'+STORIES[n].title+' ✓':'小故事：還沒寫下來'}</div>`:''}</div></section>`}};
@@ -1284,11 +1284,11 @@ function runSteps(steps,done){LOADP=[0,steps.length];loadBar();const next=()=>{i
 function ensureLevel(n,cb,fail){const L=LEVELS[n];if(!L||!L.file||L.types||loadedLv[n]==='ok'){cb();return}
  if(L.pre&&loadedLv['pre:'+L.pre]!=='ok'){const k='pre:'+L.pre;if(loadedLv[k]&&loadedLv[k].push){loadedLv[k].push(()=>ensureLevel(n,cb,fail));return}
   loadedLv[k]=[()=>ensureLevel(n,cb,fail)];const ps=document.createElement('script');ps.src=vs_(L.pre);ps.onload=()=>{const q=loadedLv[k];loadedLv[k]='ok';q.forEach(c=>c())};
-  ps.onerror=()=>{loadedLv[k]=null;ps.remove();setTimeout(()=>toast(`找不到 ${L.pre}，請確認它和 index.html 放在同一個資料夾`,4200),1500);fail&&fail()};document.head.appendChild(ps);return}
+  ps.onerror=()=>{fileForget(L.pre);loadedLv[k]=null;ps.remove();setTimeout(()=>toast(`找不到 ${L.pre}，請確認它和 index.html 放在同一個資料夾`,4200),1500);fail&&fail()};document.head.appendChild(ps);return}
  if(loadedLv[n]&&loadedLv[n].push){loadedLv[n].push([cb,fail]);return}
  loadedLv[n]=[[cb,fail]];const sc=document.createElement('script');sc.src=vs_(L.file);
  sc.onload=()=>{const q=loadedLv[n];loadedLv[n]='ok';q.forEach(([c])=>c())};
- sc.onerror=()=>{const q=loadedLv[n];loadedLv[n]=null;sc.remove();setTimeout(()=>toast(`找不到 ${L.file}，請確認它和 index.html 放在同一個資料夾`,4200),1500);q.forEach(([,fl])=>fl&&fl())};
+ sc.onerror=()=>{fileForget(L.file);const q=loadedLv[n];loadedLv[n]=null;sc.remove();setTimeout(()=>toast(`找不到 ${L.file}，請確認它和 index.html 放在同一個資料夾`,4200),1500);q.forEach(([,fl])=>fl&&fl())};
  document.head.appendChild(sc)}
 /* 主線關卡 n 載好之後，把出發地是 n 的秘境也載進來（秘境入口寫在秘境自己的檔案） */
 function ensureFull(n,cb){ensureLevel(n,()=>{const S=SECRET_IDS.filter(s=>LEVELS[s].home===n).concat(FIND_IDS.filter(m=>LEVELS[m].find.from===n&&(canFind(m)||isFound(m)))),next=()=>S.length?ensureLevel(S.shift(),next,next):cb();next()},cb)} /* 出口在這一關的新關卡（find）也一起載入 */
@@ -1302,7 +1302,8 @@ function ensureUpTo(m,cb){const need=[];for(let n=1;n<=m;n++)if(LEVELS[n]&&LEVEL
    測試模式、沒有 ver.json 時不檢查。 */
 let UPD=0,UPDT=0;
 function updCheck(force){if(window.TEST_LEVEL||UPD||!window.VER||!VER.v||document.hidden)return;const t=Date.now();if(!force&&t-UPDT<60000)return;UPDT=t;
- fetch('ver.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.f&&j.v!==VER.v)UPD=1}).catch(()=>{})}
+ fetch('ver.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v&&j.f&&j.v!==VER.v)UPD=1}).catch(()=>{});
+ if(!UPD)[...MISSF].forEach(f=>fileAsk(f).then(r=>{if(r>0&&!UPD)UPD=1}))} /* 12-23f 原本還沒上傳的關卡放上去了 → 也算有新版 */
 function updNow(todo){if(UPD!==1)return false;UPD=2;try{sessionStorage.setItem('townhunt-upd',JSON.stringify(todo))}catch(_){}
  cloudTick(1);st.running=false;clearInterval(timer);toast('小鎮有新消息，馬上回來⋯',2000);setTimeout(()=>{loadOv(true);location.reload()},700);return true}
 function updAfter(){let t=null;try{t=JSON.parse(sessionStorage.getItem('townhunt-upd')||'null');sessionStorage.removeItem('townhunt-upd')}catch(_){}return t}
@@ -1412,6 +1413,25 @@ function cloudPanel(){const link=CLD.code?location.origin+location.pathname+'?mo
   if(L_.find){if(!prog.found.includes(n))prog.found.push(n)}else prog.unlocked=Math.max(prog.unlocked,n);rodeAdd(n);(L_.types||[]).forEach(t=>{try{colAdd(t.id)}catch(_){}})}
   saveProg();try{renderMap()}catch(_){}toast(first20()?'🧪 前 20 關都完成了（3 星），公會和第 21 關以後都開了':'🧪 有關卡沒有完成，請看 Console',2800)})};a.parentNode.insertBefore(b,a)}}
 function cloudAfterWin(ns){if(CLEV){CLEV.st=ns||0;logPush(CLEV);CLEV=null}cloudSync(true);setTimeout(cloudAsk,1900)}
+/* ================= 還沒上傳的關卡（2026-12-23f 使用者：levels.js 有登記、但 level{n}.js 還沒放上去，就當作沒有這一關） =================
+   index.html 在 boot 之前呼叫 fileCheck(boot)：問伺服器找路關卡、秘境、室內的檔案在不在，回 404 的從關卡清單拿掉
+   → 路人不提、過關不說「到處問問看」、地圖和公會都不出現。檔案一放上去，下次打開就會出現。
+   確認過在的記在 thfiles（不是 townhunt- 開頭，重置進度不清），之後不再問；網路不通、太慢、file://、?test=n 一律當作都在。 */
+let FILEOK={};try{FILEOK=JSON.parse(localStorage.getItem('thfiles')||'{}')||{}}catch(_){}
+const saveFOK=()=>{try{localStorage.setItem('thfiles',JSON.stringify(FILEOK))}catch(_){}};
+const fileForget=f=>{if(FILEOK[f]){delete FILEOK[f];saveFOK()}};
+const MISSF=new Set(); /* 確定還沒上傳的檔案 */
+const fileAsk=f=>fetch(f+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>r.ok?1:r.status===404?-1:0).catch(()=>0);
+function dropMissing(){const gone=n=>{delete LEVELS[n];delete NEXTINFO[n];[MAPNODES,SECRET_IDS,FIND_IDS].forEach(A=>{for(let i=A.length-1;i>=0;i--)if((A===MAPNODES?A[i].n:A[i])===n)A.splice(i,1)})};
+ for(let again=true;again;){again=false;LEVELS.forEach((L,n)=>{if(!L||L.types||!(L.find||L.secret))return;
+  if(MISSF.has(L.file)||(L.pre&&MISSF.has(L.pre))||(L.find&&!LEVELS[L.find.from])||(L.secret&&!LEVELS[L.home])){gone(n);again=true}})}}
+function fileCheck(cb){let done=false;const go=()=>{if(!done){done=true;cb()}};
+ if(location.protocol==='file:'||!window.fetch||new URLSearchParams(location.search).has('test')){go();return}
+ const F=new Set();LEVELS.forEach(L=>{if(L&&(L.find||L.secret))[L.file,L.pre].forEach(f=>{if(f&&!FILEOK[f])F.add(f)})});
+ if(!F.size){go();return}
+ setTimeout(()=>{if(!done){dropMissing();go()}},2500);
+ /* 先問一定在的 core.js：連它都說不在＝這個網站不支援這種問法，全部當作都在 */
+ fileAsk('core.js').then(ok=>ok<0?go():Promise.all([...F].map(f=>fileAsk(f).then(r=>{if(r>0)FILEOK[f]=1;else if(r<0){MISSF.add(f);if(done)dropMissing()}}))).then(()=>{saveFOK();dropMissing();go()}))}
 /* ================= boot（index.html 載入 core.js、art.js、levels.js 之後呼叫） ================= */
 function boot(){
 if(cloudMoveBoot())return; /* 2026-11-28a 搬家連結 ?move=代碼 */

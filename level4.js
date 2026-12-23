@@ -32,10 +32,10 @@ Object.assign(DECOY,{coinOld:coinShape('#b8834f',false),scarabG:scarabShape('#6f
 const g=id=>LEVELS.slice(1).flatMap(L=>L.types||[]).find(t=>t.id===id);
 const TYPES4=[{...g('key'),regions:['temple','plaza4','camp','back4']},{...g('pinecone'),regions:['grove','trail','back4','falls']},
  {id:'coin',name:'古代金幣',short:'金幣',r:13,rot:30,regions:['temple','plaza4','camp','back4']},
- {id:'scarab',name:'金色聖甲蟲',short:'聖甲蟲',r:14,rot:30,regions:['temple','back4','grove','plaza4']},
+ {id:'scarab',name:'素面聖甲蟲',short:'素面聖甲蟲',r:14,rot:30,regions:['temple','back4','grove','plaza4']},
  {id:'mask',name:'翡翠古代面具',short:'面具',r:15,rot:15,regions:['temple','plaza4','camp','falls']},
  {id:'scroll',name:'藏寶圖卷軸',short:'藏寶圖',r:15,rot:30,regions:['camp','plaza4','grove','camp']},
- {id:'magnifier',name:'放大鏡',short:'放大鏡',r:15,rot:40,regions:['camp','trail','plaza4','grove']},
+ {id:'magnifier',name:'黑框放大鏡',short:'黑框放大鏡',r:15,rot:40,regions:['camp','trail','plaza4','grove']},
  {id:'ruby',name:'紅寶石',short:'紅寶石',r:12,rot:20,regions:['back4','plaza4','falls','camp']},
  {id:'brush',name:'考古毛刷',short:'毛刷',r:15,rot:40,regions:['camp','camp','plaza4','temple']},
  {id:'compass',name:'黃銅羅盤',short:'羅盤',r:14,rot:30,regions:['camp','trail','grove','plaza4']},

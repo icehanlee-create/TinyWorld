@@ -160,7 +160,7 @@ const TYPES=[
  {id:'quill19',name:'羽毛筆',short:'羽毛筆',r:16,rot:20,regions:['dryE19','terrW19','north19','south19']},
  {id:'ink19',name:'墨水瓶',short:'墨水瓶',r:15,rot:6,regions:['pressE19','west19','south19','north19']},
  {id:'glass19',name:'圓框眼鏡',short:'眼鏡',r:16,rot:15,regions:['mapW19','south19','north19','center19']},
- {id:'lens19',name:'放大鏡',short:'放大鏡',r:16,rot:20,regions:['east19','scrollW19','center19','typeE19']},
+ {id:'lens19',name:'金框放大鏡',short:'金框放大鏡',r:16,rot:20,regions:['east19','scrollW19','center19','typeE19']},
  {id:'globe19',name:'桌上地球儀',short:'地球儀',r:15,rot:6,regions:['north19','center19','terrW19','south19']},
  {id:'bmark19',name:'流蘇書籤',short:'書籤',r:15,rot:20,regions:['west19','south19','center19','east19']},
  {id:'wax19',name:'封蠟印章',short:'印章',r:15,rot:8,regions:['north19','typeE19','south19','mapW19']},

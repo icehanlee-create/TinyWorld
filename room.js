@@ -145,7 +145,7 @@ function make(C){
  /* 2026-11-24k 使用者：每杯配方的數量不一樣（drink.n，對應 drink.ings），場景裡照數量藏 */
  const needOf=(d,i)=>(d.n&&d.n[d.ings.indexOf(i)])||3;
  E.startInfo=()=>{if(!pend)pend=pickRound();const cnt={};pend.drinks.forEach(d=>d.ings.forEach(i=>cnt[i]=(cnt[i]||0)+needOf(d,i)));const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
-  return {b:W.startB,span:`${pend.ings.length} 種材料，一共 ${tot} 個`,grid:pend.ings.map(id=>`<div><span class="t">${H.icon(id)}</span>${ING[id].short} ×${cnt[id]}</div>`).join('')}};
+  return {b:W.startB,span:`${pend.ings.length} 種材料，一共 ${tot} 個`,grid:pend.ings.map(id=>`<div><span class="t">${H.icon(id)}</span>${ING[id].name} ×${cnt[id]}</div>`).join('')}};
 
  /* ---- 擺物件：材料 8 種 × 3 個＋這 8 種的干擾物（每種 1～2 個） ---- */
  const inR=(g,x,y,p=0)=>x>=g.x-p&&x<=g.x+g.w+p&&y>=g.y-p&&y<=g.y+g.h+p;

@@ -125,7 +125,7 @@ LEVELS[N].types=[
  {id:'tsuba34',name:'刀鍔',short:'刀鍔',r:15,rot:10,regions:[aM,fR,gL,lM]},
  {id:'sai34',name:'采配',short:'采配',r:17,rot:10,regions:[aL,aM,lR,gM]},
  {id:'kane34',name:'陣鉦',short:'陣鉦',r:16,rot:6,regions:[aR,gM,sL,aM]},
- {id:'shoe34',name:'馬蹄鐵',short:'蹄鐵',r:15,rot:12,regions:[fR,sL,aM,lM]},
+ {id:'shoe34',name:'黑色馬蹄鐵',short:'黑色馬蹄鐵',r:15,rot:12,regions:[fR,sL,aM,lM]},
  {id:'toishi34',name:'磨刀砥石',short:'砥石',r:16,rot:6,regions:[fR,aL,gM,lR]},
  {id:'masu34',name:'量米木升',short:'木升',r:15,rot:6,regions:[gL,gM,lM,aR]},
  {id:'miso34',name:'味噌小壺',short:'味噌壺',r:15,rot:6,regions:[gM,gL,lR,aL]},

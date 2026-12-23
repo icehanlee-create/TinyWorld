@@ -227,7 +227,7 @@ const old=(id,regions)=>({...(typeOf(id)||OLD[id]),regions});
 const TYPES=[
  old('compass',['camp13','sortE13','avenue13','liftW13']),old('amphora',['dig13','liftW13','rest13','sortE13']),
  {id:'brush13',name:'考古小刷子',short:'小刷子',r:16,rot:12,regions:['dig13','camp13','liftW13','westD13']},
- {id:'lens13',name:'放大鏡',short:'放大鏡',r:15,rot:10,regions:['camp13','westD13','avenue13','eastD13']},
+ {id:'lens13',name:'銅框放大鏡',short:'銅框放大鏡',r:15,rot:10,regions:['camp13','westD13','avenue13','eastD13']},
  {id:'papyrus13',name:'莎草紙卷',short:'紙卷',r:16,rot:8,regions:['camp13','sortE13','dig13','sortE13']},
  {id:'mask13',name:'法老黃金面具',short:'金面具',r:16,rot:10,regions:['avenue13','dig13','camp13','sortE13']},
  {id:'eye13',name:'荷魯斯之眼石板',short:'石板',r:15,rot:6,regions:['dig13','eastD13','camp13','liftW13']},

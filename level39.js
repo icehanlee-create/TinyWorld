@@ -135,7 +135,7 @@ LEVELS[N].types=[
  {id:'slip39',name:'尖頭翹拖鞋',short:'翹拖鞋',r:16,rot:10,regions:[mE,plz,sw,hE]},
  {id:'tile39',name:'藍花磚',short:'花磚',r:15,rot:8,regions:[pal,wE,hE,rM]},
  {id:'cage39',name:'金色小鳥籠',short:'鳥籠',r:16,rot:6,regions:[rM,mW,hS,rN]},
- {id:'pea39',name:'孔雀羽毛',short:'羽毛',r:16,rot:16,regions:[pal,sw,aN,wE]},
+ {id:'pea39',name:'寬大孔雀羽毛',short:'寬大孔雀羽毛',r:16,rot:16,regions:[pal,sw,aN,wE]},
  {id:'helm39',name:'衛兵尖頂頭盔',short:'頭盔',r:16,rot:8,regions:[aN,rS,pal,so]},
  {id:'apr39',name:'杏桃',short:'杏桃',r:14,rot:10,regions:[mE,rN,plz,mW]},
  {id:'grape39',name:'葡萄串',short:'葡萄',r:15,rot:10,regions:[mW,mE,hE,rM]},
