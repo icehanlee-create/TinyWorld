@@ -424,8 +424,8 @@ function onSpriteTap(sp){const S=STORIES[scene];
    → 目標留在提問的人旁邊，再點提問的人說謝謝（第 5 步）。沒設 reunion 的關卡維持原樣。 */
 function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!g||!tg)return;
  const el=document.querySelector(`#bg [data-n="${tg.n}"]`);story.busy=true;const my=story;
- if(el&&!tg._home)tg._home={x:tg.x,y:tg.y,tr:el.getAttribute('transform'),html:el.innerHTML,dx:el.dataset.x,dy:el.dataset.y,next:el.nextSibling,par:el.parentNode};
- const side=tg.x<g.x?-1:1,ex=g.x+side*34,ey=g.y+4,sx=tg.x,sy=tg.y,D=Math.hypot(ex-sx,ey-sy);
+ if(el&&!tg._home)tg._home={x:tg.x,y:tg.y,tr:el.getAttribute('transform'),w:tg.w,html:el.innerHTML,dx:el.dataset.x,dy:el.dataset.y,next:el.nextSibling,par:el.parentNode};
+ const side=tg.x<g.x?-1:1,ex=g.x+side*(R.gap||34),ey=g.y+4,sx=tg.x,sy=tg.y,D=Math.hypot(ex-sx,ey-sy);
  const dur=(R.dur||Math.max(2.6,Math.min(6,D/260))*(R.fly?1.25:1))*1000; /* 11-24：飛行速度調降為 80%（使用者） */
  const art=R.after||S.target,w=svgEl('g',{},fx);w.innerHTML=art();if(el)el.style.visibility='hidden';
  const prints=svgEl('g',{opacity:.7},fx);let lastP=0;
@@ -441,11 +441,13 @@ function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!
     `<g transform="translate(${f(px)},${f(py+2)})" fill="#8a96b0" opacity=".6" stroke="none"><ellipse rx="2.6" ry="2"/><circle cx="-2.2" cy="-3" r="1"/><circle cx="2.2" cy="-3" r="1"/></g>`)}
   if(t-lastCam>650&&k<1){lastCam=t;const kk=Math.min(1,k+.18),ee=kk<.5?2*kk*kk:1-Math.pow(-2*kk+2,2)/2;try{tweenTo(view.s,sx+(ex-sx)*ee,sy+(ey-sy)*ee-40,700)}catch(_){}}
   if(k<1){requestAnimationFrame(step);return}
-  /* 到了：把目標搬到提問的人旁邊（照 y 重新排前後） */
-  tg.x=ex;tg.y=ey;
-  if(el){el.setAttribute('transform',(el.getAttribute('transform')||'').replace(/translate\([^)]*\)/,`translate(${f(ex)},${f(ey)})`));
+  /* 到了：把目標搬到提問的人旁邊（照 y 重新排前後）
+     2026-12-22 使用者回報（第 42 關）：① data-n 是 add 的順序、不是排序後的位置，要用 sp.n 對回 sprite，不然會被排到房子後面、頭被蓋住
+     ② 點擊框改成一個人的寬度（原本連旁邊的舊燈堆一起算，會蓋住提問的人） ③ 走路回來的面向提問的人（after 的圖一律畫成面向右邊） ④ 原本在高處（第 24 關屋脊）的位移拿掉，站回地面 ⑤ reunion.gap＝兩人距離（預設 34，拿大東西的設大一點） */
+  tg.x=ex;tg.y=ey;tg.w=Math.min(tg.w,40);
+  if(el){el.setAttribute('transform',R.fly?`translate(${f(ex)},${f(ey)}) `+((/scale\([^)]*\)/.exec(el.getAttribute('transform')||'')||[])[0]||''):`translate(${f(ex)},${f(ey)})${side>0?' scale(-1,1)':''}`);
    if(el.dataset.x){el.dataset.x=f(ex);el.dataset.y=f(ey)}
-   const par=el.parentNode,sib=[...par.children].find(c=>c!==el&&c.dataset&&c.dataset.n!=null&&sprites[+c.dataset.n]&&sprites[+c.dataset.n].y>ey);if(sib)par.insertBefore(el,sib);else par.appendChild(el);
+   const par=el.parentNode,YN=new Map(sprites.map(q=>[String(q.n),q.y])),sib=[...par.children].find(c=>c!==el&&c.dataset&&YN.get(c.dataset.n)>ey);if(sib)par.insertBefore(el,sib);else par.appendChild(el);
    if(R.after)el.innerHTML=R.after();el.style.visibility=''}
   w.remove();setTimeout(()=>prints.remove(),2500);
   for(let i=0;i<3;i++)setTimeout(()=>floatText(g.x+(i-1)*18,g.y-70-i*6,'💗'),i*180);
@@ -453,14 +455,14 @@ function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!
   setTimeout(()=>{if(story===my)reunionCard(S,()=>{if(story!==my)return;story.busy=false;toastStay(R.say||`${S.who}：（張開雙手）你回來了！⋯⋯快過來讓我說聲謝謝！`)})},700)};
  requestAnimationFrame(step)}
 /* 重新開始時：團聚搬走的目標回到原本的位置和樣子（使用者 11-24 回報） */
-function reunionReset(){const ov=document.getElementById('reuOv');if(ov)ov.remove();const tg=storySp&&storySp.target,h=tg&&tg._home;if(!h)return;
+function reunionReset(){const ov=document.getElementById('reuOv');if(ov)ov.remove();const tg=storySp&&storySp.target,h=tg&&tg._home;if(!h)return;if(h.w)tg.w=h.w;
  const el=document.querySelector(`#bg [data-n="${tg.n}"]`);tg.x=h.x;tg.y=h.y;
  if(el){el.setAttribute('transform',h.tr);el.innerHTML=h.html;if(h.dx!=null){el.dataset.x=h.dx;el.dataset.y=h.dy}el.style.visibility='';
   try{if(h.next&&h.next.parentNode===h.par)h.par.insertBefore(el,h.next);else h.par.appendChild(el)}catch(_){}}
  delete tg._home}
 function reunionCard(S,done){let ov=document.getElementById('reuOv');if(ov)ov.remove();
  if(!document.getElementById('reuCss')){const st=document.createElement('style');st.id='reuCss';st.textContent=`#reuOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(24,28,46,.55);animation:reuF .3s ease-out}#reuOv .rc{background:#fff8e8;border:3px solid #2b2420;border-radius:18px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);animation:reuP .45s cubic-bezier(.3,1.6,.5,1)}#reuOv .ht{animation:reuH 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes reuF{from{opacity:0}}@keyframes reuP{from{transform:scale(.4);opacity:0}}@keyframes reuH{from{transform:translateY(0)}to{transform:translateY(-6px)}}`;document.head.appendChild(st)}
- const art=S.reunion&&S.reunion.card?S.reunion.card():`<g transform="translate(108,196) scale(2.6)">${S.giver()}</g><g transform="translate(172,198) scale(2.4)">${(S.reunion&&S.reunion.after||S.target)()}</g>`;
+ const art=S.reunion&&S.reunion.card?S.reunion.card():`<g transform="translate(108,196) scale(2.6)">${S.giver()}</g><g transform="translate(172,198) scale(${S.reunion&&S.reunion.after&&!S.reunion.fly?'-2.4,2.4':'2.4'})">${(S.reunion&&S.reunion.after||S.target)()}</g>`;
  ov=document.createElement('div');ov.id='reuOv';
  ov.innerHTML=`<div class="rc"><svg viewBox="0 0 280 230" width="280" height="230"><circle cx="140" cy="130" r="96" fill="#ffe7a8"/><circle cx="140" cy="130" r="70" fill="#fff2c8"/><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${art}<g class="ht"><g transform="translate(140,30) scale(2.6)">${heart(0,0)}</g><g transform="translate(106,44) scale(1.8)">${heart(0,0)}</g><g transform="translate(176,40) scale(2)">${heart(0,0)}</g></g></g></svg></div>`;
  document.body.appendChild(ov);let closed=false;const close=()=>{if(closed)return;closed=true;ov.remove();done&&done()};
@@ -761,8 +763,8 @@ function inStory(sp,wx,wy){if(!(Math.abs(wx-sp.x)<Math.max(sp.w*.6,14)&&wy<=sp.y
  if(wy<sp.y-sp.h*.9&&Math.abs(wx-sp.x)<30)return true;return shapeAt(sp,wx,wy)}
 function pickSprite(wx,wy){let hit=null;for(let i=sprites.length-1;i>=0;i--){const sp=sprites[i];if(['bird','balloon'].includes(sp.kind)||sp.shapeHit)continue;if(Math.abs(wx-sp.x)<sp.w*.5&&wy<=sp.y+4&&wy>=sp.y-sp.h){hit=i;break}}
  if(hit===null)for(let i=sprites.length-1;i>=0;i--)if(sprites[i].shapeHit&&shapeAt(sprites[i],wx,wy)){hit=i;break}
- /* 故事角色、走失的動物、藏幸運草的東西優先判定（就算前面有別人擋著） */
- for(const sp of [storySp.target,storySp.giver,storySp.helper,clovers.story&&!clovers.story.revealed&&story&&story.done?clovers.story.host:null,clovers.bonus&&!clovers.bonus.revealed?clovers.bonus.host:null]){if(sp&&inStory(sp,wx,wy)){if(sp.shapeHit&&hit!==null&&sprites[hit]!==sp&&sprites[hit].y>sp.y)break; /* 大件故事角色：前面（比較下面）的人、東西優先 */
+ /* 故事角色、走失的動物、藏幸運草的東西優先判定（就算前面有別人擋著）；團聚之後兩個人站在一起，先算點到提問的人（2026-12-22） */
+ for(const sp of [...(storySp.target&&storySp.target._home?[storySp.giver,storySp.target]:[storySp.target,storySp.giver]),storySp.helper,clovers.story&&!clovers.story.revealed&&story&&story.done?clovers.story.host:null,clovers.bonus&&!clovers.bonus.revealed?clovers.bonus.host:null]){if(sp&&inStory(sp,wx,wy)){if(sp.shapeHit&&hit!==null&&sprites[hit]!==sp&&sprites[hit].y>sp.y)break; /* 大件故事角色：前面（比較下面）的人、東西優先 */
   hit=sprites.indexOf(sp);break}}
  return hit}
 function miss(wx,wy){if(tapSecretHint(wx,wy)){talkTick();return}if(tapExit(wx,wy))return;
