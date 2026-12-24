@@ -401,7 +401,7 @@ const F=H.LEVELS[N].find;
 const HINT={11:['綠洲市集有位賣地毯的老爺爺，一直彎著腰在找東西⋯好像掉了眼鏡？','聽說綠洲市集的地毯老爺爺，收著一張很舊很舊的地圖。'],
  12:['滑沙場有個小孩撿到一角舊羊皮紙，一陣風又把它吹到東邊的棚子後面去了。','滑沙場東邊的棚子附近，好像有一張破紙在閃閃發亮⋯'],
  13:['考古隊說，金字塔西邊有塊石頭底下，壓著一張奇怪的紙。','金字塔最西邊的石頭堆，有人看到一角羊皮紙露出來。'],
- any:['聽說沙漠的三個地方，各藏著一片舊藏寶圖⋯','有人說，把三片藏寶圖拼起來，會找到一座只在晚上出現的市集。'],
+ any:['沙漠裡的綠洲市集、沙丘滑沙場和金字塔，好像各藏著一片舊藏寶圖⋯','有人說，把沙漠那三片藏寶圖拼起來，會找到一座只在晚上出現的市集。'],
  all:['綠洲市集南邊有條小巷，晚上會亮起燈⋯藏寶圖上的紅叉就在那裡！','你有看過綠洲市集那條會發光的小巷嗎？聽說走進去，就到了另一個地方。']};
 try{Object.defineProperty(F,'from',{configurable:true,get:()=>done()?11:-1});
  Object.defineProperty(F,'hint',{configurable:true,get:()=>{const g=have();if([11,12,13].every(n=>g.includes(n)))return HINT.all;let a=HINT.any.slice();[11,12,13].forEach(n=>{if(!g.includes(n))a=a.concat(HINT[n])});return a}})}catch(e){console.error(e)}

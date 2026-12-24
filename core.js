@@ -731,8 +731,8 @@ function newGame(keepView){cloudTick(1);rememberLv(level);if(PANO)panoSet(false)
    條件：這一關過關過（有 best）、秘境的出發地過關過、秘境還沒過關。挑人在 newGame 最後做，不影響物件和場景的亂數。 */
 const DOTSIG='cx="-6" cy="-1" r="1.7"';let hintSp=null,hintMsg='';
 function pickSecretHint(){hintSp=null;hintMsg='';if(SEC())return;if(!(bestOf(level)>0))return;
- const cand=SECRET_IDS.filter(n=>{const L=LEVELS[n];return L&&L.hint&&L.hint.length&&!(bestOf(n)>0)&&(!L.cond||L.cond())&& /* 2026-11-24m cond：秘境自己的額外條件（沉船酒館＝去過綠島或海底世界） */(L.needStars?starsOf(L.home)>=L.needStars:bestOf(L.home)>0)}) /* 2026-11-21 needStars：出發地要幾顆星才開始有路人提這個秘境（樹籬迷宮＝宮廷院 2 星） */
-  .concat(FIND_IDS.filter(n=>canFind(n)&&LEVELS[n].find.hint&&LEVELS[n].find.hint.length));const xh=(GHOOK.hints&&GHOOK.hints())||[];if(!cand.length&&!xh.length)return; /* 新關卡（find）和秘境的提示放在同一個籤筒輪流；2026-12-01i 公會的提示（GHOOK.hints）也放進來 */
+ const cand=SECRET_IDS.filter(n=>{const L=LEVELS[n];return L&&sure(n)&&L.hint&&L.hint.length&&!(bestOf(n)>0)&&(!L.cond||L.cond())&& /* 2026-11-24m cond：秘境自己的額外條件（沉船酒館＝去過綠島或海底世界） */(L.needStars?starsOf(L.home)>=L.needStars:bestOf(L.home)>0)}) /* 2026-11-21 needStars：出發地要幾顆星才開始有路人提這個秘境（樹籬迷宮＝宮廷院 2 星） */
+  .concat(FIND_IDS.filter(n=>canFind(n)&&sure(n)&&LEVELS[n].find.hint&&LEVELS[n].find.hint.length));const xh=(GHOOK.hints&&GHOOK.hints())||[];if(!cand.length&&!xh.length)return; /* 新關卡（find）和秘境的提示放在同一個籤筒輪流；2026-12-01i 公會的提示（GHOOK.hints）也放進來 */
  const ppl=sprites.filter(s=>s.svg&&s.svg.includes(DOTSIG)&&s!==storySp.giver&&s!==storySp.helper);if(!ppl.length)return;
  const R=Math.random;hintSp=ppl[Math.floor(R()*ppl.length)];if(xh.length&&(!cand.length||R()<.5)){hintMsg=xh[Math.floor(R()*xh.length)];return} /* 2026-12-04 使用者：還沒進過公會時，2 局有 1 局講公會，其他照秘境／新關卡的籤筒抽 */const k=Math.floor(R()*cand.length);const L=LEVELS[cand[k]],hs=L.find?L.find.hint:L.hint;hintMsg=hs[Math.floor(R()*hs.length)]}
 function tapSecretHint(wx,wy){const sp=hintSp;if(!sp||!(Math.abs(wx-sp.x)<sp.w*.5&&wy<=sp.y+4&&wy>=sp.y-sp.h))return false;
@@ -851,7 +851,7 @@ function win(){cloudWin();updCheck(true);if(PANO)panoSet(false);st.running=false
  if(hasNext&&prog.unlocked>=nl){const I=NEXTINFO[nl];nx.innerHTML=`<div class="pv">${I.pv()}</div><div><small>下一站</small><b>${MAPNODES.find(m=>m.n===nl).name}</b><small>${had?I.had:I.fresh}</small></div>`;nb.innerHTML=I.btn+ICO.arrow;nb.dataset.act='ride';if(LEVELS[nl].file)ensureFull(nl,()=>{})}
  else if(hasNext){nx.innerHTML=`<div class="pv">${mistPreview()}</div><div><small>下一站</small><b>還差一點點</b><small>這一關拿到 ${NEED_STARS} 顆星以上，新的路才會出現（這次 ${ns} 顆）</small></div>`;nb.innerHTML='再挑戰一次'+ICO.arrow;nb.dataset.act='again'}
  else{/* 沒有照順序的下一關：看看有沒有「可以被發現」的新關卡（find） */
-  const pend=FIND_IDS.filter(canFind);pend.forEach(m=>{const fr=LEVELS[m].find.from;if(fr)ensureFull(fr,()=>{})});
+  const pend=FIND_IDS.filter(m=>canFind(m)&&sure(m));pend.forEach(m=>{const fr=LEVELS[m].find.from;if(fr)ensureFull(fr,()=>{})});
   const almost=FIND_IDS.some(m=>!isFound(m)&&!canFind(m)&&findAfter(m)===level&&isOpen(level));
   if(pend.length){nx.innerHTML=`<div class="pv">${advBadge()}</div><div><small>進階搜查家的任務</small><b>到處問問看</b><small>聽說有些地方來了新的旅人⋯回到走過的地方，問問頭上有「…」的人吧</small></div>`;nb.innerHTML=ICO.map+'打開冒險地圖';nb.dataset.act='map'}
   else if(almost){nx.innerHTML=`<div class="pv">${mistPreview()}</div><div><small>下一站</small><b>還差一點點</b><small>這一關拿到 ${NEED_STARS} 顆星以上，才會聽到新地方的消息（這次 ${ns} 顆）</small></div>`;nb.innerHTML='再挑戰一次'+ICO.arrow;nb.dataset.act='again'}
@@ -859,7 +859,7 @@ function win(){cloudWin();updCheck(true);if(PANO)panoSet(false);st.running=false
  $('#winMap').style.display=nb.dataset.act==='map'?'none':'';$('#againBtn').style.display=nb.dataset.act==='again'?'none':'';
  /* 剛過關的「下一站」：從冒險地圖點它也要播過場（2026-11-18e 使用者） */WINGO=hasNext&&prog.unlocked>=nl?nl:0;
  /* 第一次可以自己找新關卡（第 10 關之後）：先跳「晉升進階搜查家」慶祝，再顯示過關畫面 */
- const adv=!LEVELS[level].secret&&!hasNext&&FIND_IDS.some(canFind)&&!advSeen();
+ const adv=!LEVELS[level].secret&&!hasNext&&FIND_IDS.some(m=>canFind(m)&&sure(m))&&!advSeen();
  setTimeout(()=>{sfx.win();if(adv)advCeremony(()=>$('#winOv').classList.remove('hide'));else $('#winOv').classList.remove('hide')},900);cloudAfterWin(ns)}
 $('#againBtn').onclick=()=>{if(updNow({a:'go',n:level}))return;$('#winOv').classList.add('hide');curtain(()=>{setLevel(level);newGame()})};
 $('#startBtn').onclick=()=>{ac();curtain(()=>{loadScene(level);$('#startOv').classList.add('hide');newGame()},'把東西藏好⋯')};
@@ -1012,7 +1012,7 @@ function renderMap(){const U=prog.unlocked,ink='#2b2420',FN='Huninn,PingFang TC,
   m.querySelectorAll('g').forEach(e=>{if(e.querySelector(':scope>rect')&&e.querySelector(':scope>text')){e.classList.add('mlab');e.dataset.t=e.getAttribute('transform')||''}})});
  $('#mapSvg').style.aspectRatio='4/3'; /* 2026-12-04 使用者：框固定 寬:高＝4:3，寬度跟著螢幕；地圖比框高的部分自己拖曳看 */   /* 框的比例＝地圖範圍的比例 */
  if($('#mapSvg').clientWidth)mapSetup();
- const OM=openMain();$('#mapSub').textContent=U<=1?`這一關拿到 ${NEED_STARS} 顆星，地圖上就會出現新的路`:linNext(U)?`已走過 ${OM.length} 個地方，下一段路要拿到 ${NEED_STARS} 顆星才會出現`:(FIND_IDS.some(canFind)||SECRET_IDS.some(n=>{const L=LEVELS[n];return L&&L.hint&&L.hint.length&&!(bestOf(n)>0)&&(!L.cond||L.cond())&&(L.needStars?starsOf(L.home)>=L.needStars:bestOf(L.home)>0)}))/* 2026-12-01 地圖副標：還沒去過、路人會提的秘境也算 */?`已走過 ${OM.length} 個地方。聽說還有沒去過的地方⋯問問頭上有「…」的人吧`:`已走過 ${OM.length} 個地方`;
+ const OM=openMain();$('#mapSub').textContent=U<=1?`這一關拿到 ${NEED_STARS} 顆星，地圖上就會出現新的路`:linNext(U)?`已走過 ${OM.length} 個地方，下一段路要拿到 ${NEED_STARS} 顆星才會出現`:(FIND_IDS.some(m=>canFind(m)&&sure(m))||SECRET_IDS.some(n=>{const L=LEVELS[n];return L&&sure(n)&&L.hint&&L.hint.length&&!(bestOf(n)>0)&&(!L.cond||L.cond())&&(L.needStars?starsOf(L.home)>=L.needStars:bestOf(L.home)>0)}))/* 2026-12-01 地圖副標：還沒去過、路人會提的秘境也算 */?`已走過 ${OM.length} 個地方。聽說還有沒去過的地方⋯問問頭上有「…」的人吧`:`已走過 ${OM.length} 個地方`;
  /* 2026-11-21w 使用者選明信片（B）＋地點索引（C）的「地圖飛過去、圖釘閃一下」：
     每個大區一排明信片，左右滑；點一張 → 地圖飛到那裡、圖釘閃一下、明信片翻出「出發」；再點一次（或點出發）才出發 */
  const list=OM.filter(n=>SCENES[n]).concat(SECRET_IDS.filter(n=>secretSeen(n)&&MAPNODES.find(x=>x.n===n)));
@@ -1435,6 +1435,8 @@ let FILEOK={};try{FILEOK=JSON.parse(localStorage.getItem('thfiles')||'{}')||{}}c
 const saveFOK=()=>{try{localStorage.setItem('thfiles',JSON.stringify(FILEOK))}catch(_){}};
 const fileForget=f=>{if(FILEOK[f]){delete FILEOK[f];saveFOK()}};
 const MISSF=new Set(); /* 確定還沒上傳的檔案 */
+/* 2026-12-25b 使用者：網路慢、超過 2.5 秒還沒問到的關卡，路人先不提（地圖副標、過關畫面也不提），問到檔案真的在才提 */
+const PENDF=new Set(),sure=n=>{const L=LEVELS[n];return !!L&&!PENDF.has(L.file)&&!(L.pre&&PENDF.has(L.pre))};
 const fileAsk=f=>fetch(f+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>r.ok?1:r.status===404?-1:0).catch(()=>0);
 function dropMissing(){const gone=n=>{delete LEVELS[n];delete NEXTINFO[n];[MAPNODES,SECRET_IDS,FIND_IDS].forEach(A=>{for(let i=A.length-1;i>=0;i--)if((A===MAPNODES?A[i].n:A[i])===n)A.splice(i,1)})};
  for(let again=true;again;){again=false;LEVELS.forEach((L,n)=>{if(!L||L.types||!(L.find||L.secret))return;
@@ -1443,9 +1445,10 @@ function fileCheck(cb){let done=false;const go=()=>{if(!done){done=true;cb()}};
  if(location.protocol==='file:'||!window.fetch||new URLSearchParams(location.search).has('test')){go();return}
  const F=new Set();LEVELS.forEach(L=>{if(L&&(L.find||L.secret))[L.file,L.pre].forEach(f=>{if(f&&!FILEOK[f])F.add(f)})});
  if(!F.size){go();return}
+ F.forEach(f=>PENDF.add(f));
  setTimeout(()=>{if(!done){dropMissing();go()}},2500);
  /* 先問一定在的 core.js：連它都說不在＝這個網站不支援這種問法，全部當作都在 */
- fileAsk('core.js').then(ok=>ok<0?go():Promise.all([...F].map(f=>fileAsk(f).then(r=>{if(r>0)FILEOK[f]=1;else if(r<0){MISSF.add(f);if(done)dropMissing()}}))).then(()=>{saveFOK();dropMissing();go()}))}
+ fileAsk('core.js').then(ok=>ok<0?(PENDF.clear(),go()):Promise.all([...F].map(f=>fileAsk(f).then(r=>{if(r)PENDF.delete(f);if(r>0)FILEOK[f]=1;else if(r<0){MISSF.add(f);if(done)dropMissing()}}))).then(()=>{const late=done;saveFOK();dropMissing();go();if(late&&!hintSp)try{pickSecretHint()}catch(_){}}))}
 /* ================= boot（index.html 載入 core.js、art.js、levels.js 之後呼叫） ================= */
 function boot(){
 if(cloudMoveBoot())return; /* 2026-11-28a 搬家連結 ?move=代碼 */
