@@ -69,7 +69,7 @@ function canPlace(x,y,w,h,water,sh){const[a,b,c,d]=cellsOf(x,y,w,h,sh);if(a<0||b
  for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const k=j*GC+i;if(occ[k]||wat[k]!==(water?1:0))return false}return true}
 function mark(x,y,w,h,sh=.8){const[a,b,c,d]=cellsOf(x,y,w,h,sh);for(let j=Math.max(0,b);j<=Math.min(GR-1,d);j++)for(let i=Math.max(0,a);i<=Math.min(GC-1,c);i++)occ[j*GC+i]=1}
 
-const sprites=[];
+const sprites=[];let spN=0; /* 12-24c：佈景編號一直往上加、不重複（原本用 sprites.length，刪掉再補會撞號 → 找錯佈景） */
 /* 第 3、4 關場地再放大 1.25 倍：面積 ×1.56，密度降 15% → 數量 ×1.33 */
 const DENS={};const DECOYSKIP={};/* 2026-11-26：各關可設干擾物略過比例（預設 .3） *//* 佈景密度倍數：各關檔案自己設 DENS[關卡] */
 const NOT_DECOY=new Set(['flowersY','koi','fishGrey','note']);const isDecoy=k=>DECOY[k]!==undefined&&!NOT_DECOY.has(k);
@@ -86,8 +86,8 @@ function add(x,y,w,h,kind,inner,o={}){
  if(A&&(alwaysOf(kind)||r()<.75)){const a=pk(A),[d0,d1]=DUR[a];inner=`<g class="an a-${a}" style="--d:${f(sr(d0,d1))}s;animation-delay:-${f(sr(0,4))}s">${inner}</g>`}
  if(heavyOf(kind))inner=`<g stroke-width="2.7">${inner}</g>`;
  let svg=T(x,y,(o.s||1)*(isDecoy(kind)?.85:1),inner,o.fl); /* 2026-11-18：物件縮小 15%，干擾物也跟著縮小 15% */
- svg=svg.replace('<g ',`<g data-n="${sprites.length}"${inner.includes('class="an ')?` class="sp" data-x="${f(x)}" data-y="${f(y)}"`:''} `);
- const sp={x,y,w,h,kind,svg,n:sprites.length};{const m=o.say||(/data-say="([^"]*)"/.exec(inner)||[])[1];if(m)sp.say=m}sprites.push(sp);if(o.mark!==false)mark(x,y,w*(o.s||1),h*(o.s||1),o.sh||1);return sp}
+ svg=svg.replace('<g ',`<g data-n="${spN}"${inner.includes('class="an ')?` class="sp" data-x="${f(x)}" data-y="${f(y)}"`:''} `);
+ const sp={x,y,w,h,kind,svg,n:spN++};{const m=o.say||(/data-say="([^"]*)"/.exec(inner)||[])[1];if(m)sp.say=m}sprites.push(sp);if(o.mark!==false)mark(x,y,w*(o.s||1),h*(o.s||1),o.sh||1);return sp}
 
 /* ================= scene assembly ================= */
 let groundSvg='';
@@ -220,19 +220,22 @@ const SPOTS={},BLEND={};
 const OCCX={};
 /* 2026-12-03 使用者：物件常常和干擾物擺在一起（原因：各關 BLEND 把那個物件自己的干擾物也列進去，blendPos 就把物件放在干擾物旁邊）→ 物件一律不放在干擾物旁邊 */
 const DECOYNEAR=58,nearDecoy=(c,d=DECOYNEAR)=>sprites.some(s=>isDecoy(s.kind)&&Math.abs(s.x-c.x)<d&&Math.abs(s.y-10-c.y)<d&&Math.hypot(s.x-c.x,s.y-10-c.y)<d);
-const spotOK=(c,minD)=>c.x>(SCENES[scene].x0||0)+12&&c.x<(SCENES[scene].x1||1e9)-12&&!isWater(c.x,c.y)&&!edgeHid(c.x,c.y)&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD)&&!nearDecoy(c);
+/* 2026-12-24c：沒有躲起來的物件畫在最上層，不能剛好放在「站在它前面的人」臉上（self＝物件本來就要跟著的那個佈景，不算） */
+const heads=s=>s._hd??(s._hd=s.w<=80?((s.svg||'').match(/cy="-35" r="13"/g)||[]).length:0);
+const onFace=(c,self)=>sprites.some(s=>s!==self&&s.y>c.y+20&&s.y-c.y<56&&Math.abs(s.x-c.x)<(heads(s)>1?s.w*.45:19)&&heads(s)>0);
+const spotOK=(c,minD,self)=>!onFace(c,self)&&c.x>(SCENES[scene].x0||0)+12&&c.x<(SCENES[scene].x1||1e9)-12&&!isWater(c.x,c.y)&&!edgeHid(c.x,c.y)&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD)&&!nearDecoy(c);
 function spotPos(t,used,regs){const cap=s=>Math.max(1,Math.round(s.w/30)),full=s=>(used.get(s)||0)>=cap(s); /* 大的東西（神社、山屋）可以放好幾個 */const L=(SPOTS[scene]||{})[t.id];if(!L||!L.length)return null;
  const inReg=s=>regs.some(k=>{const g=REG[k];return g&&s.x>g.x-60&&s.x<g.x+g.w+60&&s.y>g.y-60&&s.y<g.y+g.h+60});
  let cands=sprites.filter(s=>!full(s)&&L.some(e=>e[0]===s.kind));if(!cands.length)return null;
  const near=cands.filter(inReg);if(near.length&&Math.random()<.7)cands=near;
  for(let k=0;k<40;k++){const s=cands[Math.floor(Math.random()*cands.length)],es=L.filter(e=>e[0]===s.kind),e=es[Math.floor(Math.random()*es.length)];let dx,dy;
   if(typeof e[1]==='function'){const q=e[1](s);if(!q)continue;[dx,dy]=q}else{const fy=e[1]??.5,fx=e[2]??.3;dx=fx>.5?(Math.random()<.5?-1:1)*fx*s.w:rnd(-fx,fx)*s.w;dy=-fy*s.h}
-  const c={x:s.x+dx,y:s.y+dy};if(!spotOK(c,k<25?60:40))continue;used.set(s,(used.get(s)||0)+1);return c}
+  const c={x:s.x+dx,y:s.y+dy};if(!spotOK(c,k<25?60:40,s))continue;used.set(s,(used.get(s)||0)+1);return c}
  return null}
 function blendPos(t,used,regs){const L=(BLEND[scene]||{})[t.id];if(!L||!L.length)return null;
  const inReg=s=>regs.some(k=>{const g=REG[k];return g&&s.x>g.x&&s.x<g.x+g.w&&s.y>g.y&&s.y<g.y+g.h});
  const at=s=>L.find(e=>e===s.kind||(Array.isArray(e)&&e[0]===s.kind));let cands=sprites.filter(s=>(!used.has(s)||(s.w>150&&Array.isArray(at(s))))&&at(s)&&!isDecoy(s.kind));const near=cands.filter(inReg);if(near.length)cands=near;if(!cands.length)return null;
- for(let k=0;k<30;k++){const s=cands[Math.floor(Math.random()*cands.length)],side=Math.random()<.5?-1:1,e_=at(s),q_=Array.isArray(e_)?e_[1](s):null,c=q_?{x:s.x+q_[0],y:s.y+q_[1]}:{x:s.x+side*rnd(.35,.6)*Math.max(s.w,26),y:s.y-rnd(0,.25)*s.h};if(!spotOK(c,55))continue;used.add(s);return c}
+ for(let k=0;k<30;k++){const s=cands[Math.floor(Math.random()*cands.length)],side=Math.random()<.5?-1:1,e_=at(s),q_=Array.isArray(e_)?e_[1](s):null,c=q_?{x:s.x+q_[0],y:s.y+q_[1]}:{x:s.x+side*rnd(.35,.6)*Math.max(s.w,26),y:s.y-rnd(0,.25)*s.h};if(!spotOK(c,55,s))continue;used.add(s);return c}
  return null}
 /* ---- 2026-12-02b 露一角實測擺放（使用者：要找的東西 70～80% 用露一角，露出 30～65%）
    引擎把遮擋佈景和物件真的畫在一個看不見的量測層，用 isPointInFill／isPointInStroke 取樣，
@@ -330,12 +333,12 @@ function placeItems(){
    const how=hasSpot&&t.id!=='fish'?(OCCX[scene]!=null?(p||alt++%2===0?'spot':'blend'):Math.random()<.5?'spot':'blend'):'old';
    if(p){}
    else if(how==='spot'){p=spotPos(t,spotUse,[regs[i%regs.length]])||spotPos(t,spotUse,regs);if(p)mode='spot'}
-   else if(how==='blend'){p=blendPos(t,usedOcc,[regs[i%regs.length]])||blendPos(t,usedOcc,regs);if(p)mode='blend';else{mode='rand';for(let k=0;k<60&&!p;k++){const c=sampleIn(regs[(i+k)%regs.length],t);if(c&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<60)&&!nearDecoy(c))p=c}}}
+   else if(how==='blend'){p=blendPos(t,usedOcc,[regs[i%regs.length]])||blendPos(t,usedOcc,regs);if(p)mode='blend';else{mode='rand';for(let k=0;k<60&&!p;k++){const c=sampleIn(regs[(i+k)%regs.length],t);if(c&&!items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<60)&&!nearDecoy(c)&&!onFace(c))p=c}}}
    for(let tries=0;tries<400&&!p;tries++){
     const reg=regs[(i+Math.floor(tries/80))%regs.length],minD=tries<250?75:45;
     const c=sampleIn(reg,t);if(!c)continue;
     if(items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<minD))continue;
-    if(tries<330&&nearDecoy(c))continue;
+    if(tries<330&&(nearDecoy(c)||onFace(c)))continue;
     p=c;
    }
    if(!p)p=sampleIn(regs[0],t)||{x:500,y:1500};
@@ -499,14 +502,17 @@ function renderItems(){
  const all=items.concat(fakes);itemsL.innerHTML=all.map((it,i)=>{
   const sx=it.fl&&it.t.id!=='letter'&&!it.t.nofl?-it.sc:it.sc; /* 2026-11-21 使用者：有字的物件（例：字母積木）不要左右顛倒 → 物件類型加 nofl:true 就不會隨機翻面 */
   let s=`<g class="item" data-i="${i}" transform="translate(${f(it.x)},${f(it.y)}) rotate(${f(it.rot)}) scale(${f(sx)},${f(it.sc)})"><g class="inner">${it.t.id==='fish'?'':it.float?`<ellipse cx="0" cy="${f(it.r*.55)}" rx="${f(it.r*1.25)}" ry="4" fill="#e6faf6" opacity=".85" stroke="#fff" stroke-width="1.2"/><path d="M${f(-it.r*1.6)},${f(it.r*.7)} q4,-3 8,0 M${f(it.r*1.0)},${f(it.r*.8)} q4,-3 8,0" fill="none" stroke="#fff" stroke-width="1.4"/>`:`<ellipse cx="2" cy="${f(it.r*.75)}" rx="${f(it.r*.9)}" ry="3" fill="#000" opacity=".18" stroke="none"/>`}${ART[it.t.id]}</g></g>`;
-  if(it.occ)s+=`<g class="still">${it.occ.svg}</g>`;
   return s}).join('');
  [clovers.story,clovers.bonus].forEach(c=>{if(!c)return;itemsL.insertAdjacentHTML('afterbegin',`<g id="cloverEl-${c.kind}" class="item" style="display:none" transform="translate(${f(c.x)},${f(c.y)}) rotate(${f(c.rot)})"><g class="inner">${CLOVER}</g></g>`);
   if(c.kind==='bonus')addSpark(c,'slow')});
  itemsL.querySelectorAll('.item[data-i]').forEach(el=>all[+el.dataset.i].el=el);
  marks.innerHTML='';fx.innerHTML='';
  document.querySelectorAll('#bg .still').forEach(e=>e.classList.remove('still'));
- all.forEach(it=>{if(it.occ){const e=document.querySelector(`#bg [data-n="${it.occ.n}"]`);if(e)e.classList.add('still')}});
+ /* 2026-12-24c 使用者：前面的角色被後面的桶子壓住。原因：以前露一角是把遮擋物再畫一份疊在最上層，連影子一起蓋到站在它前面的人、樹叢。
+    改成把物件放進 #bg、插在遮擋物的正後面（外面包一層 .itw），不再畫複本 → 前後順序跟場景一樣。找到時才搬到最上層播動畫。 */
+ document.querySelectorAll('#bg .itw').forEach(e=>e.remove());
+ all.forEach(it=>{if(!it.occ)return;const e=document.querySelector(`#bg [data-n="${it.occ.n}"]`);if(!e)return;e.classList.add('still');
+  const w=document.createElementNS(NS,'g');w.setAttribute('class','itw');['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>w.setAttribute(a,itemsL.getAttribute(a)));w.appendChild(it.el);e.parentNode.insertBefore(w,e)});
 }
 
 /* ================= view ================= */
@@ -707,7 +713,7 @@ function applyTestUI(){document.querySelectorAll('.tbtn').forEach(b=>b.style.dis
    存成文字 'lv12'（雲端合併時文字取新上傳那份；數字會取大的）。 */
 function rememberLv(n){try{if(testMode||window.TEST_LEVEL)return;const L=LEVELS[n];if(!L)return;const m=(L.secret||L.room)?L.home:n;if(m&&LEVELS[m]&&!LEVELS[m].secret&&!LEVELS[m].room)localStorage.setItem('townhunt-lastlv','lv'+m)}catch(_){}}
 function newGame(keepView){cloudTick(1);rememberLv(level);if(PANO)panoSet(false);WINGO=0;const S=SEC();
- if(S){fakes=[];items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
+ if(S){fakes=[];items=S.items();clovers={story:null,bonus:null};itemsL.innerHTML='';document.querySelectorAll('#bg .itw').forEach(e=>e.remove());marks.innerHTML='';fx.innerHTML=''}else{gPlace();placeClover();renderItems()}
  reunionReset();story={step:0,done:false};storyBubble();renderTray();updateCounts();
  st={running:true,t0:performance.now(),hintsLeft:HINTS,misses:0,clover:false,bonus:false};setHintUI();
  measure();if(S)S.start();else if(!keepView){const c=LEVELS[level].c;view={s:base,tx:SW/2-c[0]*base,ty:SH/2-c[1]*base}}clampV();apply();reveal(true);clearInterval(timer);timer=setInterval(tick,250);tick();
@@ -747,9 +753,9 @@ function onTap(sx,sy){if(!st.running||PANO)return;const wx=(sx-view.tx)/view.s,w
  for(const it of fakes.length?items.concat(fakes):items){if(!isRevealed(it.x,it.y))continue;const d=Math.hypot(it.x-wx,it.y-wy),lim=Math.max(it.r*it.sc+3,13/view.s);if(d<lim){if(it.found)near=true;else if(d<bd){best=it;bd=d}}}
  if(best){if(best.t.fk)fakeTap(best);else found(best)}else if(!near)miss(wx,wy)}
 function svgEl(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function fakeTap(it){it.found=true;sfx.miss();if(it.occ)it.el.parentNode.appendChild(it.el);const el=it.el,off=()=>{el.classList.add('got');setTimeout(()=>{el.style.display='none'},600)};try{GHOOK.fake(it,off)}catch(e){console.error(e);off()}} /* 鑑定考：點到假貨 → 比較卡（guild.js），關掉後假貨消失 */
+function fakeTap(it){it.found=true;sfx.miss();if(it.occ)itemsL.appendChild(it.el);const el=it.el,off=()=>{el.classList.add('got');setTimeout(()=>{el.style.display='none'},600)};try{GHOOK.fake(it,off)}catch(e){console.error(e);off()}} /* 鑑定考：點到假貨 → 比較卡（guild.js），關掉後假貨消失 */
 function found(it){it.found=true;colAdd(it.t.id);if(TYPES._g&&GHOOK.found)try{GHOOK.found(it.t.id,it)}catch(e){console.error(e)}it.el.classList.add('got');const rr=it.r*it.sc+8;
- if(it.occ){it.el.parentNode.appendChild(it.el)}
+ if(it.occ){itemsL.appendChild(it.el)}
  const el=it.el;setTimeout(()=>{el.style.display='none'},600);
  burst(it.x,it.y);const n=TYPES._g&&GHOOK.left?GHOOK.left(it.t.id):leftOf(it.t.id);floatText(it.x,it.y-rr-4,TYPES._g&&GHOOK.chip?`${it.t.name} ${GHOOK.chip(it.t)}`:n?`${it.t.name} 還有 ${n}`:`${it.t.name} 全部找到！`);updateCounts(it.t.id);
  if(n===0)sfx.typeDone();else sfx.found();if(TYPES._g){if(GHOOK.allDone&&GHOOK.allDone()&&GHOOK.done)GHOOK.done()}else if(leftOf()===0)win()} /* 委託模式：全部委託湊齊才跳窗，不透露這一關找完了沒 */
@@ -1241,14 +1247,14 @@ function openCol(){if(BGBUSY){whenReady(openCol);return}let got=0,tot=0;const se
  for(const n of openMain()){const L=LEVELS[n];if(!L||!L.types)continue;const fresh=L.types.filter(t=>ALL||!seen.has(t.id));fresh.forEach(t=>seen.add(t.id));rows.push(row(n,fresh,false))}
  for(const n of SECRET_IDS){if(!secretSeen(n))continue;const L=LEVELS[n];if(!L.types){ensureLevel(n,openCol);return}rows.push(row(n,L.types,true))}
  const GL=[];rows.forEach(r=>{if(!GL.includes(r.g))GL.push(r.g)});GL.sort((a,b)=>(a===SECGRP)-(b===SECGRP)||(a===OTHGRP)-(b===OTHGRP));
-const RT=(window.TH&&TH.ROOM)?(TH.ROOM.tabs?TH.ROOM.tabs(n=>secretSeen(n)):[{name:'調酒',html:TH.ROOM.book?TH.ROOM.book(n=>secretSeen(n)):''}].filter(t=>t.html)):[],RB=RT.length,RN=RT.map(t=>t.name);   /* 2026-11-25j 調酒圖鑑：去過的酒吧才有「調酒」分頁；11-25 晚宴後廚加「料理」分頁（room.js 的 tabs） */
+const RT=((window.TH&&TH.ROOM)?(TH.ROOM.tabs?TH.ROOM.tabs(n=>secretSeen(n)):[{name:'調酒',html:TH.ROOM.book?TH.ROOM.book(n=>secretSeen(n)):''}].filter(t=>t.html)):[]).concat(((window.TH&&TH.COLX)||[]).map(fn=>{try{return fn()}catch(_){return null}}).filter(t=>t&&t.html)),RB=RT.length,RN=RT.map(t=>t.name);   /* 2026-12-24 TH.COLX：關卡檔可以加自己的收集冊分頁（第 48 關起的「郵票」），push 一個函式，回傳 {name,html} 或 null */ /* 2026-11-25j 調酒圖鑑：去過的酒吧才有「調酒」分頁；11-25 晚宴後廚加「料理」分頁（room.js 的 tabs） */
 if(COLTAB!=='全部'&&!RN.includes(COLTAB)&&!GL.some(g=>g.name===COLTAB))COLTAB='全部';
  const tabs=['全部',...GL.map(g=>g.name),...RN].map(t=>`<button class="ctab${t===COLTAB?' on':''}" data-t="${t}">${t}</button>`).join('');
  $('#colBody').innerHTML=`<div class="ctabs">${tabs}</div><div class="colscroll">`+rows.map(r=>r.html.replace('<section ',`<section data-g="${r.g.name}"${COLTAB==='全部'||r.g.name===COLTAB?'':' hidden'} `)).join('')+RT.map(t=>`<section class="colsec dbsec" data-g="${t.name}"${COLTAB===t.name?'':' hidden'}>${t.html}</section>`).join('')+`</div>`;   /* 2026-11-22b 使用者：收集冊大小固定、表頭＋標籤列凍結，只有 .colscroll 捲動 */
  $('#colSub').textContent=ALL?'委託中：各地所有的東西':`已收集 ${got} / ${tot} 種東西`;
  document.querySelectorAll('#colBody .colgo').forEach(b=>b.onclick=e=>{e.stopPropagation();colGo(+b.dataset.go)});
  document.querySelectorAll('#colBody .ctab').forEach(b=>b.onclick=()=>{COLTAB=b.dataset.t;document.querySelectorAll('#colBody .ctab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#colBody .colsec').forEach(x=>x.hidden=!(x.dataset.g===COLTAB||(COLTAB==='全部'&&!RN.includes(x.dataset.g))));const sc=$('#colBody .colscroll');if(sc)sc.scrollTop=0});
- if(RB&&TH.ROOM.bind)TH.ROOM.bind($('#colBody'));
+ if(RB&&TH.ROOM&&TH.ROOM.bind)TH.ROOM.bind($('#colBody'));
  document.querySelectorAll('#colBody .colsec h4').forEach(h=>h.onclick=()=>{const sec=h.parentNode,n=+sec.dataset.n,on=sec.classList.toggle('open');h.setAttribute('aria-expanded',on);on?COLOPEN.add(n):COLOPEN.delete(n)});
  if(!$('#colOv').classList.contains('hide'))return;
  colUnder=['startOv','winOv'].filter(id=>!$('#'+id).classList.contains('hide'));colUnder.forEach(id=>$('#'+id).classList.add('hide'));$('#colOv').classList.remove('hide')}
