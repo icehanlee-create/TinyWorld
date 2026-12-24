@@ -242,6 +242,10 @@ function blendPos(t,used,regs){const L=(BLEND[scene]||{})[t.id];if(!L||!L.length
    找出「物件露出 OCC_LO～OCC_HI」的位置。每種 4 個裡固定 3 個露一角（委託模式依個數換算）；
    一個遮擋物平常只藏一個，不夠時才左右各藏一個。找不到合格位置的那一個改回一般擺法。 */
 const OCC_LO=.32,OCC_HI=.62,OCC_SHARE=.75;
+/* 2026-12-24p 使用者：第 11 關開始露一角改成露出 30～50%（第 1～10 關照舊 30～65%）。
+   OCCR[關卡]=[下限,上限,目標最小,目標最大] 可以單獨指定；沒設時第 11 關以後用 OCC_R11。引擎的數字比要求窄 3%，因為取樣點有誤差。
+   第 11 關起另外用 omSeen 算「扣掉前面的人和佈景之後」真的看得到幾成，太少就換地方 */
+const OCCR={},OCC_R1=[OCC_LO,OCC_HI,.4,.52],OCC_R11=[.33,.47,.38,.43],occR=()=>OCCR[scene]||(scene>=11?OCC_R11:OCC_R1);
 const OM={g:null,art:{}};
 function omStart(){const fg=document.getElementById('fgSvg');if(!fg)return null;let g=document.getElementById('occM');
  if(!g){g=document.createElementNS(NS,'g');g.id='occM';g.setAttribute('visibility','hidden');g.setAttribute('pointer-events','none');
@@ -279,14 +283,18 @@ function omOcc(sp){if(sp._om&&(!sp._om.sh.length||sp._om.sh[0].el.isConnected))r
  const sh=omShapes(root,g);if(!sh.length)return sp._om={sh,ok:false};
  return sp._om={sh,ok:true,x0:Math.min(...sh.map(q=>q.bx0)),x1:Math.max(...sh.map(q=>q.bx1)),y0:Math.min(...sh.map(q=>q.by0)),y1:Math.max(...sh.map(q=>q.by1)),c:new Map()}}
 function omExp(O,pts,sc,cx,cy){let v=0;const sx=O.fl?-sc:sc;for(const [px,py] of pts){const x=Math.round(cx+px*sx),y=Math.round(cy+py*sc),k=x*8192+y;let h=O.c.get(k);if(h===undefined){h=omInside(O.sh,x,y);O.c.set(k,h)}if(!h)v++}return v/pts.length}
+const omRot=(pts,rot,fl)=>{if(!rot)return pts;const a=(fl?-rot:rot)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return pts.map(([x,y])=>[x*c-y*s,x*s+y*c])};
+/* 扣掉遮擋物和站在它前面的東西（sp._front.near，omCovered 先量好）之後，物件看得到幾成 */
+function omSeen(t,sp,c,sc,fl,rot){const O=sp._om,near=sp._front?sp._front.near:[],pts=omRot(omArt(t),rot,fl),sx=fl?-sc:sc;let v=0;
+ for(const [px,py] of pts){const x=c.x+px*sx,y=c.y+py*sc;if(omInside(O.sh,x,y))continue;const k=Math.round(x/4)*4096+Math.round(y/4);if(!near.some(o=>o._cells.has(k)))v++}return v/pts.length}
 /* 在遮擋物 sp 的 side 邊找露出約 want 的位置；回傳 {x,y,e} 或 null */
-function omFind(t,sp,side,sc,want,fl){const O=omOcc(sp);if(!O||!O.ok)return null;O.fl=fl;const pts=omArt(t),R=22*sc;
+function omFind(t,sp,side,sc,want,fl,rot){const O=omOcc(sp);if(!O||!O.ok)return null;O.fl=fl;const pts=omRot(omArt(t),rot,fl),R=22*sc,[lo,hi]=occR();
  const H_=O.y1-O.y0,cx0=(O.x0+O.x1)/2;
  for(const fy of shuffle([.42,.55,.68,.32])){
   const cy=Math.min(O.y0+H_*fy,sp.y-R*.55);if(cy<O.y0+R*.2)continue;
   let a=cx0,b=side>0?O.x1+R*1.3:O.x0-R*1.3;if(omExp(O,pts,sc,b,cy)<want)continue;if(omExp(O,pts,sc,a,cy)>want)continue;
   for(let k=0;k<11;k++){const m=(a+b)/2;if(omExp(O,pts,sc,m,cy)<want)a=m;else b=m}
-  const x=(a+b)/2,e=omExp(O,pts,sc,x,cy);if(e>=OCC_LO&&e<=OCC_HI)return {x,y:cy,e}}
+  const x=(a+b)/2,e=omExp(O,pts,sc,x,cy);if(e>=lo&&e<=hi)return {x,y:cy,e}}
  return null}
 /* 2026-12-08i 使用者：草叢長在樹上、竹子上。露一角的遮擋物複本畫在最上層，frontBlocked 只看佔位大小，竹葉、樹冠超出佔位就漏掉。
    改量實際形狀（全部關卡；12-08j 起前面的東西包含外圍裝飾）：前面（腳底更低）的東西如果蓋到遮擋物或物件，就不用這個遮擋物。 */
@@ -316,7 +324,7 @@ function placeItems(){
   const cIdx=new Set(shuffle([...Array(NP).keys()]).slice(0,nC));let alt=Math.random()<.5?1:0;
   for(let i=0;i<NP;i++){
    let p=null,mode='old',sc=rnd(.72,.87),fl=Math.random()<.5;const flp=fl&&t.id!=='letter'&&!t.nofl;
-   if(cIdx.has(i)){const rr=t.r*.84,want=rnd(.4,.52);
+   if(cIdx.has(i)){const rr=t.r*.84,wr=occR(),want=rnd(wr[2],wr[3]),far=scene>=11||!!OCCR[scene],rot0=far?rnd(-Math.min(t.rot,8),Math.min(t.rot,8)):0;
     const inR=(s,k)=>{const g=REG[k];return g&&s.x>g.x&&s.x<g.x+g.w&&s.y>g.y&&s.y<g.y+g.h};
     const base=t._omB||[];
     const mine=regs[i%regs.length];
@@ -324,11 +332,11 @@ function placeItems(){
      let cands=base.filter(s=>pass===0?!occSide.has(s):occSide.get(s)&&occSide.get(s)!=='both');
      cands=cands.filter(s=>!(s._front&&s._front.self)).sort((a,b)=>(inR(b,mine)?1:0)-(inR(a,mine)?1:0)||((b._omw&&b._omw.isConnected?1:0)-(a._omw&&a._omw.isConnected?1:0)));
      for(let ci=0;ci<cands.length&&ci<48;ci++){const sp=cands[ci];if(ci%10===0)omPrep(cands.slice(ci,ci+10));const sides=pass===0?shuffle([-1,1]):[-occSide.get(sp)];
-      for(const side of sides){const c=omFind(t,sp,side,sc,want,flp);if(!c||isWater(c.x,c.y)||nearDecoy(c,46))continue;
-       if(edgeHid(c.x,c.y)||omCovered(sp,c))continue;
+      for(const side of sides){const c=omFind(t,sp,side,sc,want,flp,rot0);if(!c||isWater(c.x,c.y)||nearDecoy(c,46))continue;
+       if(edgeHid(c.x,c.y)||omCovered(sp,c)||(far&&omSeen(t,sp,c,sc,flp,rot0)<wr[0]-.02))continue;
        if(items.some(o=>Math.hypot(o.x-c.x,o.y-c.y)<(o.occ===sp?36:60)))continue;
        {const O=sp._om;if(items.some(o=>o.occ!==sp&&o.x>O.x0-18&&o.x<O.x1+18&&o.y>O.y0-18&&o.y<O.y1+18))continue} /* 這個遮擋物的複本畫在前面物件的上面，不能蓋到別的物件 */
-       p={x:c.x,y:c.y,occ:sp};mode='corner';usedOcc.add(sp);occSide.set(sp,pass===0?side:'both');break}
+       p={x:c.x,y:c.y,occ:sp,rot:far?rot0:null};mode='corner';usedOcc.add(sp);occSide.set(sp,pass===0?side:'both');break}
       if(p)break}}}
    const how=hasSpot&&t.id!=='fish'?(OCCX[scene]!=null?(p||alt++%2===0?'spot':'blend'):Math.random()<.5?'spot':'blend'):'old';
    if(p){}
@@ -342,7 +350,7 @@ function placeItems(){
     p=c;
    }
    if(!p)p=sampleIn(regs[0],t)||{x:500,y:1500};
-   items.push({t,x:p.x,y:p.y,float:!!p.float,occ:p.occ||null,r:t.r,rot:mode==='corner'?rnd(-Math.min(t.rot,8),Math.min(t.rot,8)):rnd(-t.rot,t.rot),sc,fl,found:false,how:mode});
+   items.push({t,x:p.x,y:p.y,float:!!p.float,occ:p.occ||null,r:t.r,rot:p.rot!=null?p.rot:mode==='corner'?rnd(-Math.min(t.rot,8),Math.min(t.rot,8)):rnd(-t.rot,t.rot),sc,fl,found:false,how:mode});
   }
  }
  if(om){om.innerHTML='';OM.sprites=null} /* 量完就清掉，手機上不留一堆看不見的圖形 */
@@ -1457,7 +1465,7 @@ if(!TL){try{const v=+String(localStorage.getItem('townhunt-lastlv')||'').replace
 window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuffle,limb,shade,wob,OL,SNOW,SKIN,HAIR,SHIRT,PANTS,HATS,kid,chibi,act,wrapAn,heart,bubble,noteM,peekHead,faceHead,headOnly,
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
- ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
+ ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,OCCR,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
  itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,pick:(x,y)=>{const i=pickSprite(x,y);return i===null?null:sprites[i]},sprites:()=>sprites,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 2026-12-10 使用者：流水帳的「模式」都是「一般」。原因之一：委託模式中關掉遊戲、再打開時，公會程式（guild.js）比第一局晚載入，
