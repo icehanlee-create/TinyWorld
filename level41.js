@@ -78,6 +78,53 @@ if(!H.HATS39){const P_=fn=>HATS.push(fn)-1;H.HATS39={tW:TV('#f4efe4'),tS:TV('#e8
  fez:P_(fezH('#c8302a')),pri:P_(royalH('#f2f0e8','#f4f0fa','#c8a0d8','#c8a0d8')),onion:P_(onionH('#2a1e40','#c8302a')),cap:P_(capH('#f4efe4')),
  hood0:P_(hoodH('#a03a4a')),hood1:P_(hoodH('#6a4a8a')),hood2:P_(hoodH('#2a6a7a')),shawl0:P_(shawlH('#e0b44a')),shawl1:P_(shawlH('#c86a3a'))}}
 const H9=H.HATS39;
+/* ---- 公主的頭紗（2026-12-25 使用者：不戴王冠；正面也要看得出紗蓋住整個背後）----
+   VEIL.hat({k:'chain' 額鍊｜'pearl' 珍珠髮帶｜'flower' 花冠,face:遮嘴面紗,fly:往後飄})＝帽子函式；VEIL.back(方向)＝身體後面那片紗，畫人之前先畫。第 39、41、42 關和秘境 104 共用，誰先載入就用誰的。 */
+if(!H.VEIL)H.VEIL={back:v=>{if(v!=='front'&&v!=='fq')return '';const q=v==='fq'?-1.5:0;   /* 正面、正斜：從頭頂垂下來、蓋住整個背後的那片紗（畫在身體後面） */
+ return `<path d="M${-21+q},-46 Q${-28.5+q},-18 ${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1 Q${28.5+q},-18 ${21+q},-46Z" fill="#cdbff0" stroke="#8a78b8" stroke-width="1.8"/><path d="M${-19+q},-20 Q${-19.5+q},-8 ${-17+q},1.4 M${-11+q},-16 L${-9+q},3 M${q},-10 V3.4 M${11+q},-16 L${9+q},3 M${19+q},-20 Q${19.5+q},-8 ${17+q},1.4" fill="none" stroke="#a892dc" stroke-width="1.4"/><path d="M${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1" fill="none" stroke="#b8862a" stroke-width="3"/><path d="M${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1" fill="none" stroke="#f2c14e" stroke-width="1.7"/>`},hat:(o={})=>v=>{const c=o.c||'#e6dcfa',d=o.d||'#b9a6e4',go='#f2c14e',goD='#b8862a',bk=v==='back'||v==='bq',op=o.k==='hood'?.97:.66,LN=o.k==='hood'?'#2b2420':'#8a78b8';let s='';
+ const veil=(p,extra='')=>`<path d="${p}" fill="${c}" fill-opacity="${op}" stroke="${LN}" stroke-width="1.7"/>${extra}`;
+ const trim=p=>`<path d="${p}" fill="none" stroke="${goD}" stroke-width="${o.k==='hood'?2.8:2}"/><path d="${p}" fill="none" stroke="${go}" stroke-width="${o.k==='hood'?1.6:1.2}"/>`;
+ const fold=p=>`<path d="${p}" fill="none" stroke="${d}" stroke-width="1.1"/>`;
+ const drop=(x,y,q=1)=>`<g transform="translate(${x},${y}) scale(${q},1)"><circle r="2" fill="${go}" stroke-width="1"/><path d="M0,1.6 Q3.4,5.4 0,8 Q-3.4,5.4 0,1.6Z" fill="#4a90e0" stroke-width="1.1"/><circle cx="-.7" cy="5" r=".7" fill="#fff" stroke="none"/></g>`;
+ const fl=(x,y,q,a)=>`<g transform="translate(${x},${y}) scale(${q})">${[0,1,2,3,4].map(i=>`<circle cx="${(Math.cos(i*1.257-1.57)*2.5).toFixed(1)}" cy="${(Math.sin(i*1.257-1.57)*2.5).toFixed(1)}" r="2.1" fill="${a}" stroke-width=".9"/>`).join('')}<circle r="1.5" fill="${go}" stroke-width=".7"/></g>`;
+ if(v==='front'||v==='fq'){const q=v==='fq'?2:0,L=-15.5,R=15.5-(q?1:0);
+  const IN=o.k==='hood'?[`M${-10+q},-12 Q${-13.6+q*1.2},-27 ${-11+q},-37 Q${-7+q},-46.4 ${q},-46.8 Q${7+q},-46.4 ${11+q},-37 Q${13.6+q*.4},-27 ${10+q},-12`,`${10+q},-12 Q${13.6+q*.4},-27 ${11+q},-37 Q${7+q},-46.4 ${q},-46.8 Q${-7+q},-46.4 ${-11+q},-37 Q${-13.6+q*1.2},-27 ${-10+q},-12`]:[`M${-12.4+q*.6},-12.6 Q${-15+q*.5},-27 ${-13+q},-38.6 Q${-9+q},-48.4 ${q},-49 Q${9+q*.6},-48.4 ${13.2+q*.5},-38.6 Q${15.2},-27 ${12.6+q*.3},-12.6`,`${12.6+q*.3},-12.6 Q15.2,-27 ${13.2+q*.5},-38.6 Q${9+q*.6},-48.4 ${q},-49 Q${-9+q},-48.4 ${-13+q},-38.6 Q${-15+q*.5},-27 ${-12.4+q*.6},-12.6`];
+  s+=veil(`M-17.4,-10 Q-20.4,-28 -15.8,-42 Q-11,-53 0,-53 Q11,-53 15.8,-42 Q20.4,-28 17.4,-10 Q15,-8.4 ${IN[1]} Q-15,-8.4 -17.4,-10Z`,fold(`M-16.6,-34 Q-17.6,-22 -15.4,-11.4 M16.6,-34 Q17.6,-22 15.4,-11.4`)+trim(IN[0]));
+  if(o.k==='chain')s+=`<path d="M${-10.4+q},-43 Q${q},-41.4 ${10.4+q},-43" fill="none" stroke="${goD}" stroke-width="2.6"/><path d="M${-10.4+q},-43 Q${q},-41.4 ${10.4+q},-43" fill="none" stroke="${go}" stroke-width="1.4"/>`+drop(q,-43.4,.8);
+  if(o.k==='pearl')s+=[-3,-2,-1,0,1,2,3].map(i=>`<circle cx="${q+i*3.7}" cy="${(-48.8+i*i*.66).toFixed(1)}" r="${i?2:2.8}" fill="${i?'#fffaf0':'#4a90e0'}" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-10.6,-43.4,.95,'#fff6fb'],[-6.6,-47.4,1.1,'#f4a8c8'],[-1,-49.4,1.25,'#fff6fb'],[5,-48.2,1.1,'#f4a8c8'],[10,-44.4,.95,'#fff6fb']].map(a=>fl(a[0]+q,a[1],a[2],a[3])).join('');
+  if(o.k==='hood')s+=drop(q,-43.6);
+  if(o.face)s+=`<path d="M${-11.6+q},-31 Q${q},-29 ${11.6+q},-31 L${11+q},-23 Q${q},-15 ${-11+q},-23Z" fill="#f4f0fa" fill-opacity=".55" stroke-opacity=".4" stroke-width="1.2"/>`}
+ else if(v==='side'){const F=o.fly;
+  s+=veil(F?'M4.6,-49.2 Q-1,-53.4 -8,-51 Q-17,-47.6 -19,-38 Q-24,-34 -33,-36 Q-29,-29 -36,-25 Q-28,-23 -31,-15 Q-20,-17 -14,-9.6 Q-7,-13 -5.4,-22 Q-5.6,-33 -2.6,-39.6 Q0,-45.6 4.6,-49.2Z':'M4.6,-49.2 Q-1,-53.4 -8,-51 Q-17,-47 -17.6,-34 Q-17,-20 -20,-8 Q-13,-4.6 -5,-7.6 Q-3.4,-20 -5.2,-28 Q-4.6,-35.6 -2.6,-39.6 Q0,-45.6 4.6,-49.2Z',
+   fold(F?'M-6,-48 Q-14,-42 -16,-34 Q-22,-29 -31,-31 M-7,-38 Q-11,-28 -28,-19.6 M-7,-28 Q-9,-20 -16,-13':'M-6,-48 Q-13.6,-42 -13.6,-32 Q-13,-20 -16,-8 M-7,-38 Q-10,-28 -9.4,-7.6')+(1?trim(F?'M-14,-9.6 Q-7,-13 -5.4,-22 Q-5.6,-33 -2.6,-39.6 Q0,-45.6 4.6,-49.2':'M-5,-7.6 Q-3.4,-20 -5.2,-28 Q-4.6,-35.6 -2.6,-39.6 Q0,-45.6 4.6,-49.2'):''));
+  if(o.k==='chain')s+=`<path d="M-1,-44 Q7,-41.4 12.4,-43" fill="none" stroke="${goD}" stroke-width="2.6"/><path d="M-1,-44 Q7,-41.4 12.4,-43" fill="none" stroke="${go}" stroke-width="1.4"/>`+drop(12.2,-43.2,.6);
+  if(o.k==='pearl')s+=[[9.6,-46.6,2.6,'#4a90e0'],[6.6,-48.8,2,'#fffaf0'],[2.6,-50.6,2,'#fffaf0'],[-1.6,-51.4,2,'#fffaf0'],[-5.8,-51,2,'#fffaf0']].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${a[3]}" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-7,-49,.95,'#fff6fb'],[-1.6,-50.4,1.1,'#f4a8c8'],[4.4,-48.8,1.2,'#fff6fb'],[9.4,-45.2,1,'#f4a8c8']].map(a=>fl(...a)).join('');
+  if(o.k==='hood')s+=drop(9.6,-45,.7);
+  if(o.face)s+=`<path d="M4,-31 Q10,-31 14.5,-30 L15,-25 Q12,-18 6,-18 Q3,-22 4,-31Z" fill="#f4f0fa" fill-opacity=".55" stroke-opacity=".4" stroke-width="1.2"/>`}
+ else{const F=o.fly&&v==='bq',P=F?'M-13,-8 Q-24,-7 -30,-14 Q-24,-18 -27,-25 Q-18,-28 -16,-40 Q-10,-52.5 0,-52.5 Q11,-52 15,-41 Q18,-28 14,-10 Q4,-4 -13,-8Z':'M-15.6,-10 Q-19.6,-28 -15.5,-42 Q-11,-52.5 0,-52.5 Q11,-52.5 15.5,-42 Q19.6,-28 15.6,-10 Q0,-6 -15.6,-10Z';
+  s+=veil(P,fold('M-9,-46 Q-13,-28 -10,-11 M0,-48 Q-1.6,-26 0,-10 M9,-46 Q13,-28 10,-11')+trim(F?'M-30,-14 Q-24,-7 -13,-8 Q4,-4 14,-10':'M-15.6,-10 Q0,-6 15.6,-10'));
+  if(o.k==='pearl')s+=[-2,-1,0,1,2].map(i=>`<circle cx="${i*4.6}" cy="${(-50+i*i*.9).toFixed(1)}" r="2" fill="#fffaf0" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-9,-46,.95,'#fff6fb'],[-3.4,-49.4,1.1,'#f4a8c8'],[3.4,-49.4,1.1,'#fff6fb'],[9,-46,.95,'#f4a8c8']].map(a=>fl(...a)).join('')}
+ return s}};
+/* 使用者 12-25 請 Claude 照劇情評估：提親的日子戴花冠；婚事還沒談定、站在國王旁邊，戴透明面紗，「偷偷笑」才有味道 */
+if(H9.pFlower==null)H9.pFlower=HATS.push(H.VEIL.hat({k:'flower',face:1}))-1;
+/* 2026-12-25 使用者給參考圖：阿拉丁提親戴白色羽毛寶石頭巾（布捲一圈、藍寶石金邊別針、直立的大羽毛） */
+const FT41=(o={})=>v=>{const c='#fbf7ee',d='#ddd6cc',ln='#b9b0a8',OL='#2b2420',G={pearl:['#dfe6ee','#f4f8ff','#c8d4e8'],blue:['#e9b83a','#4a90e0','#2a62b0'],ruby:['#e9b83a','#e0404a','#a02838']}[o.gem||'blue'],bk=v==='bq'||v==='back';
+ /* 羽毛：根部在 (x,y)，往上長，lean＝往後倒的角度 */
+ const fea=(x,y,rot,s=1)=>`<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><path d="M0,2 Q-3,-3 -6.5,-6 L-4.6,-7.4 Q-8.6,-12 -8.2,-17 L-6,-16.4 Q-8,-25 -3,-32 Q0,-37 4.6,-38.5 Q8,-32 7.4,-25 L5.6,-24 Q8.4,-19 7,-13 L5,-13.4 Q6.4,-7 3,-3 Q1.4,-1 0,2Z" fill="${c}" stroke-width="1.8"/><path d="M4.6,-38 Q8,-32 7.4,-25 L5.6,-24 Q8.4,-19 7,-13 L5,-13.4 Q6.4,-7 3,-3 Q1.4,-1 0,2 Q3,-16 4.6,-38Z" fill="${d}" stroke="none"/><path d="M0,1 Q1.6,-18 3.6,-34 M.6,-8 l-5,-4 M1.2,-15 l-6,-4.6 M2,-22 l-5.4,-4.6 M1,-10 l4,-4 M1.8,-18 l4,-4 M2.6,-26 l3.4,-3.6" fill="none" stroke="${ln}" stroke-width="1"/></g>`;
+ const gem=(x,y,sx=1)=>`<g transform="translate(${x},${y}) scale(${sx},1)">${[...Array(9)].map((_,i)=>{const a=i*Math.PI*2/9;return `<circle cx="${(Math.cos(a)*4.6).toFixed(1)}" cy="${(Math.sin(a)*4.6).toFixed(1)}" r="1.5" fill="${G[0]}" stroke-width=".8"/>`}).join('')}<circle r="3.7" fill="${G[1]}" stroke-width="1.2"/><path d="M-2,2.4 A3.2,3.2 0 0 0 3,-.6 L0,0Z" fill="${G[2]}" stroke="none"/><circle cx="-1.2" cy="-1.3" r="1" fill="#fff" stroke="none"/></g>`;
+ const R=o.sweep?1:0,cap=`<path d="M-11.5,-49 Q-11,-60 0,-61 Q11,-60 11.5,-49Z" fill="${d}"/>`;
+ const F='M-15.6,-45 Q-18.4,-54.5 -8,-56.5 Q0,-58 8,-56.5 Q18.4,-54.5 15.6,-45 Q14,-39.6 6,-41 Q0,-42 -6,-41 Q-14,-39.6 -15.6,-45Z';
+ const S='M-15.4,-42.6 Q-18.6,-53 -8,-56.4 Q3,-59 11,-55.6 Q18,-51.6 15,-44.4 Q12.6,-40 5,-41.2 Q-3,-41.6 -8.6,-38.8 Q-14.4,-37.4 -15.4,-42.6Z';
+ let s='';
+ if(v==='front'){s=(R?fea(2,-50,24,.95):fea(0,-49,0))+cap.replace('/>',' style="display:none"/>');s=cap+s+`<path d="${F}" fill="${c}"/><path d="M-15.6,-45 Q-14,-39.6 -6,-41 Q0,-42 6,-41 Q14,-39.6 15.6,-45 Q9,-42.6 0,-44.6 Q-9,-42.6 -15.6,-45Z" fill="${d}" stroke="none"/><path d="M-4,-47 Q-10,-51 -15,-50 M-4,-49.6 Q-8,-54 -12,-54 M-4,-45 Q-9,-46.6 -14,-44 M4,-47 Q10,-51 15,-50 M4,-49.6 Q8,-54 12,-54 M4,-45 Q9,-46.6 14,-44" fill="none" stroke="${ln}" stroke-width="1.2"/><path d="${F}" fill="none"/>`+gem(0,-47.5)}
+ else if(v==='fq'){s=cap+(R?fea(4,-50,-26,.95):fea(5,-49,-4))+`<path d="${F}" fill="${c}"/><path d="M-15.6,-45 Q-14,-39.6 -6,-41 Q0,-42 6,-41 Q14,-39.6 15.6,-45 Q9,-42.6 0,-44.6 Q-9,-42.6 -15.6,-45Z" fill="${d}" stroke="none"/><path d="M1,-47 Q-7,-51.6 -15,-50 M1,-50 Q-5,-55 -11,-55 M1,-45 Q-7,-47 -14.4,-43.6 M9,-47 Q13,-50 16,-49.4 M9,-50 Q12,-53.6 14,-53" fill="none" stroke="${ln}" stroke-width="1.2"/><path d="${F}" fill="none"/>`+gem(5.4,-47.5,.9)}
+ else if(v==='side'){s=cap+(R?fea(8,-51,-44,.98):fea(10,-50,-12))+`<path d="${S}" fill="${c}"/><path d="M-15.4,-42.6 Q-14.4,-37.4 -8.6,-38.8 Q-3,-41.6 5,-41.2 Q12.6,-40 15,-44.4 Q6,-43 -2,-44.6 Q-9,-41.6 -15.4,-42.6Z" fill="${d}" stroke="none"/><path d="M8,-48 Q-3,-52.6 -14.6,-49 M8,-51 Q-1,-56 -10,-55 M8,-46 Q-4,-48.6 -14.6,-44" fill="none" stroke="${ln}" stroke-width="1.2"/><path d="${S}" fill="none"/>`+gem(12.2,-48,.55)}
+ else{const x=v==='bq'?6:0;s=(R?fea(x-1,-51,v==='bq'?-24:20,.95):fea(x,-51,v==='bq'?4:0))+cap+`<path d="${F}" fill="${c}"/><path d="M-15.6,-45 Q-14,-39.6 -6,-41 Q0,-42 6,-41 Q14,-39.6 15.6,-45 Q9,-42.6 0,-44.6 Q-9,-42.6 -15.6,-45Z" fill="${d}" stroke="none"/><path d="M-14,-48 Q0,-53.6 14,-47 M-12,-53 Q2,-56.6 13,-51.6 M-13,-44.4 Q0,-48.6 14,-44" fill="none" stroke="${ln}" stroke-width="1.2"/><path d="${F}" fill="none"/>`}
+ return s};
+if(H9.al41==null)H9.al41=HATS.push(FT41({gem:'blue'}))-1;
 /* 國王的金洋蔥頭巾（使用者 12-20 選 2A） */
 const crownT=(c,b,j)=>v=>`<path d="M-15,-42 Q-18,-62 0,-66 Q18,-62 15,-42 Q0,-38 -15,-42Z" fill="${c}"/><path d="M-15,-46 Q0,-41 15,-46 M-13,-54 Q0,-49 13,-54" fill="none" stroke="${b}" stroke-width="2.6"/>`+(v==='bq'||v==='back'?'':`<circle cx="${v==='side'?6:v==='fq'?3:0}" cy="-50" r="3.4" fill="${j}"/><path d="M${v==='side'?6:v==='fq'?3:0},-54 q-2,-12 4,-18" stroke="#f4efe4" stroke-width="3" fill="none"/>`);
 if(!H.HATS41){H.HATS41={king:HATS.push(crownT('#f2cf4a','#c4932a','#e0304a'))-1}}
@@ -110,8 +157,10 @@ const cloth=c=>`<g><path d="M-10,-4 Q0,-10 10,-4 L8,10 Q0,6 -8,10Z" fill="${c}" 
 const broom=`<path d="M0,6 V-16" stroke="#8a5a3a" stroke-width="2"/><path d="M-5,6 l5,-8 l5,8z" fill="#e8c86a" stroke-width="1"/>`;
 /* 故事、王室角色（使用者 12-20 定案：阿拉丁 4B 提親新衣、國王 2A、公主沿用 39、僕人長 5B、推車小精靈 6B、僕人 7A） */
 const vestG=v=>v==='side'?`<path d="M-1,-15 H6 L6,-4 H-1Z" fill="#e9b83a"/>`:v==='bq'||v==='back'?`<path d="M-8,-15 H8 L8,-4 H-8Z" fill="#e9b83a"/>`:`<path d="M-8,-15 L-2,-15 L-1,-4 L-8,-4Z M8,-15 L2,-15 L1,-4 L8,-4Z" fill="#e9b83a"/>`;
-const aladO={top:'long',bottom:'pants',skin:'#c98d5e',hair:'#2b1b12',hs:0,shirt:'#f4efe4',pants:'#f4efe4',hat:H9.tW,plain:true};
-const priO={top:'long',bottom:'pants',skin:'#d9a578',hair:'#1b1b2b',hs:2,shirt:'#2c3a6a',pants:'#2c3a6a',hat:H9.pri,plain:true};
+const aladO={top:'long',bottom:'pants',skin:'#c98d5e',hair:'#2b1b12',hs:0,shirt:'#f4efe4',pants:'#f4efe4',hat:H9.al41,plain:true};
+const priO={top:'long',bottom:'pants',skin:'#d9a578',hair:'#1b1b2b',hs:2,shirt:'#2c3a6a',pants:'#2c3a6a',hat:H9.pFlower,plain:true};
+/* 公主：先畫背後的紗，再畫人 */
+const PRI=(x,y,dir,view,pose,o={},anim)=>{const g=H.VEIL.back(view)+H.kid({view,pose,...priO,...o});return T(x,y,1,anim?H.wrapAn(anim,g):g,dir<0)};
 const kingO={top:'long',bottom:'pants',skin:'#c98d5e',hair:'#eee',hs:0,shirt:'#c8302a',pants:'#c8302a',hat:H.HATS41.king,plain:true};
 const chiefO={top:'long',bottom:'pants',skin:'#d9a578',hair:'#3a2414',hs:0,shirt:'#4a8a5a',pants:'#e8d9b4',hat:H9.tW,plain:true};
 const servO=()=>({top:'long',bottom:'pants',skin:pk(['#b97a4e','#a8683e','#c98d5e','#8f5a36']),hair:'#1b1b2b',hs:0,shirt:'#f4efe4',pants:'#f4efe4',hat:H9.tW,plain:true});
@@ -224,7 +273,7 @@ function structures(){
  const g=big(A(WINGW[0],WINGW[1]+6,WINGW[2],420,'genie41',genieSvg(),{mark:false,say:GENIESAY[0]}));if(g){g.genie=1;g.w=WINGW[2]+30}
  /* 老王宮的陽台：國王和公主一早推開窗嚇一跳（欄杆畫在人前面） */
  const rail=`<path d="M-72,-2 H72 V-24 H-72Z" fill="none"/><path d="M-72,-24 H72" stroke="${OL}" stroke-width="5"/><path d="M-72,-24 H72" stroke="#f2e2c0" stroke-width="3"/>`+[...Array(13)].map((_,i)=>`<path d="M${-66+i*11},-2 V-22" stroke="${OL}" stroke-width="4"/><path d="M${-66+i*11},-2 V-22" stroke="#f2e2c0" stroke-width="2.2"/>`).join('');
- A(BALC[0],BALC[1],150,90,'balc41',`<g transform="translate(0,-6)">${PP(-26,0,1,'fq','up',kingO,{mood:3,extra:beard('#f4f4f4','fq',12,16)},'nod')}${PP(26,0,-1,'fq','reach',priO,{mood:2},'nod')}</g>${rail}`,
+ A(BALC[0],BALC[1],150,90,'balc41',`<g transform="translate(0,-6)">${PP(-26,0,1,'fq','up',kingO,{mood:3,extra:beard('#f4f4f4','fq',12,16)},'nod')}${PRI(26,0,-1,'fq','reach',{mood:2},'nod')}</g>${rail}`,
   {mark:false,say:pk(['國王：「我、我昨天晚上睡覺前，對面明明還是一片空地啊！」','公主：（小聲）「⋯⋯是夜市那個男孩子嗎？」','國王：「快！把我的望遠鏡拿來！」'])});
  [[110,1166,1],[188,1166,-1]].forEach(([x,y,d])=>A(x,y,30,66,'guard41',PP(0,0,d,'fq','hold',guardO(),{mood:0,extra:vest('#c8302a','fq')+spear('fq')}),{say:pk(['老王宮的衛兵：「我站了一整晚的崗，什麼都沒看到⋯⋯真的！」','老王宮的衛兵：（揉眼睛）宮殿還在。不是作夢。'])}));
  /* 宮殿工地：鷹架上的小精靈、吊金頂、擦大金頂 */
@@ -345,7 +394,9 @@ H.BLEND[N]={trw41:[urnB,plnB,brkB],gbr41:[stallB,plnB,domB],plm41:[urnB,mrbB,sup
 H.NGHOOKS.push(sc_=>{if(sc_!==N)return;setTimeout(()=>{try{const its=H.items();H.sprites.forEach(sp=>{if(!sp.hand||!/^h_/.test(sp.kind))return;const el=document.querySelector(`#bg [data-n="${sp.n}"] .hd41`);if(el)el.setAttribute('opacity',its.some(i=>!i.found&&Math.hypot(i.x-sp.x-sp.hand[0],i.y-sp.y-sp.hand[1])<8)?0:1)})}catch(e){console.error(e)}},120)});
 
 /* ================= 6. 小故事「第四十盤聘禮」（準備聘禮） ================= */
-const giver=()=>PP(0,0,1,'fq','stand',aladO,{mood:3,extra:vestG('fq')},'nod');
+/* 12-25 羽毛頭巾比較高：頭上的驚嘆號往上移，不要蓋住羽毛 */
+const giver=()=>PP(0,0,1,'fq','stand',aladO,{mood:3,extra:vestG('fq')},'nod')+'<g class="al41"></g>';
+if(!document.getElementById('css41al')){const st=document.createElement('style');st.id='css41al';st.textContent='.al41+.sq{transform:translate(0,-32px)}';document.head.appendChild(st)}
 const target=()=>PP(0,0,-1,'side','hold',chiefO,{mood:1,extra:stache('side')+at('side',BTRAY,4,14)+sweat},'nod');
 const helper=()=>`<g>${CART}<g transform="translate(36,0)">${SPN.G(1)}</g></g>`;
 const chiefCart=()=>`<g transform="scale(-1,1)">${CART.replace('<g>','<g transform="translate(-10,0)">')}<g transform="translate(-18,-22) scale(.9)">${BTRAY}</g>${PP(26,0,-1,'side','hold',chiefO,{mood:3,extra:stache('side')})}</g>`;
@@ -355,7 +406,7 @@ STORIES[N]={title:'第四十盤聘禮',who:'阿拉丁',
  need:'僕人長哈山：嘿——咻！不行，燈神送的那顆寶石太重了，我連一步都抬不動！\n要是有台推車就好了⋯⋯花園西邊好像有個推小拖車的綠色小精靈。',
  got:'推車小精靈：我的推車連金頂都載過，一盤寶石算什麼！咕嚕咕嚕～\n推車借你們，用完記得推回來喔！',
  ok:'僕人長哈山：放上推車，輕鬆多了！走，回去排隊！',
- reunion:{prints:'shoe',gap:58,after:chiefCart,say:'阿拉丁：四十盤到齊！國王陛下，我來提親了！⋯⋯啊，差點忘了，先跟你說聲謝謝！'}};
+ reunion:{prints:'shoe',gap:58,after:chiefCart,card:()=>`<g transform="translate(80,214) scale(1.9)">${giver()}</g><g transform="translate(196,214) scale(-1.85,1.85)">${chiefCart()}</g>`,say:'阿拉丁：四十盤到齊！國王陛下，我來提親了！⋯⋯啊，差點忘了，先跟你說聲謝謝！'}};
 
 /* ================= 7. 地圖（不畫在冒險地圖上，只有卡片）、過場：飛出寶窟 → 擦油燈 → 燈神 → 一夜宮殿 ================= */
 HERE[N]=[-38,362];
@@ -391,7 +442,7 @@ RIDES.night41={text:'飛出寶窟、回到家，擦一擦舊油燈⋯⋯',every:
 </svg>`}};
 /* 過關後的小卡：國王答應了提親（第一次過關才跳） */
 const winCard=()=>{try{if(document.getElementById('wed41'))return;const d=document.createElement('div');d.id='wed41';d.className='overlay';
- d.innerHTML=`<div class="pcard" style="padding:18px 16px 16px;text-align:center;max-width:320px"><svg width="240" height="130" viewBox="-120 -110 240 130"><rect x="-120" y="-110" width="240" height="130" fill="#f9d9b8"/><path d="M-120,0 H120 V20 H-120Z" fill="#eadfc8"/><path d="M-10,20 V0 H10 V20Z" fill="#b8343a"/><g stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"><g transform="translate(-70,10) scale(1.25)">${act(0,0,1,{view:'fq',pose:'stand',...aladO,mood:3,extra:vestG('fq')})}</g><g transform="translate(0,10) scale(1.25)">${act(0,0,-1,{view:'fq',pose:'up',...kingO,mood:3,extra:beard('#f4f4f4','fq',12,16)})}</g><g transform="translate(70,10) scale(1.25)">${act(0,0,-1,{view:'fq',pose:'stand',...priO,mood:3})}</g></g></svg>
+ d.innerHTML=`<div class="pcard" style="padding:18px 16px 16px;text-align:center;max-width:320px"><svg width="240" height="156" viewBox="-120 -136 240 156"><rect x="-120" y="-136" width="240" height="156" fill="#f9d9b8"/><path d="M-120,0 H120 V20 H-120Z" fill="#eadfc8"/><path d="M-10,20 V0 H10 V20Z" fill="#b8343a"/><g stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"><g transform="translate(-70,10) scale(1.25)">${act(0,0,1,{view:'fq',pose:'stand',...aladO,mood:3,extra:vestG('fq')})}</g><g transform="translate(0,10) scale(1.25)">${act(0,0,-1,{view:'fq',pose:'up',...kingO,mood:3,extra:beard('#f4f4f4','fq',12,16)})}</g><g transform="translate(70,10) scale(1.25)">${PRI(0,0,-1,'fq','stand',{mood:3})}</g></g></svg>
  <b style="display:block;font-size:19px;margin:6px 0 4px">國王點頭了</b><p style="margin:0 0 12px;font-size:15px;line-height:1.6">「一夜之間蓋好的宮殿、整整四十盤寶石⋯⋯<br><b>好！我答應這門親事！</b>」<br><span style="color:#7a6a8a">（公主偷偷笑了：「果然是夜市那個男孩子。」）</span></p><button class="pbtn" id="wed41ok">好</button></div>`;
  document.body.appendChild(d);d.querySelector('#wed41ok').onclick=()=>d.remove()}catch(e){console.error(e)}};
 H.WIN41=winCard;

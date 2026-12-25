@@ -82,6 +82,38 @@ if(!H.HATS39){const P_=fn=>HATS.push(fn)-1;H.HATS39={tW:TV('#f4efe4'),tS:TV('#e8
  fez:P_(fezH('#c8302a')),pri:P_(royalH('#f2f0e8','#f4f0fa','#c8a0d8','#c8a0d8')),onion:P_(onionH('#2a1e40','#c8302a')),cap:P_(capH('#f4efe4')),
  hood0:P_(hoodH('#a03a4a')),hood1:P_(hoodH('#6a4a8a')),hood2:P_(hoodH('#2a6a7a')),shawl0:P_(shawlH('#e0b44a')),shawl1:P_(shawlH('#c86a3a'))}}
 const H9=H.HATS39;
+/* ---- 公主的頭紗（2026-12-25 使用者：不戴王冠；正面也要看得出紗蓋住整個背後）----
+   VEIL.hat({k:'chain' 額鍊｜'pearl' 珍珠髮帶｜'flower' 花冠,face:遮嘴面紗,fly:往後飄})＝帽子函式；VEIL.back(方向)＝身體後面那片紗，畫人之前先畫。第 39、41、42 關和秘境 104 共用，誰先載入就用誰的。 */
+if(!H.VEIL)H.VEIL={back:v=>{if(v!=='front'&&v!=='fq')return '';const q=v==='fq'?-1.5:0;   /* 正面、正斜：從頭頂垂下來、蓋住整個背後的那片紗（畫在身體後面） */
+ return `<path d="M${-21+q},-46 Q${-28.5+q},-18 ${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1 Q${28.5+q},-18 ${21+q},-46Z" fill="#cdbff0" stroke="#8a78b8" stroke-width="1.8"/><path d="M${-19+q},-20 Q${-19.5+q},-8 ${-17+q},1.4 M${-11+q},-16 L${-9+q},3 M${q},-10 V3.4 M${11+q},-16 L${9+q},3 M${19+q},-20 Q${19.5+q},-8 ${17+q},1.4" fill="none" stroke="#a892dc" stroke-width="1.4"/><path d="M${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1" fill="none" stroke="#b8862a" stroke-width="3"/><path d="M${-25+q},-1 Q${-12+q},4.6 ${q},4.2 Q${12+q},4.6 ${25+q},-1" fill="none" stroke="#f2c14e" stroke-width="1.7"/>`},hat:(o={})=>v=>{const c=o.c||'#e6dcfa',d=o.d||'#b9a6e4',go='#f2c14e',goD='#b8862a',bk=v==='back'||v==='bq',op=o.k==='hood'?.97:.66,LN=o.k==='hood'?'#2b2420':'#8a78b8';let s='';
+ const veil=(p,extra='')=>`<path d="${p}" fill="${c}" fill-opacity="${op}" stroke="${LN}" stroke-width="1.7"/>${extra}`;
+ const trim=p=>`<path d="${p}" fill="none" stroke="${goD}" stroke-width="${o.k==='hood'?2.8:2}"/><path d="${p}" fill="none" stroke="${go}" stroke-width="${o.k==='hood'?1.6:1.2}"/>`;
+ const fold=p=>`<path d="${p}" fill="none" stroke="${d}" stroke-width="1.1"/>`;
+ const drop=(x,y,q=1)=>`<g transform="translate(${x},${y}) scale(${q},1)"><circle r="2" fill="${go}" stroke-width="1"/><path d="M0,1.6 Q3.4,5.4 0,8 Q-3.4,5.4 0,1.6Z" fill="#4a90e0" stroke-width="1.1"/><circle cx="-.7" cy="5" r=".7" fill="#fff" stroke="none"/></g>`;
+ const fl=(x,y,q,a)=>`<g transform="translate(${x},${y}) scale(${q})">${[0,1,2,3,4].map(i=>`<circle cx="${(Math.cos(i*1.257-1.57)*2.5).toFixed(1)}" cy="${(Math.sin(i*1.257-1.57)*2.5).toFixed(1)}" r="2.1" fill="${a}" stroke-width=".9"/>`).join('')}<circle r="1.5" fill="${go}" stroke-width=".7"/></g>`;
+ if(v==='front'||v==='fq'){const q=v==='fq'?2:0,L=-15.5,R=15.5-(q?1:0);
+  const IN=o.k==='hood'?[`M${-10+q},-12 Q${-13.6+q*1.2},-27 ${-11+q},-37 Q${-7+q},-46.4 ${q},-46.8 Q${7+q},-46.4 ${11+q},-37 Q${13.6+q*.4},-27 ${10+q},-12`,`${10+q},-12 Q${13.6+q*.4},-27 ${11+q},-37 Q${7+q},-46.4 ${q},-46.8 Q${-7+q},-46.4 ${-11+q},-37 Q${-13.6+q*1.2},-27 ${-10+q},-12`]:[`M${-12.4+q*.6},-12.6 Q${-15+q*.5},-27 ${-13+q},-38.6 Q${-9+q},-48.4 ${q},-49 Q${9+q*.6},-48.4 ${13.2+q*.5},-38.6 Q${15.2},-27 ${12.6+q*.3},-12.6`,`${12.6+q*.3},-12.6 Q15.2,-27 ${13.2+q*.5},-38.6 Q${9+q*.6},-48.4 ${q},-49 Q${-9+q},-48.4 ${-13+q},-38.6 Q${-15+q*.5},-27 ${-12.4+q*.6},-12.6`];
+  s+=veil(`M-17.4,-10 Q-20.4,-28 -15.8,-42 Q-11,-53 0,-53 Q11,-53 15.8,-42 Q20.4,-28 17.4,-10 Q15,-8.4 ${IN[1]} Q-15,-8.4 -17.4,-10Z`,fold(`M-16.6,-34 Q-17.6,-22 -15.4,-11.4 M16.6,-34 Q17.6,-22 15.4,-11.4`)+trim(IN[0]));
+  if(o.k==='chain')s+=`<path d="M${-10.4+q},-43 Q${q},-41.4 ${10.4+q},-43" fill="none" stroke="${goD}" stroke-width="2.6"/><path d="M${-10.4+q},-43 Q${q},-41.4 ${10.4+q},-43" fill="none" stroke="${go}" stroke-width="1.4"/>`+drop(q,-43.4,.8);
+  if(o.k==='pearl')s+=[-3,-2,-1,0,1,2,3].map(i=>`<circle cx="${q+i*3.7}" cy="${(-48.8+i*i*.66).toFixed(1)}" r="${i?2:2.8}" fill="${i?'#fffaf0':'#4a90e0'}" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-10.6,-43.4,.95,'#fff6fb'],[-6.6,-47.4,1.1,'#f4a8c8'],[-1,-49.4,1.25,'#fff6fb'],[5,-48.2,1.1,'#f4a8c8'],[10,-44.4,.95,'#fff6fb']].map(a=>fl(a[0]+q,a[1],a[2],a[3])).join('');
+  if(o.k==='hood')s+=drop(q,-43.6);
+  if(o.face)s+=`<path d="M${-11.6+q},-31 Q${q},-29 ${11.6+q},-31 L${11+q},-23 Q${q},-15 ${-11+q},-23Z" fill="#f4f0fa" fill-opacity=".55" stroke-opacity=".4" stroke-width="1.2"/>`}
+ else if(v==='side'){const F=o.fly;
+  s+=veil(F?'M4.6,-49.2 Q-1,-53.4 -8,-51 Q-17,-47.6 -19,-38 Q-24,-34 -33,-36 Q-29,-29 -36,-25 Q-28,-23 -31,-15 Q-20,-17 -14,-9.6 Q-7,-13 -5.4,-22 Q-5.6,-33 -2.6,-39.6 Q0,-45.6 4.6,-49.2Z':'M4.6,-49.2 Q-1,-53.4 -8,-51 Q-17,-47 -17.6,-34 Q-17,-20 -20,-8 Q-13,-4.6 -5,-7.6 Q-3.4,-20 -5.2,-28 Q-4.6,-35.6 -2.6,-39.6 Q0,-45.6 4.6,-49.2Z',
+   fold(F?'M-6,-48 Q-14,-42 -16,-34 Q-22,-29 -31,-31 M-7,-38 Q-11,-28 -28,-19.6 M-7,-28 Q-9,-20 -16,-13':'M-6,-48 Q-13.6,-42 -13.6,-32 Q-13,-20 -16,-8 M-7,-38 Q-10,-28 -9.4,-7.6')+(1?trim(F?'M-14,-9.6 Q-7,-13 -5.4,-22 Q-5.6,-33 -2.6,-39.6 Q0,-45.6 4.6,-49.2':'M-5,-7.6 Q-3.4,-20 -5.2,-28 Q-4.6,-35.6 -2.6,-39.6 Q0,-45.6 4.6,-49.2'):''));
+  if(o.k==='chain')s+=`<path d="M-1,-44 Q7,-41.4 12.4,-43" fill="none" stroke="${goD}" stroke-width="2.6"/><path d="M-1,-44 Q7,-41.4 12.4,-43" fill="none" stroke="${go}" stroke-width="1.4"/>`+drop(12.2,-43.2,.6);
+  if(o.k==='pearl')s+=[[9.6,-46.6,2.6,'#4a90e0'],[6.6,-48.8,2,'#fffaf0'],[2.6,-50.6,2,'#fffaf0'],[-1.6,-51.4,2,'#fffaf0'],[-5.8,-51,2,'#fffaf0']].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${a[3]}" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-7,-49,.95,'#fff6fb'],[-1.6,-50.4,1.1,'#f4a8c8'],[4.4,-48.8,1.2,'#fff6fb'],[9.4,-45.2,1,'#f4a8c8']].map(a=>fl(...a)).join('');
+  if(o.k==='hood')s+=drop(9.6,-45,.7);
+  if(o.face)s+=`<path d="M4,-31 Q10,-31 14.5,-30 L15,-25 Q12,-18 6,-18 Q3,-22 4,-31Z" fill="#f4f0fa" fill-opacity=".55" stroke-opacity=".4" stroke-width="1.2"/>`}
+ else{const F=o.fly&&v==='bq',P=F?'M-13,-8 Q-24,-7 -30,-14 Q-24,-18 -27,-25 Q-18,-28 -16,-40 Q-10,-52.5 0,-52.5 Q11,-52 15,-41 Q18,-28 14,-10 Q4,-4 -13,-8Z':'M-15.6,-10 Q-19.6,-28 -15.5,-42 Q-11,-52.5 0,-52.5 Q11,-52.5 15.5,-42 Q19.6,-28 15.6,-10 Q0,-6 -15.6,-10Z';
+  s+=veil(P,fold('M-9,-46 Q-13,-28 -10,-11 M0,-48 Q-1.6,-26 0,-10 M9,-46 Q13,-28 10,-11')+trim(F?'M-30,-14 Q-24,-7 -13,-8 Q4,-4 14,-10':'M-15.6,-10 Q0,-6 15.6,-10'));
+  if(o.k==='pearl')s+=[-2,-1,0,1,2].map(i=>`<circle cx="${i*4.6}" cy="${(-50+i*i*.9).toFixed(1)}" r="2" fill="#fffaf0" stroke-width="1"/>`).join('');
+  if(o.k==='flower')s+=[[-9,-46,.95,'#fff6fb'],[-3.4,-49.4,1.1,'#f4a8c8'],[3.4,-49.4,1.1,'#fff6fb'],[9,-46,.95,'#f4a8c8']].map(a=>fl(...a)).join('')}
+ return s}};
+/* 使用者 12-25 請 Claude 照劇情評估：公主出巡＝平常出門戴珍珠髮帶；面紗被風吹走是這關的故事，所以不遮臉 */
+if(H9.pPearl==null)H9.pPearl=HATS.push(H.VEIL.hat({k:'pearl'}))-1;
 const ROBES=['#efe3c6','#e6d6b0','#d9c49a','#f4efe4','#cdb78e','#e0cfa6','#bfa57e','#d6c3a0'];
 const SKD=['#c98d5e','#b97a4e','#a8683e','#d9a578','#8f5a36'];
 const MEN_H=[H9.tW,H9.tW,H9.tW,H9.tS,H9.tS,-1];
@@ -110,7 +142,9 @@ const hornL=`<path d="M0,0 L20,-6" stroke="#2b2420" stroke-width="4.4"/><path d=
 /* 故事角色（使用者 12-19：阿拉丁沿用第 38 關、養鴿少年 2B 白小帽＋背心） */
 const aladO={top:'long',bottom:'pants',skin:'#c98d5e',hair:'#2b1b12',hs:0,shirt:'#f2ece0',pants:'#3a6ad0',hat:H9.fez,plain:true};
 const boyO={top:'long',bottom:'pants',skin:'#c98d5e',hair:'#2b1b12',hs:0,shirt:'#f4efe4',pants:'#6a8ac8',hat:H9.cap,plain:true};
-const priO={top:'long',bottom:'pants',skin:'#d9a578',hair:'#1b1b2b',hs:2,shirt:'#2c3a6a',pants:'#2c3a6a',hat:H9.pri,plain:true};
+const priO={top:'long',bottom:'pants',skin:'#d9a578',hair:'#1b1b2b',hs:2,shirt:'#2c3a6a',pants:'#2c3a6a',hat:H9.pPearl,plain:true};
+/* 公主：先畫背後的紗，再畫人 */
+const PRI=(x,y,dir,view,pose,o={},anim)=>{const g=H.VEIL.back(view)+H.kid({view,pose,...priO,...o});return T(x,y,1,anim?H.wrapAn(anim,g):g,dir<0)};
 const magO={top:'long',bottom:'pants',skin:'#c8a080',hair:'#1b1b2b',hs:0,shirt:'#3a2a5a',pants:'#3a2a5a',hat:H9.onion,plain:true};
 const guardO=()=>({top:'long',bottom:'pants',skin:pk(['#b97a4e','#a8683e','#c98d5e']),hair:'#1b1b2b',hs:0,shirt:'#f4efe4',pants:'#3a4a8a',hat:H9.tGW,plain:true});
 const leadO={top:'long',bottom:'pants',skin:'#8f5a36',hair:'#1b1b2b',hs:0,shirt:'#5a3a2a',pants:'#e8d9b4',hat:H9.tBk,plain:true};
@@ -396,7 +430,7 @@ RIDES.dawn39={text:'天亮了，商隊穿過沙丘，遠方冒出金色的洋蔥
 </svg>`}};
 /* 過關後的小卡：公主掀起面紗——就是昨晚夜市那位姊姊（第一次過關才跳） */
 const winCard=()=>{try{if(document.getElementById('pri39'))return;const d=document.createElement('div');d.id='pri39';d.className='overlay';
- d.innerHTML=`<div class="pcard" style="padding:18px 16px 16px;text-align:center;max-width:320px"><svg width="240" height="130" viewBox="-120 -110 240 130"><rect x="-120" y="-110" width="240" height="130" fill="#9fd0ee"/><path d="M-120,0 H120 V20 H-120Z" fill="#e6d0a2"/><g stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"><g transform="translate(-40,10) scale(1.3)">${act(0,0,1,{view:'fq',pose:'stand',...aladO,mood:3})}</g><g transform="translate(40,10) scale(1.3)">${act(0,0,-1,{view:'fq',pose:'hold',...priO,hat:H9.pri,mood:2,extra:at('fq',`<g transform="translate(0,6) scale(.6)">${VEIL}</g>`)})}</g></g></svg>
+ d.innerHTML=`<div class="pcard" style="padding:18px 16px 16px;text-align:center;max-width:320px"><svg width="240" height="130" viewBox="-120 -110 240 130"><rect x="-120" y="-110" width="240" height="130" fill="#9fd0ee"/><path d="M-120,0 H120 V20 H-120Z" fill="#e6d0a2"/><g stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"><g transform="translate(-40,10) scale(1.3)">${act(0,0,1,{view:'fq',pose:'stand',...aladO,mood:3})}</g><g transform="translate(40,10) scale(1.3)">${PRI(0,0,-1,'fq','hold',{mood:2,extra:at('fq',`<g transform="translate(0,6) scale(.6)">${VEIL}</g>`)})}</g></g></svg>
  <b style="display:block;font-size:19px;margin:6px 0 4px">轎子上的小姐</b><p style="margin:0 0 12px;font-size:15px;line-height:1.6">「謝謝你幫我撿回面紗⋯⋯昨晚在夜市，你也幫過鞋匠老爹吧？<br>我是誰？<b>噓——別說是我。</b>」<br><span style="color:#7a6a8a">（叔叔在後面催：「快走快走，城外的<b>山谷</b>還很遠！」）</span></p><button class="pbtn" id="pri39ok">好</button></div>`;
  document.body.appendChild(d);d.querySelector('#pri39ok').onclick=()=>d.remove()}catch(e){console.error(e)}};
 H.WIN39=winCard;

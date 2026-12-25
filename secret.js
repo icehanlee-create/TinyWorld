@@ -169,9 +169,11 @@ function make(C){
   const gh=document.getElementById('secGhost'),pe=document.getElementById('secP');if(!gh)return;
   if(hit.length&&pe){if(gh.dataset.v!==P.view){gh.dataset.v=P.view;gh.innerHTML=pe.innerHTML}gh.setAttribute('transform',pe.getAttribute('transform'))}else if(gh.innerHTML){gh.innerHTML='';gh.dataset.v=''}}
  /* ---- 鏡頭 ---- */
- function cam(snap){const v=H.view(),sc=H.scr(),Pd=H.pads(),s=sc.base*ZOOM;v.s=s;
-  const cy=Pd.t+(sc.h-Pd.t-Pd.b)*.5;const tx=sc.w/2-P.x*s,ty=cy-(P.y-(P.cz||0)-28)*s;
-  if(snap){v.tx=tx;v.ty=ty}else{if(Math.abs(tx-v.tx)<.3&&Math.abs(ty-v.ty)<.3)return;v.tx+=(tx-v.tx)*.18;v.ty+=(ty-v.ty)*.18}H.clampV();H.apply()}
+ function cam(snap){const v=H.view();/* 2026-12-25 月光魔毯（選用，其他秘境不設就跟原本一樣）：C.zoomK()＝鏡頭遠近倍率、C.look()＝鏡頭往前看的位移 */const zk=C.zoomK?C.zoomK():1,lk=C.look?C.look():null,zc=Math.abs((v.zk??zk)-zk)>1e-4;v.zk=zk;
+  const s0=v.s;const sc=H.scr(),Pd=H.pads(),s=sc.base*ZOOM*zk;v.s=s;
+  const cy=Pd.t+(sc.h-Pd.t-Pd.b)*.5;const tx=sc.w/2-(P.x+(lk?lk.x:0))*s,ty=cy-(P.y+(lk?lk.y:0)-(P.cz||0)-28)*s;
+  if(zc&&!snap&&s0){/* 縮放時以畫面中心為準，才不會晃 */const q=s/s0;v.tx=sc.w/2-(sc.w/2-v.tx)*q;v.ty=cy-(cy-v.ty)*q}
+  if(snap){v.tx=tx;v.ty=ty}else{if(Math.abs(tx-v.tx)<.3&&Math.abs(ty-v.ty)<.3&&!zc)return;v.tx+=(tx-v.tx)*.18;v.ty+=(ty-v.ty)*.18}H.clampV();H.apply()}
 
  /* ---- 會移動的生物（海裡游的、天上飛的）：在自己的範圍裡亂逛，碰到邊界就轉彎 ---- */
  const MV=C.movers||[];
@@ -255,7 +257,7 @@ function make(C){
  E.hint=()=>{const left=real.filter(o=>!o.found).length;if(!left&&goalOn){arrowUntil=performance.now()+15000;const g=document.getElementById('secArr');if(g)g.remove();return true}if(!left)return false;arrowUntil=performance.now()+(left<=3?15000:9000);/* 剩 3 個以下箭頭顯示 15 秒 */const g=document.getElementById('secArr');if(g)g.remove();return true};
 
  E.start=()=>{layers();on=true;ACTIVE=E;J.on=false;J.z=0;J.rot=0;lightKey='';document.body.classList.toggle('hasJump',!!C.jump);if(C.jump)jbtn.innerHTML=C.jump.icon?`<svg class="ji" viewBox="-39 -39 78 78"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${C.jump.icon}</g></svg>`:JDEF;document.body.classList.toggle('hasDark',!!C.light);placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
-  if(!tipShown){tipShown=true;let seen=false;try{seen=!!localStorage.getItem('townhunt-secret-tip')}catch(_){}if(!seen&&!joy.querySelector('.jt'))joy.insertAdjacentHTML('beforeend','<div class="jt">按住拖曳，走路</div>')}
+  if(!tipShown){tipShown=true;let seen=false;try{seen=!!localStorage.getItem('townhunt-secret-tip')}catch(_){}if(!seen&&!joy.querySelector('.jt'))joy.insertAdjacentHTML('beforeend',`<div class="jt">${C.joyTip||'按住拖曳，走路'}</div>`)}
   cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop)};
  function stop(hard=true){on=false;if(ACTIVE===E){ACTIVE=null;document.body.classList.remove('hasJump','hasDark')}J.on=false;cancelAnimationFrame(raf);closeCard(true);if(hard){clearLayers();setPano(false,true)}}
  H.NGHOOKS.push(sc=>{if(sc!==C.n)stop(true)});
@@ -368,7 +370,7 @@ function make(C){
   const c=clv.story;sparks();
   if(c&&!c.found)H.toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我看到 🍀 幸運草藏在${C.where(g||P,c.host)}，去翻翻看！`,6500);
   else if(!c){H.game().clover=true;H.colClover(C.n);H.toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}}
- E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
+ E.drawItems=()=>drawItems();/* 2026-12-25 月光魔毯：物件從雲裡、天上現身時重畫 */E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
  E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};
  E.storyState=()=>story;E.goalOn=()=>goalOn;E.goalDone=()=>{goalOn=false;arrowUntil=0};E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=REACH;
  E.cut=v=>{cut+=v};E.busy=busy;
