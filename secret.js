@@ -173,8 +173,9 @@ function make(C){
  function cam(snap){const v=H.view();/* 2026-12-25 月光魔毯（選用，其他秘境不設就跟原本一樣）：C.zoomK()＝鏡頭遠近倍率、C.look()＝鏡頭往前看的位移 */const zk=C.zoomK?C.zoomK():1,lk=C.look?C.look():null,zc=Math.abs((v.zk??zk)-zk)>1e-4;v.zk=zk;
   const s0=v.s;const sc=H.scr(),Pd=H.pads(),s=sc.base*ZOOM*zk;v.s=s;
   const cy=Pd.t+(sc.h-Pd.t-Pd.b)*.5;const tx=sc.w/2-(P.x+(lk?lk.x:0))*s,ty=cy-(P.y+(lk?lk.y:0)-(P.cz||0)-28)*s;
-  if(zc&&!snap&&s0){/* 縮放時以畫面中心為準，才不會晃 */const q=s/s0;v.tx=sc.w/2-(sc.w/2-v.tx)*q;v.ty=cy-(cy-v.ty)*q}
-  if(snap){v.tx=tx;v.ty=ty}else{if(Math.abs(tx-v.tx)<.3&&Math.abs(ty-v.ty)<.3&&!zc)return;v.tx+=(tx-v.tx)*.18;v.ty+=(ty-v.ty)*.18}H.clampV();H.apply()}
+  if(zc&&!snap&&s0){/* 縮放時以畫面中心為準，才不會晃 */const q=s/s0;v.tx=sc.w/2-(sc.w/2-v.tx)*q;v.ty+=ty-(v.ity??ty)/* 12-25o：升降時鏡頭跟著主角一起上下，主角在畫面上不會跳 */}v.ity=ty;
+  if(snap){v.tx=tx;v.ty=ty}else{if(Math.abs(tx-v.tx)<.3&&Math.abs(ty-v.ty)<.3&&!zc)return;v.tx+=(tx-v.tx)*.18;v.ty+=(ty-v.ty)*.18}
+  if(C.zoomK){/* 12-25o：引擎的 clampV 不讓鏡頭比開場大小更遠，超過時畫面會被甩出去再彈回來 → 有 zoomK 的秘境自己限制邊界（140＝引擎的 EX） */const SC=H.SCENES[C.n],EX=140;v.tx=Math.min((EX-SC.x0)*s,Math.max(sc.w-(SC.x1+EX)*s,v.tx));v.ty=Math.min(EX*s,Math.max(sc.h-(SC.y1+EX)*s-Pd.b,v.ty))}else H.clampV();H.apply()}
 
  /* ---- 會移動的生物（海裡游的、天上飛的）：在自己的範圍裡亂逛，碰到邊界就轉彎 ---- */
  const MV=C.movers||[];
@@ -254,7 +255,7 @@ function make(C){
   const rest=goalOn?[{x:C.goal.x,y:C.goal.y}]:real.filter(o=>!o.found);if(t>arrowUntil||!rest.length){arrowUntil=0;if(g)g.remove();return}
   let best=null,bd=1e9;for(const o of rest){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}}
   if(!g){g=document.createElementNS(NSv,'g');g.id='secArr';lA.appendChild(g);g.innerHTML=`<g class="secHi"><circle r="17" fill="#fffaf0" stroke-width="2.2"/><path d="M-9,-4 H3 V-10 L12,0 L3,10 V4 H-9Z" fill="#f5c842" stroke-width="2"/></g>`}
-  const a=Math.atan2(best.y-P.y,best.x-P.x)*180/Math.PI;g.setAttribute('transform',`translate(${f(P.x)},${f(P.y-100)}) rotate(${f(a)})`);
+  const a=Math.atan2(best.y-P.y,best.x-P.x)*180/Math.PI;g.setAttribute('transform',`translate(${f(P.x)},${f(P.y-(C.arrowY?C.arrowY():100))}) rotate(${f(a)})`);
   if(bd<REACH*.8&&!g.dataset.near){g.dataset.near=1;arrowUntil=Math.min(arrowUntil,t+1200)}}
  E.hint=()=>{const left=real.filter(o=>!o.found).length;if(!left&&goalOn){arrowUntil=performance.now()+15000;const g=document.getElementById('secArr');if(g)g.remove();return true}if(!left)return false;arrowUntil=performance.now()+(left<=3?15000:9000);/* 剩 3 個以下箭頭顯示 15 秒 */const g=document.getElementById('secArr');if(g)g.remove();return true};
 
