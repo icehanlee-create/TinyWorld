@@ -256,7 +256,7 @@ function make(C){
   let best=null,bd=1e9;for(const o of rest){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;best=o}}
   if(!g){g=document.createElementNS(NSv,'g');g.id='secArr';lA.appendChild(g);g.innerHTML=`<g class="secHi"><circle r="17" fill="#fffaf0" stroke-width="2.2"/><path d="M-9,-4 H3 V-10 L12,0 L3,10 V4 H-9Z" fill="#f5c842" stroke-width="2"/></g>`}
   const a=Math.atan2(best.y-P.y,best.x-P.x)*180/Math.PI;g.setAttribute('transform',`translate(${f(P.x)},${f(P.y-(C.arrowY?C.arrowY():100))}) rotate(${f(a)})`);
-  if(bd<REACH*.8&&!g.dataset.near){g.dataset.near=1;arrowUntil=Math.min(arrowUntil,t+1200)}}
+  if(bd<(C.reach||REACH)*.8&&!g.dataset.near){g.dataset.near=1;arrowUntil=Math.min(arrowUntil,t+1200)}}
  E.hint=()=>{const left=real.filter(o=>!o.found).length;if(!left&&goalOn){arrowUntil=performance.now()+15000;const g=document.getElementById('secArr');if(g)g.remove();return true}if(!left)return false;arrowUntil=performance.now()+(left<=3?15000:9000);/* 剩 3 個以下箭頭顯示 15 秒 */const g=document.getElementById('secArr');if(g)g.remove();return true};
 
  E.start=()=>{layers();on=true;ACTIVE=E;J.on=false;J.z=0;J.rot=0;lightKey='';document.body.classList.toggle('hasJump',!!C.jump);if(C.jump)jbtn.innerHTML=C.jump.icon?`<svg class="ji" viewBox="-39 -39 78 78"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${C.jump.icon}</g></svg>`:JDEF;document.body.classList.toggle('hasDark',!!C.light);placeJoy();E.resetMovers();drawMovers();drawFlips();drawItems();sparks();drawDyn();occKey='';cam(true);
@@ -276,14 +276,14 @@ function make(C){
     E.cineEnd(done) 慢慢回到角色。日出、瞭望點用 */
  E.cine=()=>cine>0;
  E.cineStart=()=>{liteLayer(true);cine++;document.body.classList.add('cine');JV.x=0;JV.y=0;P.walk=false;H.rezoom()};
- E.cineEnd=(done)=>{const sc=H.scr(),Pd=H.pads();H.tweenTo(sc.base*ZOOM,P.x,P.y-(P.cz||0)-40,700,()=>{cine=Math.max(0,cine-1);if(!cine){document.body.classList.remove('cine');liteLayer(false)}H.rezoom();cam(true);if(done)done()})};
+ E.cineEnd=(done)=>{const sc=H.scr(),Pd=H.pads();H.tweenTo(sc.base*ZOOM*(C.zoomK?C.zoomK():1),P.x,P.y-(P.cz||0)-40,700,()=>{cine=Math.max(0,cine-1);if(!cine){document.body.classList.remove('cine');liteLayer(false)}H.rezoom();cam(true);if(done)done()})};
 
  /* ---- 點擊 ---- */
  /* 2026-11-21：C.canReach(px,py,x,y)＝中間有沒有擋住（樹籬迷宮：隔著牆拿不到） */
  const blocked=(x,y)=>!!(C.canReach&&!C.canReach(P.x,P.y,x,y));
- const near=(x,y)=>Math.hypot(x-P.x,y-P.y)<=REACH&&!blocked(x,y);
+ const near=(x,y)=>Math.hypot(x-P.x,y-P.y)<=(C.reach||REACH)&&!blocked(x,y);
  let farX=0,farY=0;
- const tooFar=()=>{const t=performance.now();if(t-farT>1400){farT=t;H.toast(Math.hypot(farX-P.x,farY-P.y)<=REACH&&blocked(farX,farY)?(C.blockMsg||'中間被擋住了，要繞過去才拿得到'):'再走近一點才拿得到',1600)}};
+ const tooFar=()=>{const t=performance.now();if(t-farT>1400){farT=t;H.toast(Math.hypot(farX-P.x,farY-P.y)<=(C.reach||REACH)&&blocked(farX,farY)?(C.blockMsg||'中間被擋住了，要繞過去才拿得到'):'再走近一點才拿得到',1600)}};
  E.tap=(wx,wy)=>{if(busy())return;const s=H.view().s,tol=Math.max(0,14/s-10);
   /* 2. 幸運草 */
   for(const c of [clv.story,clv.bonus]){if(c&&c.revealed&&!c.found&&Math.hypot(wx-c.host.x,wy-(c.host.y-6))<16+tol){if(!near(c.host.x,c.host.y)){farX=c.host.x;farY=c.host.y;return tooFar()}gotClover(c);return}}
@@ -375,7 +375,7 @@ function make(C){
   else if(!c){H.game().clover=true;H.colClover(C.n);H.toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}}
  E.drawItems=()=>drawItems();/* 2026-12-25 月光魔毯：物件從雲裡、天上現身時重畫 */E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
  E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};
- E.storyState=()=>story;E.goalOn=()=>goalOn;E.goalDone=()=>{goalOn=false;arrowUntil=0};E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=REACH;
+ E.storyState=()=>story;E.goalOn=()=>goalOn;E.goalDone=()=>{goalOn=false;arrowUntil=0};E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=C.reach||REACH;
  E.cut=v=>{cut+=v};E.busy=busy;
 
  /* 測試用 */

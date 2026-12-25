@@ -649,7 +649,10 @@ const SECRET_IDS=[],SECRETS={};
    - 發現之後才出現在冒險地圖（地圖小圖用 open(n) 判斷）、地圖卡片、收集冊；畫面上只寫名字，不寫第幾關（每個人發現的順序不同）。 */
 const FIND_IDS=[],EXITS={};
 function addLevel(L){const {map,next,...o}=L;LEVELS[o.n]={types:null,...o};if(map)MAPNODES.push({n:o.n,...map});if(next)NEXTINFO[o.n]=next;if(o.secret)SECRET_IDS.push(o.n);if(o.find)FIND_IDS.push(o.n)}
-const isFound=n=>prog.found.includes(n);
+/* 2026-12-25r 測試模式「測入口、看過場」：TESTN＝正在測哪一關的入口（當作還沒發現、條件都成立，不看星星），換到別關就歸零 */
+let TESTN=0;
+const testFrom=n=>{const L=LEVELS[n];return !L?0:L.secret?L.home:n===38?11:L.find?L.find.from:0}; /* 第 38 關的 from 要集滿藏寶圖碎片才有，測試時直接給 11 */
+const isFound=n=>n!==TESTN&&prog.found.includes(n);
 /* 2026-11-21 每日新發現上限：非測試模式下，一天最多新發現 DAYMAX 個地方（第 11 關之後的 find 關卡＋秘境）。
    townhunt-day={d:'本地日期',n:[今天新發現的編號]}；秘境「去過了」記在 townhunt-been（各秘境也可以用 BEENF[n]() 告訴引擎，例如復活島 RP.went） */
 const DAYMAX=2,BEENF={};
@@ -663,8 +666,8 @@ const DAYMSG='今天已經發現兩個新地方了，腳有點痠⋯<br>新的�
 const findAfter=n=>(LEVELS[n]&&LEVELS[n].find&&LEVELS[n].find.after)||10;
 /* 2026-12-02 使用者：第 21 關以後（主線編號 21～99）要先完成第 1～20 關（每關都過關過）才能發現、才能玩；測試模式不擋 */
 const first20=()=>{for(let k=1;k<=20;k++)if(!(bestOf(k)>0))return false;return true};
-const lock20=n=>n>=21&&n<100&&!testMode&&!first20();
-const canFind=n=>{const L=LEVELS[n];if(!L||!L.find||isFound(n)||lock20(n))return false;const a=findAfter(n);return (LEVELS[a]&&LEVELS[a].find?isFound(a):prog.unlocked>=a)&&starsOf(a)>=NEED_STARS}; /* after 可以是另一個 find 關卡（例如滑沙場：綠洲市集拿 2 星後） */
+const lock20=n=>n!==TESTN&&n>=21&&n<100&&!testMode&&!first20();
+const canFind=n=>{const L=LEVELS[n];if(!L||!L.find||isFound(n)||lock20(n))return false;if(n===TESTN)return true;const a=findAfter(n);return (LEVELS[a]&&LEVELS[a].find?isFound(a):prog.unlocked>=a)&&starsOf(a)>=NEED_STARS}; /* after 可以是另一個 find 關卡（例如滑沙場：綠洲市集拿 2 星後） */
 const isOpen=n=>{const L=LEVELS[n];if(!L||L.secret)return false;if(lock20(n))return false;return L.find?isFound(n):n<=prog.unlocked};
 /* 玩家能去的主線關卡：先照順序的第 1～unlocked 關，再接發現的順序 */
 const openMain=()=>{const a=[];for(let n=1;n<=prog.unlocked;n++)if(LEVELS[n]&&!LEVELS[n].find)a.push(n);prog.found.forEach(n=>{if(LEVELS[n]&&!a.includes(n))a.push(n)});return a};
@@ -740,7 +743,7 @@ function tapSecretHint(wx,wy){const sp=hintSp;if(!sp||!(Math.abs(wx-sp.x)<sp.w*.
  const el=document.querySelector(`#bg [data-n="${sp.n}"]`);if(el&&!el.querySelector(':scope > .jig')){const w=document.createElementNS(NS,'g');w.setAttribute('class','jig');while(el.firstChild)w.appendChild(el.firstChild);el.appendChild(w);setTimeout(()=>{while(w.firstChild)el.insertBefore(w.firstChild,w);w.remove()},520)}
  return true}
 /* ---- 新關卡的出口（find）：畫在物件下面一層；點了問要不要出發 ---- */
-const exitOn=n=>{const L=LEVELS[n],E=EXITS[n];return !!(L&&L.find&&E&&L.find.from===scene&&!SEC()&&!lock20(n)&&(canFind(n)||isFound(n)))};
+const exitOn=n=>{const L=LEVELS[n],E=EXITS[n];return !!(L&&L.find&&E&&(n===TESTN?testFrom(n):L.find.from)===scene&&!SEC()&&!lock20(n)&&(canFind(n)||isFound(n)))};
 function drawExits(){let lo=document.getElementById('exitL');if(!lo){lo=document.createElementNS(NS,'g');lo.id='exitL';['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>lo.setAttribute(a,itemsL.getAttribute(a)));itemsL.parentNode.insertBefore(lo,itemsL)}
  let h='';for(const n of FIND_IDS){if(!exitOn(n))continue;const E=EXITS[n];try{h+=`<g class="exitG" data-exit="${n}" transform="translate(${E.x},${E.y})">${E.svg(isFound(n))}</g>`}catch(e){console.error(e)}}lo.innerHTML=h}
 function tapExit(wx,wy){const pad=Math.max(0,10/view.s-8);for(const n of FIND_IDS){if(!exitOn(n))continue;const E=EXITS[n];
@@ -754,7 +757,7 @@ function askExit(n){const E=EXITS[n],A=E.ask||{},ov=$('#exitOv')||(()=>{const d=
  if(!canDiscover(n)){ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center">${A.pv?`<div style="margin:0 auto 6px;width:220px">${A.pv()}</div>`:''}<b style="font-size:21px;display:block;margin-bottom:6px">明天再出發吧</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${DAYMSG}</p><button class="pbtn" id="exitWait">好</button></div>`;ov.classList.remove('hide');ghostGuard(ov);ov.querySelector('#exitWait').onclick=()=>{ov.classList.add('hide');resume()};return}
  ov.innerHTML=`<div class="pcard" style="padding:20px 18px 18px;text-align:center">${A.pv?`<div style="margin:0 auto 6px;width:220px">${A.pv()}</div>`:''}<b style="font-size:21px;display:block;margin-bottom:6px">${A.title||'要出發嗎？'}</b><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${(isFound(n)&&A.again)||A.text||''}</p><button class="pbtn" id="exitGo">${A.go||'出發'}</button><div style="display:flex;margin-top:10px"><button class="sbtn" id="exitWait">${A.wait||'之後再說'}</button></div></div>`;
  ov.classList.remove('hide');ghostGuard(ov);
- ov.querySelector('#exitGo').onclick=()=>{ov.classList.add('hide');exitPaused=0;if(!isFound(n)){noteDiscover(n);prog.found.push(n);saveProg()}ensureFull(n,()=>goLevel(n,1))};
+ ov.querySelector('#exitGo').onclick=()=>{ov.classList.add('hide');exitPaused=0;if(!prog.found.includes(n)){noteDiscover(n);prog.found.push(n);saveProg()}ensureFull(n,()=>goLevel(n,1))};
  ov.querySelector('#exitWait').onclick=()=>{ov.classList.add('hide');resume();if(A.waitMsg)toast(A.waitMsg,3600)}}
 function onTap(sx,sy){if(!st.running||PANO)return;const wx=(sx-view.tx)/view.s,wy=(sy-view.ty)/view.s;{const S=SEC();if(S){S.tap(wx,wy);return}}if(!isRevealed(wx,wy))return;let best=null,bd=1e9,near=false;
  for(const c of [clovers.story,clovers.bonus])if(c&&c.revealed&&!c.found&&Math.hypot(c.x-wx,c.y-wy)<Math.max(14,13/view.s)){foundClover(c);return}
@@ -1081,7 +1084,7 @@ function mapFly(n){const m=MAPNODES.find(x=>x.n===n);if(!m||!MV)return;if(MV.svg
    2026-11-18e：剛過關打開地圖、點的是「下一站」（WINGO），也跟按下一站按鈕一樣播過場 */
 /* 2026-12-01e 使用者：委託模式下點關卡就直接開始找（不顯示開始畫面） */
 function showStart(){if(TYPES._g){$('#startOv').classList.add('hide');$('#startBtn').onclick();return}$('#startOv').classList.remove('hide')}
-function goLevel(n,viaExit){if(!viaExit&&!WINGO&&updNow({a:'go',n}))return;if(BGBUSY){whenReady(()=>goLevel(n,viaExit));return}if(PANO)panoSet(false);if(LEVELS[n]&&LEVELS[n].secret&&isNewPlace(n)){if(!canDiscover(n)){toast(DAYMSG.replace('<br>',''),4200);return}noteDiscover(n)}if(WINGO&&WINGO===n)viaExit=true;WINGO=0;if(LEVELS[n]&&LEVELS[n].file&&!LEVELS[n].types){ensureFull(n,()=>goLevel(n,viaExit));return}
+function goLevel(n,viaExit){if(!viaExit&&!WINGO&&updNow({a:'go',n}))return;if(BGBUSY){whenReady(()=>goLevel(n,viaExit));return}if(PANO)panoSet(false);TESTN=0;if(LEVELS[n]&&LEVELS[n].secret&&isNewPlace(n)){if(!canDiscover(n)){toast(DAYMSG.replace('<br>',''),4200);return}noteDiscover(n)}if(WINGO&&WINGO===n)viaExit=true;WINGO=0;if(LEVELS[n]&&LEVELS[n].file&&!LEVELS[n].types){ensureFull(n,()=>goLevel(n,viaExit));return}
  if((viaExit||!rodeHas(n))&&NEXTINFO[n]){$('#mapOv').classList.add('hide');mapUnder=[];cloudTick(1);st.running=false;clearInterval(timer);['winOv','startOv'].forEach(id=>$('#'+id).classList.add('hide'));rodeAdd(n);
   ride(()=>{loadScene(n);setLevel(n);newGame();clockHold();$('#time').textContent='0:00'},()=>{clockRun(true);toast(`${LEVELS[n].title}，開始！`,2200)},NEXTINFO[n].ride);return}
  $('#mapOv').classList.add('hide');const under=mapUnder;mapUnder=[];if(n===level&&scene===n&&!st.running&&under.includes('startOv')){setLevel(n);showStart();return}if(n===level&&scene===n&&st.running&&!!(GHOOK.types&&LEVELS[n]&&!LEVELS[n].secret&&GHOOK.types(n))===!!TYPES._g)return; /* 2026-12-01d 委託模式開關之後點同一關：要重新開一局 */cloudTick(1);st.running=false; /* 2026-12-10 使用者：從地圖換關也要記流水帳「離開」（委託模式不會過關、也沒有重新開始，以前整局都沒記到；找路人問路就走的局也是） */clearInterval(timer);$('#winOv').classList.add('hide');
@@ -1477,10 +1480,27 @@ TH.gReady=()=>{try{const n=level,L=LEVELS[n];if(!L||L.secret||L.room||TYPES._g||
  if(st.running){if(CL.lv){const R=statOf(CL.lv);R.s=Math.max(0,R.s-1);saveStats()}CL.lv=0;curtain(()=>{setLevel(n);newGame()})}
  else{setLevel(n);if(!$('#startOv').classList.contains('hide'))showStart()}}catch(e){console.error(e)}};
 
-/* 測試模式：選單列出測試中的關卡（編號 900 以上、還沒接上主線的主線關卡），在 Claude 作品裡也能直接玩（2026-11-12） */
-LEVELS.forEach((L_,n)=>{if(!L_||((n<900||L_.secret)&&!L_.room)||document.getElementById('tLv'+n))return; /* 2026-11-24h 室內小關卡（還沒有入口）也列在測試選單 */const b=document.createElement('button');b.id='tLv'+n;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>🧪 測試中的關卡：${L_.title}</span>`;
- b.onclick=()=>{closeMenu();toast('🧪 載入測試中的關卡⋯',1400);ensureUpTo(899,()=>goLevel(n))};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);
- const sb=document.createElement('button');sb.id='tLvS'+n;sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 玩測試中的關卡：'+L_.title;sb.onclick=b.onclick;const row=document.querySelector('#startOv .testrow');if(row)row.appendChild(sb)});
+/* 2026-12-25r 使用者：拿掉「玩測試中的關卡」（酒館、後廚）按鈕，改成一個「測入口、看過場」：
+   每一關兩顆——🚪 入口（跑到入口那一關、鏡頭對準入口，當作第一次發現）、🎬 過場（直接播過場再進關）。只有測試模式看得到。
+   TESTAT：入口不是直接點出口的關卡（要先點別的東西、有人帶路，或秘境、室內），鏡頭要對準的地方和提示。 */
+const TESTAT={16:[1900,430,'點燈塔，讓光束照到打撈船，再點船長'],22:[1440,950,'點雪祭海報，阿伯會帶路'],23:[680,1430,'點天文社攤位，大姊會帶路'],24:[0,0,'在竹林裡找跑來跑去的小忍者，抓到 3 次'],25:[980,1330,'點火見櫓點狼煙，再點山路口'],26:[1662,2260,'點畢業老師，他會帶路'],40:[600,2000,'點魔法師，他會帶路'],42:[1630,2250,'點提燈商人，他會帶路'],56:[1950,1950,'點叼骨頭的小狗，牠會帶路'],
+ 101:[2185,2430,'點海面上閃過的石頭巨人剪影 → 找燈塔旁的船長 → 湊 3 片海圖'],102:[326,730,'等小男孩從綠籬缺口探頭，再點他'],103:[1160,1080,'點升旗台旁的夜間特訓告示'],104:[1535,590,'點牆腳會動的地毯'],201:[610,1850,'點沙灘上等船的人'],202:[650,2100,'點小木門旁的主廚']};
+function testStop(){closeMenu();const t=$('#testOv');if(t)t.classList.add('hide');['startOv','winOv','mapOv','exitOv'].forEach(id=>{const e=$('#'+id);if(e)e.classList.add('hide')});mapUnder=[];exitPaused=0;st.running=false;clearInterval(timer)}
+function testLoad(A,cb){const q=[];for(let i=1;i<=10;i++)if(LEVELS[i])q.push(i);q.push(...A.filter(m=>m&&LEVELS[m]));const nx=()=>q.length?ensureLevel(q.shift(),nx,nx):cb();nx()}
+function testEnter(n){const from=testFrom(n);if(!from||!LEVELS[from])return;testStop();toast('🧪 正在走去入口⋯',1600);
+ if(n===101&&!(bestOf(5)>0))try{localStorage.setItem('townhunt-best-L5','600')}catch(_){} /* 復活島的剪影要第 5 關過關過才會出現 */
+ /* 照玩家的順序載：第 1～10 關 → 出發地 → 要測的那一關（入口寫在它自己的檔案） */
+ testLoad([from,n],()=>ensureFull(from,()=>curtain(()=>{TESTN=n;if(scene===from)scene=0;loadScene(from);setLevel(from);newGame();
+  const E=EXITS[n],A=TESTAT[n],p=A&&A[0]?A:E&&!A?[E.x,E.y-Math.min(60,(E.h||80)/2)]:null;
+  setTimeout(()=>{if(TESTN!==n||scene!==from)return;if(p)tweenTo(base*1.35,p[0],p[1],500);toast('🧪 '+LEVELS[n].title+'的入口：'+(A?A[2]:'就在畫面中間，點點看'),4600)},700)},'前往'+LEVELS[from].title+'⋯')))}
+function testRide(n){testStop();toast('🧪 過場準備中⋯',1200);testLoad([testFrom(n),n],()=>ensureFull(n,()=>goLevel(n,1)))}
+function testPanel(){let d=$('#testOv');if(!d){d=document.createElement('div');d.className='overlay hide';d.id='testOv';d.style.zIndex=12;document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.x)){d.classList.add('hide');return}if(!b)return;b.dataset.in?testEnter(+b.dataset.in):b.dataset.ride&&testRide(+b.dataset.ride)}}
+ const L_=LEVELS.map((L,n)=>L&&n).filter(n=>n>1&&(NEXTINFO[n]||LEVELS[n].secret)),bs='flex:none;min-height:44px;font-size:14px;padding:0 9px;border-width:2px;border-radius:11px';
+ d.innerHTML=`<div class="pcard" style="padding:14px 12px 12px;display:flex;flex-direction:column;max-height:88vh;max-height:88dvh"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1"><b style="font-size:19px;display:block">🧪 測入口、看過場</b><span style="font-size:13px;opacity:.75">入口＝到出發的那一關自己點；過場＝直接播，播完進關</span></div><button class="sbtn" data-x="1" style="${bs}">關閉</button></div><div class="tlist" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1">`+
+ L_.map(n=>{const L=LEVELS[n],F=testFrom(n);return `<div data-n="${n}" style="display:flex;align-items:center;gap:6px;padding:7px 6px;border-top:1.5px solid rgba(43,36,32,.14);${n===level?'background:#fbe9b8;border-radius:10px':''}"><div style="flex:1;min-width:0"><b style="font-size:15px;display:block">${n}　${L.title}</b><span style="font-size:12.5px;opacity:.75">${F&&LEVELS[F]?'入口在 '+F+' '+LEVELS[F].title:'照順序開放，沒有場景入口'}</span></div>${F&&LEVELS[F]?`<button class="sbtn" data-in="${n}" style="${bs}">🚪 入口</button>`:''}<button class="sbtn" data-ride="${n}" style="${bs}">🎬 過場</button></div>`}).join('')+'</div></div>';
+ d.classList.remove('hide');const li=d.querySelector('.tlist'),me=li.querySelector(`[data-n="${level}"]`);if(me)li.scrollTop=me.offsetTop-li.offsetTop-90}
+{const b=document.createElement('button');b.id='tEnter';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 測入口、看過場</span>';b.onclick=()=>{closeMenu();testPanel()};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);
+ const sb=document.createElement('button');sb.id='tEnterS';sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 測入口、看過場';sb.onclick=testPanel;const row=document.querySelector('#startOv .testrow');if(row)row.appendChild(sb)}
 applyTestUI();
 /* 2026-11-21w 開機讀取（見上面「遊戲讀取」）：第一段只載主線 1～已解鎖＋現在這一關的出口與秘境，第二段在背景載其他 */
 loadOv(true);
