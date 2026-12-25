@@ -80,7 +80,15 @@ const turbanV=(c,o={})=>v=>{const ln='#00000033';
  if(v==='bq')return `<path d="M-15,-37 Q-17,-61 0,-62 Q17,-61 15,-37 Q0,-39 -15,-37Z" fill="${c}"/><path d="M-13,-52 Q0,-58 13,-52 M-13,-47 Q0,-52 13,-47" fill="none" stroke="${ln}" stroke-width="1.3"/><path d="M-10,-45 Q-13,-34 -9,-26 Q-5,-30 -2,-27 Q-1,-36 -2,-45Z" fill="${c}"/>`;
  if(v==='fq')return `<path d="M-12,-45 Q-19,-38 -17,-28 Q-13,-32 -9,-42Z" fill="${c}"/><path d="M-15,-39 Q-17,-61 0,-62 Q17,-61 15,-39 Q0,-45 -15,-39Z" fill="${c}"/><path d="M-13,-52 Q-1,-58 13,-51 M-13,-47 Q-1,-53 13,-46" fill="none" stroke="${ln}" stroke-width="1.3"/><path d="M5,-45 Q1,-52 6,-60" fill="none" stroke="${ln}" stroke-width="1.4"/>`+J(5.5,-52,2.3);
  return `<path d="M-15,-39 Q-17,-61 0,-62 Q17,-61 15,-39 Q0,-45 -15,-39Z" fill="${c}"/><path d="M-13,-52 Q0,-58 13,-51 M-13,-47 Q0,-53 13,-46" fill="none" stroke="${ln}" stroke-width="1.3"/><path d="M0,-46 Q-4,-53 1,-60" fill="none" stroke="${ln}" stroke-width="1.4"/>`+J(0,-52,2.4)};
-const HATKIT={plumeArt,beretFit,beretB,hoodV,kerV,tiaraV,turbanV};
+/* 2026-12-25 使用者：頭紗、斗篷頭巾從正面、斜正面看只有兩側有，看不出蓋住後面 → 帽子函式加 .back(方向)，畫人時先把後面那片布畫在身體後面。
+   capeBack(帽子函式,布的顏色,{x 半寬,y 兩側下緣,d 中間下垂,trim 滾邊})：用頭部放大後的座標（和身體同一個座標） */
+const capeBack=(fn,c,o={})=>{const n=parseInt(c.slice(1),16),k=o.k||.72,d='#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k).toString(16).padStart(2,'0')).join(''),ln='#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*k*.8).toString(16).padStart(2,'0')).join('');
+ const x=o.x||21.6,y=o.y??-13.4,m=y+(o.d||8),hem=q=>`M${f(-x+q)},${f(y)} Q${f(q)},${f(m)} ${f(x+q)},${f(y)}`;
+ fn.back=v=>{const q=v==='fq'?(o.q??1.4):0,a=(y+m)/2-1.6;return `<path d="M${f(-x*.96+q)},-40 Q${f(-x*1.06+q)},-26 ${f(-x+q)},${f(y)} Q${f(q)},${f(m)} ${f(x+q)},${f(y)} Q${f(x*1.06+q)},-26 ${f(x*.96+q)},-40Z" fill="${d}"/><path d="M${f(-x*.6+q)},-20 L${f(-x*.56+q)},${f(a-1)} M${f(-x*.2+q)},-18 V${f(a+.6)} M${f(x*.2+q)},-18 V${f(a+.6)} M${f(x*.6+q)},-20 L${f(x*.56+q)},${f(a-1)}" fill="none" stroke="${ln}" stroke-width="1.4"/>`+(o.trim?`<path d="${hem(q)}" fill="none" stroke="#b8862a" stroke-width="3.2"/><path d="${hem(q)}" fill="none" stroke="${o.trim}" stroke-width="1.8"/>`:'')};return fn};
+/* 包著頭巾時，長髮收在布裡面（不然後面那片布會被頭髮擋住） */
+const wrapHs=(hs,i)=>hs===2&&i>=0&&HATS[i]&&HATS[i].back?0:hs;
+const hatBack=(i,v)=>{const h=i>=0&&HATS[i];return h&&h.back?h.back(v):''};
+const HATKIT={capeBack,plumeArt,beretFit,beretB,hoodV,kerV,tiaraV,turbanV};
 function face(m){
  const eyes=m===3?`<path d="M-7,-33 Q-4.5,-36 -2,-33 M2,-33 Q4.5,-36 7,-33" fill="none" stroke-width="1.5"/>`:`<g stroke="none"><ellipse cx="-4.5" cy="-33" rx="1.8" ry="2.3" fill="${OL}"/><ellipse cx="4.5" cy="-33" rx="1.8" ry="2.3" fill="${OL}"/><circle cx="-3.9" cy="-33.9" r=".7" fill="#fff"/><circle cx="5.1" cy="-33.9" r=".7" fill="#fff"/></g>`;
  const mouth=m===1?`<ellipse cx="0" cy="-27" rx="2" ry="1.6" fill="#b5403a" stroke-width="1.2"/>`:m===2?`<path d="M-2.5,-28 L2.5,-28" fill="none" stroke-width="1.4"/>`:`<path d="M-2.2,-28.5 Q0,-26 2.2,-28.5" fill="none" stroke-width="1.4"/>`;
@@ -129,8 +137,8 @@ function bodyD(c){const T=DR&&DR.top;
  let s=BODY(c);if(DR&&DR.belt)s+=`<path d="M-8.7,-11.6 Q0,-10.2 8.7,-11.6 L8.5,-8.6 Q0,-7.2 -8.5,-8.6Z" fill="${DR.belt}" stroke-width="1.1"/>`;if(T==='tee'&&DR.aloha)s+=[[-4,-12],[3,-14],[1,-8],[-3,-7],[5,-9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="${DR.aloha}" stroke="none"/>`).join('');return s}
 function chibi(o={}){o=outfitOf(o);
  const sk=o.skin||pk(SKIN),hr=o.hair||pk(HAIR),sh=o.shirt||pk(SHIRT),pa=o.pants||pk(PANTS);dressStart(o,sk,sh,pa);
- const hs=o.hs??ri(0,4),hat=o.hat??(r()<.4?ri(0,5):-1),arm=o.arm??ri(0,3);
- let g='',after='';
+ let hs=o.hs??ri(0,4);const hat=o.hat??(r()<.4?ri(0,5):-1);hs=hs===2&&hat>=0&&HATS[hat]&&HATS[hat].tuck?0:wrapHs(hs,hat);/* tuck：正面把長髮收起來，才看得到後面的紗 */const arm=o.arm??ri(0,3);
+ let g=hatBack(hat,'front'),after='';
  if(hs===2)g+=headG(`<path d="M-13,-38 Q-15,-16 -8,-19 L8,-19 Q15,-16 13,-38Z" fill="${hr}"/>`);
  if(!o.sit)g+=legRect(-6.5,pa)+legRect(1,pa);
  else g+=legLimb('M-3,-5 L7,-4 L8,0',pa,4);
@@ -161,7 +169,7 @@ const ARMS={side:{stand:[[-3,-8],[3,-8]],walk:[[-6,-9],[6,-9]],run:[[-8,-11],[12
  back:{stand:[[-10,-8],[10,-8]],walk:[[-10,-9],[10,-9]],up2:[[-21,-26],[21,-26]],reach:[[-9,-12],[9,-12]],sit:[[-9,-9],[9,-9]],up:[[-10,-8],[21,-26]]}};
 const faceSide=closed=>(closed?`<path d="M4.5,-34 Q6.5,-36.5 8.5,-34" fill="none" stroke-width="1.5"/>`:`<ellipse cx="6.5" cy="-34" rx="1.7" ry="2.2" fill="${OL}" stroke="none"/><circle cx="7.1" cy="-34.9" r=".7" fill="#fff" stroke="none"/>`)+`<ellipse cx="8" cy="-29" rx="2.4" ry="1.4" fill="#f08a80" stroke="none" opacity=".7"/><path d="M10.5,-28.5 Q12,-27.5 12.8,-29.2" fill="none" stroke-width="1.3"/>`;
 function kid(o={}){o=outfitOf(o);
- const L={sk:o.skin||pk(SKIN),hr:o.hair||pk(HAIR),sh:o.shirt||pk(SHIRT),pa:o.pants||pk(PANTS),hs:o.hs??ri(0,4),hat:o.hat??(r()<.33?ri(0,5):-1)};
+ const L={sk:o.skin||pk(SKIN),hr:o.hair||pk(HAIR),sh:o.shirt||pk(SHIRT),pa:o.pants||pk(PANTS),hs:o.hs??ri(0,4),hat:o.hat??(r()<.33?ri(0,5):-1)};L.hs=wrapHs(L.hs,L.hat);
  const v=o.view||'side',p=o.pose||'stand';
  if(v==='fq'||v==='bq')return kidQ(o,L,v,p);
  if(v==='front')return chibi({skin:L.sk,hair:L.hr,shirt:L.sh,pants:L.pa,hs:L.hs,hat:L.hat,arm:o.arm??0,sit:p==='sit',beard:o.beard,mood:o.mood,top:o.top,bottom:o.bottom,aloha:o.aloha,scarf:o.scarf,mitts:o.mitts,boots:o.boots,kim:o.kim,obi:o.obi,pat:o.pat,belt:o.belt,_of:1})+(o.extra||'');
@@ -193,7 +201,7 @@ function kidQ(o,L,v,p){dressStart(o,L.sk,L.sh,L.pa);const front=v==='fq',legs=o.
  const A=front?(ARMS.side[p]||ARMS.side.stand):(ARMS.back[p]||ARMS.back.stand);
  const s0=front?[-3,-14.5]:[-6,-14],s1=front?[4,-14.5]:[6,-14];
  const arm=(a,b)=>armLimb(`M${a[0]},${a[1]+cy} L${b[0]},${b[1]+cy}`,L.sh);
- let g='';
+ let g=front?(cy?`<g transform="translate(0,${cy})">${hatBack(L.hat,v)}</g>`:hatBack(L.hat,v)):'';
  if(front)g+=arm(s1,A[1]);else g+=arm(s0,A[0])+arm(s1,A[1]); /* 斜前方：遠的手（畫面右邊）先畫，藏在身體後面 */
  if(legs==='sit')g+=legLimb('M-2,-5 L7,-4 L8,0',L.pa,4);
  else if(legs==='walk'||legs==='run')g+=legLimb('M-1,-6 L-5,0',L.pa,4.2)+legLimb('M2,-6 L5,0',L.pa,4.2);

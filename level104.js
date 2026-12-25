@@ -151,10 +151,10 @@ const seat=(v,s)=>{const p=pt(v,v==='front'||v==='back'?s*1.25:s,v==='front'||v=
 const reachG=v=>v==='side'||v==='fq'?'reach':'reach';
 function playerArt(v,fr){const reach=fr===2,d=rugD(v);
  const people=[['al',.34,kid({...AL,view:v,pose:'sit',legs:'sit',extra:vestG(v)})],['pr',-.36,H.VEIL.back(v)+kid({...PR,view:v,pose:reach?reachG(v):'sit',legs:'sit'})]].sort((a,b)=>AX[v][0][1]*(a[1]-b[1])||(a[1]-b[1]));
- return `<g id="tilt104"><g transform="translate(0,-12) scale(${FLY.scale})">${RUG.map(([k,fi,st,w])=>`<path data-r="${k}" d="${d[k]}" fill="${fi}" stroke="${st}" stroke-width="${w}"/>`).join('')}${people.map(([k,s,a])=>`<g data-s="${s}" transform="${seat(v,s)}">${a}</g>`).join('')}</g></g>`}
+ return `<g id="tilt104" data-tilt="1"><g transform="translate(0,-12) scale(${FLY.scale})">${RUG.map(([k,fi,st,w])=>`<path data-r="${k}" d="${d[k]}" fill="${fi}" stroke="${st}" stroke-width="${w}"/>`).join('')}${people.map(([k,s,a])=>`<g data-s="${s}" transform="${seat(v,s)}">${a}</g>`).join('')}</g></g>`}
 
 /* ================= 飛行 ================= */
-const hF2=HATS.push(FT({gem:'blue'}))-1,hC2=HATS.push(H.VEIL.hat({k:'chain'}))-1;   /* 過場站著時：羽毛直立、頭紗垂下 */
+const hF2=HATS.push(FT({gem:'blue'}))-1,hC2=HATS.push(H.VEIL.hat({k:'chain'}))-1;HATS[hC].tuck=HATS[hC2].tuck=1;   /* 過場站著時：羽毛直立、頭紗垂下 */
 const V={x:0,y:0,alt:0,goal:0,bank:0,pick:0,t:0,seen:new Set(),rt:0,win:0};
 const ease=a=>a*a*(3-2*a),gap=()=>FLY.hLow+(FLY.hHigh-FLY.hLow)*ease(V.alt);
 const VN=['side','fq','front','fq','side','bq','back','bq'];
@@ -218,7 +218,7 @@ function cover(P,E){if(!G.c||!G.c.isConnected){G.c=mk('secS','<g class="cc"></g>
  const u=underCloud(P.x,P.y),pe=document.getElementById('secP');
  if(u&&a>.2&&pe){if(V.gv!==P.view+P.dir){V.gv=P.view+P.dir;G.gh.innerHTML=pe.innerHTML.replace(/id="tilt104"/,'')}G.gh.setAttribute('transform',pe.getAttribute('transform'));G.gh.style.display=''}else{G.gh.style.display='none';V.gv=''}
  /* 穿過雲的瞬間：雲絮散開 */
- const up=V.alt>.5;if(up!==!!V.up){V.up=up;if(u)puffs(P.x,P.y-20)}}
+ const up=V.alt>.5;if(up!==!!V.up){V.up=up;if(u)puffs(P.x,P.y-20)}}function gsync(){const pe=document.getElementById('secP'),t=pe&&pe.querySelector('[data-tilt]');if(!t)return;for(const gh of [document.getElementById('secGhost'),G.gh]){if(!gh||gh.style.display==='none')continue;const q=gh.querySelector('[data-tilt]');if(!q)continue;gh.setAttribute('transform',pe.getAttribute('transform'));q.setAttribute('transform',t.getAttribute('transform')||'');for(const k of ['[data-r]','[data-s]']){const a=t.querySelectorAll(k),b=q.querySelectorAll(k),at=k==='[data-r]'?'d':'transform';a.forEach((e,i)=>b[i]&&b[i].setAttribute(at,e.getAttribute(at)))}}}
 function puffs(x,y){const g=mk('secA',[...Array(9)].map(()=>'<circle fill="#f2f5ff"/>').join(''));if(!g)return;const t0=performance.now();const st=t=>{const k=Math.min(1,Math.max(0,(t-t0)/800));[...g.children].forEach((c,i)=>{const a=i*.7,d=18+80*k*(.7+i%3*.2);c.setAttribute('cx',f(x+Math.cos(a)*d));c.setAttribute('cy',f(y+Math.sin(a)*d*.6));c.setAttribute('r',f((16+i%3*5)*(1-k*.5)));c.setAttribute('opacity',f(.85*(1-k)))});if(k<1)requestAnimationFrame(st);else g.remove()};requestAnimationFrame(st)}
 /* ================= 四種玩法（2026-12-25 使用者選：倒影尋寶、撥開雲朵、迷你小飛毯、大鵬鳥；開頭不教，第一次遇到時公主說一句） ================= */
 const SAY={t:0,did:{}};
@@ -298,6 +298,7 @@ function finale(P,E){V.win=1;V.x=V.y=0;E.goalDone();E.pause();E.cineStart();cons
  const st=t=>{const k=Math.min(1,Math.max(0,(t-t0)/D)),e=1-(1-k)**2,x=x0+(MOON.x-90-x0)*e+Math.sin(k*Math.PI)*-120+k*130,y=y0+(MOON.y+36-y0)*e;if(g)g.setAttribute('transform',`translate(${f(x)},${f(y+Math.sin(k*14)*4)}) scale(${f(1.1-.35*e)})`);
   if(k<1)requestAnimationFrame(st);else setTimeout(()=>{if(g)g.remove();if(pe)pe.style.opacity='';E.cineEnd(()=>{E.resume();H.win()})},500)};requestAnimationFrame(st)}
 /* ================= 角色（使用者 12-25 選：9A 老園丁、10A 螢火蟲隊長、11A 船上樂師、12 四組路人） ================= */
+const hoodBk=(fn,c)=>H.HATKIT.capeBack?H.HATKIT.capeBack(fn,c,{x:23.8,y:.6,d:7,k:.84,q:-1.4,trim:'#f2c14e'}):fn;   /* 長頭紗後面那片布 */
 const {P,W,t,lan,fly,fA,gA,mA,p1,p2,p3,swan,boatB,boatF,tG,tR,tB,tY}=(()=>{const O='#2b2420',P=(d,f,x='')=>`<path d="${d}" fill="${f||'none'}" ${x}/>`,N='stroke="none"',W=(w,c=O)=>`stroke="${c}" stroke-width="${w}"`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
 const t=(x,y,s,z,c='#2b2420',w=700,a='start')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${c}" stroke="none" text-anchor="${a}" font-family="inherit">${s}</text>`,g=(x,y,k,i,fl)=>`<g transform="translate(${x},${y}) scale(${fl?-k:k},${k})" stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${i}</g>`;
 const reg=f=>HATS.push(f)-1,kid=o=>H.kid({plain:true,mood:0,...o});
@@ -317,7 +318,7 @@ const fA=fly({x:P('M1,5 Q9,10 18,4 L17,9 Q9,13 2,9Z','#d8485a')+P('M2,7 L-4,16 L
 const boatB=P('M0,-6 V-84',null,W(5))+P('M0,-6 V-84',null,W(2.6,'#a8703f'))+P('M2,-82 Q40,-54 34,-20 L2,-24Z','#f4efe4')+P('M22,-62 Q38,-42 34,-20 L24,-21.4Z','#cfc6d8',N),boatF=P('M-52,-14 Q-34,-8 0,-8 Q34,-8 54,-18 Q48,10 26,12 H-26 Q-46,10 -52,-14Z','#a8603f')+P('M54,-18 Q48,10 26,12 H-8 Q30,6 54,-18Z','#7a4030',N)+P('M-50,-8 Q-30,-2 0,-2 Q34,-2 51,-11',null,W(2.4,'#f2c14e'));
 const oud='<g transform="translate(-1,2) scale(1.35)">'+P('M4,-10 L20,-17',null,W(5))+P('M4,-10 L20,-17',null,W(2.6,'#8a5230'))+P('M-7,-3 Q-7,-12 5,-11 Q9,-8 6,-4 Q0,3 -7,-3Z','#d89a5a')+C(0,-6,1.8,'#5a3424',W(1))+'</g>';
 const mA=g(0,0,1,boatB+`<g transform="translate(-20,-13)">${kid({skin:'#b87a50',hair:'#2b1b12',hs:0,top:'long',bottom:'pants',shirt:'#6a5aa8',pants:'#f0e6d0',hat:tY,view:'fq',pose:'hold',mood:0,extra:oud})}</g>`+boatF);
-const veilH=HATS.length;{const h=H.VEIL.hat({k:'hood',c:'#c8ecdc',d:'#7ab8a0'});HATS.push(v=>h(v).replace(/#4a90e0/g,'#3f9a72'))}
+const veilH=HATS.length;{const h=H.VEIL.hat({k:'hood',c:'#c8ecdc',d:'#7ab8a0'});HATS.push(hoodBk(v=>h(v).replace(/#4a90e0/g,'#3f9a72'),'#c8ecdc'))}
 /* 路人 */
 const ro=(o)=>kid({hs:0,hair:'#2b1b12',skin:'#c08a60',top:'long',bottom:'pants',...o});
 const p1=g(-15,0,1,ro({hat:tB,shirt:'#7ab0c8',pants:'#e8dcc8',view:'fq',pose:'stand',extra:lan(-11,-6,.7)}))+g(17,0,1,ro({hat:veilH,skin:'#d9a578',hs:2,shirt:'#c8708a',pants:'#c8708a',view:'fq',pose:'stand'}),1);
@@ -407,7 +408,7 @@ function spotAt(reg,o,all){const far=(x,y,d)=>all.every(q=>Math.hypot(q.x-x,q.y-
 /* ================= 設定 ================= */
 const cloverArt=`<g transform="scale(.85)"><path d="M0,2 Q2,10 -2,16" fill="none" stroke="#4f7a3a" stroke-width="2"/>${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><path d="M0,0 C-7,-3 -9,-12 -3,-13 C-1,-13 0,-11 0,-10 C0,-11 1,-13 3,-13 C9,-12 7,-3 0,0Z" fill="#6fae4a"/></g>`).join('')}<circle r="2" fill="#f5c842" stroke-width="1"/></g>`;
 const C={n:N,movers:[],start:START,startDir:0,speed:200,terrain,solids:[],flips:[],types:TYPES104,decoys:DECOYS,decoyT:DECT,decoyArt:DECA,inspect:INSPECT,anyReg:'any104',quick:new Set([...TYPES104.map(t=>t.id),...DT.map(d=>d[0])]),
- cloverHosts:new Set(Object.keys(FK)),thin:new Set(['pad104','cloud104']),tall:new Set(['palace104','pav104','house1104','house3104','palm0104','palm1104','tent104','tree104','treeY104','cyp104']),skipOcc:()=>V.alt>.45,
+ cloverHosts:new Set(Object.keys(FK)),thin:new Set(['pad104','cloud104']),tall:new Set(['palace104','pav104','house1104','house3104','palm0104','palm1104','tent104','tree104','treeY104','cyp104']),skipOcc:()=>V.alt>.45,ghostTick:()=>gsync(),
  story:STORY,playerArt,move,tick,spotAt,zoomK:()=>FLY.zLow+(FLY.zHigh-FLY.zLow)*ease(V.alt),look:()=>({x:V.x*FLY.look,y:V.y*FLY.lookY}),joyTip:'按住拖曳，飛行',
  jump:{custom:(P,d,E)=>{toggle(P,E);return {ride:1}},icon:'<g></g>',max:0,cy:24},
  clover:cloverArt,openArt:h=>FK[h.kind].open(),flipName:h=>FK[h.kind].name,emptyMsg:h=>FK[h.kind].empty,where:(g,h)=>PLACE(h)+'的'+FK[h.kind].name+(h.kind==='jarF104'?'裡':'底下'),
@@ -444,7 +445,7 @@ const SOL={palace:[390,62,-40],pav:[82,16,-6],tent:[84,16,-6],house1:[66,18,-8],
 const BOATS=[[HLP.x,HLP.y],[1480,1690],[2330,1960]];
 const W2=o=>kid({hs:0,hair:'#2b1b12',skin:'#c08a60',top:'long',bottom:'pants',...o});
 const at_=(x,y,i,fl)=>`<g transform="translate(${x},${y})${fl?' scale(-1,1)':''}">${i}</g>`;
-const veilP=(c,d)=>{const h=H.VEIL.hat({k:'hood',c,d});return HATS.push(v=>h(v).replace(/#4a90e0/g,'#d8685a'))-1},vA=veilP('#d8e8c8','#94b088'),vB=veilP('#f4d8c8','#d0a088'),vC=veilP('#c8d8f4','#88a0cc');
+const veilP=(c,d)=>{const h=H.VEIL.hat({k:'hood',c,d});return HATS.push(hoodBk(v=>h(v).replace(/#4a90e0/g,'#d8685a'),c))-1},vA=veilP('#d8e8c8','#94b088'),vB=veilP('#f4d8c8','#d0a088'),vC=veilP('#c8d8f4','#88a0cc');
 const M_=(hat,shirt,pants,view,pose,x={})=>W2({hat,shirt,pants,view,pose,...x}),F_=(hat,c,view,pose,x={})=>W2({hat,skin:'#d9a578',hs:2,shirt:c,pants:c,view,pose,...x});
 const couple=(hat,c1,v,c2)=>boatB+at_(-24,-13,M_(hat,c1,c1,'fq','hold'))+at_(16,-13,F_(v,c2,'fq','stand'),1)+boatF;
 const blanket=(c='#8a5ac0')=>P('M-40,6 L-28,-6 H30 L42,6Z',c)+P('M-33,3 L-24,-3 H26 L35,3Z',null,W(1.4,'#f2cf6a'));
@@ -550,5 +551,5 @@ H.TAPHOOKS[FROM]=(x,y)=>{const lo=document.getElementById('rug104L');if(H.scene(
  return prevTap?prevTap(x,y):false};
 H.dbg.rug104={EX,ask,open42};
 })();
-H.dbg.fly104={ROC,RUGS,CST,CLOUDS,SAY,V,FLY,C,E,GOAL,GIV,TGT,HLP,FLIPS,GRP,garden,finale:()=>finale(E.P,E),toggle:()=>toggle(E.P,E)};
+H.dbg.fly104={ROC,RUGS,CST,CLOUDS,SAY,V,FLY,C,E,GOAL,GIV,TGT,HLP,FLIPS,GRP,veils:{a:vA,b:vB},garden,finale:()=>finale(E.P,E),toggle:()=>toggle(E.P,E)};
 })();

@@ -165,9 +165,10 @@ function make(C){
    /* 2026-12-03n：重畫在上層的高東西會把後面的物件蓋住（使用者：月夜屋頂的月兔陶偶完全看不到）→ 附近還沒找到的物件也一起重畫在最上面 */
    const its=hit.length?all.map((o,i)=>[o,i]).filter(([o])=>!o.found&&!o.hidden&&!o.held&&hit.some(h=>Math.abs(o.x-h.x)<h.w*.5+24&&o.y<h.y+6&&o.y>h.y-h.h-30)):[];
    lO.innerHTML=hit.concat(front).sort((a,b)=>a.y-b.y).map(s=>s.svg.replace(/data-n="\d+"/,'')).join('')+its.map(([o,i])=>itemG(o,i).replace(' data-k="'+i+'"','')).join('')+'<g id="secGhost" opacity=".38"></g>'}
-  /* 被擋住時，在上面淡淡畫出角色的輪廓，才找得到自己 */
-  const gh=document.getElementById('secGhost'),pe=document.getElementById('secP');if(!gh)return;
-  if(hit.length&&pe){if(gh.dataset.v!==P.view){gh.dataset.v=P.view;gh.innerHTML=pe.innerHTML}gh.setAttribute('transform',pe.getAttribute('transform'))}else if(gh.innerHTML){gh.innerHTML='';gh.dataset.v=''}}
+  ghost(hit.length>0)}
+ /* 被擋住時，在上面淡淡畫出角色的輪廓，才找得到自己（2026-12-25l：每一格都跟著角色更新，不然飛行、跳躍時輪廓會落後，看起來像殘影、一頓一頓） */
+ function ghost(on){const gh=document.getElementById('secGhost'),pe=document.getElementById('secP');if(!gh)return;
+  if(on&&pe){if(gh.dataset.v!==P.view){gh.dataset.v=P.view;gh.innerHTML=pe.innerHTML}gh.setAttribute('transform',pe.getAttribute('transform'))}else if(gh.innerHTML){gh.innerHTML='';gh.dataset.v=''}}
  /* ---- 鏡頭 ---- */
  function cam(snap){const v=H.view();/* 2026-12-25 月光魔毯（選用，其他秘境不設就跟原本一樣）：C.zoomK()＝鏡頭遠近倍率、C.look()＝鏡頭往前看的位移 */const zk=C.zoomK?C.zoomK():1,lk=C.look?C.look():null,zc=Math.abs((v.zk??zk)-zk)>1e-4;v.zk=zk;
   const s0=v.s;const sc=H.scr(),Pd=H.pads(),s=sc.base*ZOOM*zk;v.s=s;
@@ -245,7 +246,8 @@ function make(C){
   if(C.tick&&!busy())C.tick(dt,P,E);
   if(goalOn&&!busy())goalTick();
   drawDyn();if(!pano&&!cine)cam(false);lightTick();
-  if(t-occT>90||(P.walk&&occKey)){occT=t;occlude()}
+  if(t-occT>90||(P.walk&&occKey)){occT=t;occlude()}else if(occKey)ghost(true)
+  if(C.ghostTick)C.ghostTick();   /* 角色身上有會動的部分（毯子起伏、傾斜）時，讓輪廓同步 */
   if(t-(P.animT||0)>400){P.animT=t;H.updAnim()}
   if(arrowUntil)arrow(t)}
  function arrow(t){const [,,,,lA]=L();let g=document.getElementById('secArr');

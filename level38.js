@@ -68,6 +68,7 @@ FOGFN[N]=({X0,X1,Y1,R})=>{const C='#1c2350',rr=(a,b)=>a+R()*(b-a);
  return g};
 
 /* ================= 2. 穿著（使用者 12-19 定案：路人照第 11 關——淺色長袍＋白頭巾） ================= */
+const CB=(fn,c,o)=>HATKIT.capeBack?HATKIT.capeBack(fn,c,o):fn;   /* 頭巾後面那片布（正面、斜正面看得到） */
 const TV=(c,j)=>HATS.push(HATKIT.turbanV(c,j?{jewel:j}:{}))-1;
 /* 圓頂小帽（fez，阿拉丁） */
 const fezH=c=>v=>{const tas=v==='side'?`<path d="M2,-55 Q-6,-54 -9,-46" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="-9" cy="-45" r="2" fill="#1b1b2b"/>`:v==='front'||v==='fq'?`<path d="M2,-55 Q9,-53 10,-46" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="10" cy="-45" r="2" fill="#1b1b2b"/>`:`<path d="M0,-55 Q-6,-52 -7,-45" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="-7" cy="-44" r="2" fill="#1b1b2b"/>`;
@@ -89,8 +90,8 @@ const onionH=(c,b)=>v=>`<path d="M-14,-42 Q-17,-58 0,-62 Q17,-58 14,-42 Q0,-38 -
 /* 披巾（女生路人） */
 const shawlH=c=>v=>v==='side'?`<path d="M-15,-26 Q-20,-54 -1,-53 Q12,-53 14,-44 Q-2,-48 -8,-30Z" fill="${c}"/>`:(v==='bq'||v==='back')?`<path d="M-15,-24 Q-18,-54 0,-54 Q17,-54 15,-24Z" fill="${c}"/>`:`<path d="M-15,-24 Q-18,-54 0,-54 Q18,-54 15,-24 L11,-26 Q12,-44 0,-45 Q-12,-44 -11,-26Z" fill="${c}"/>`;
 if(!H.HATS38){const P_=fn=>HATS.push(fn)-1;H.HATS38={tW:TV('#f4efe4'),tS:TV('#e8d9b4'),tR:TV('#c8302a'),tB:TV('#3a5a9a'),tG:TV('#4a8a5a'),tStory:TV('#f2ece0','#d8413a'),tShoe:TV('#8a5a3a'),
- fez:P_(fezH('#c8302a')),princess:P_(hoodH('#3a4a7a','#f4f0fa','#4aa0e0','#e0b44a')),onion:P_(onionH('#2a1e40','#c8302a')),
- hood0:P_(hoodH('#a03a4a')),hood1:P_(hoodH('#6a4a8a')),hood2:P_(hoodH('#2a6a7a')),shawl0:P_(shawlH('#e0b44a')),shawl1:P_(shawlH('#c86a3a'))}}
+ fez:P_(fezH('#c8302a')),princess:P_(CB(hoodH('#3a4a7a','#f4f0fa','#4aa0e0','#e0b44a'),'#3a4a7a')),onion:P_(onionH('#2a1e40','#c8302a')),
+ hood0:P_(CB(hoodH('#a03a4a'),'#a03a4a')),hood1:P_(CB(hoodH('#6a4a8a'),'#6a4a8a')),hood2:P_(CB(hoodH('#2a6a7a'),'#2a6a7a')),shawl0:P_(CB(shawlH('#e0b44a'),'#e0b44a',{y:-18.6,x:20.6,q:-1.4})),shawl1:P_(CB(shawlH('#c86a3a'),'#c86a3a',{y:-18.6,x:20.6,q:-1.4}))}}
 const H8=H.HATS38;
 const ROBES=['#efe3c6','#e6d6b0','#d9c49a','#f4efe4','#cdb78e','#e0cfa6','#bfa57e','#d6c3a0'];
 const SKD=['#c98d5e','#b97a4e','#a8683e','#d9a578','#8f5a36'];

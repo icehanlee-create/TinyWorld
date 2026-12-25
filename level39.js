@@ -60,6 +60,7 @@ WATERFN[N]=blocked;
 H.FRINGEX[N]=[[-600,0,3600,352]];
 
 /* ================= 2. 穿著（路人照第 11、38 關：淺色長袍＋白頭巾；使用者 12-19 選 5A） ================= */
+const CB=(fn,c,o)=>HATKIT.capeBack?HATKIT.capeBack(fn,c,o):fn;   /* 頭巾後面那片布（正面、斜正面看得到） */
 const TV=(c,j)=>HATS.push(HATKIT.turbanV(c,j?{jewel:j}:{}))-1;
 const fezH=c=>v=>{const tas=v==='side'?`<path d="M2,-55 Q-6,-54 -9,-46" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="-9" cy="-45" r="2" fill="#1b1b2b"/>`:v==='front'||v==='fq'?`<path d="M2,-55 Q9,-53 10,-46" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="10" cy="-45" r="2" fill="#1b1b2b"/>`:`<path d="M0,-55 Q-6,-52 -7,-45" fill="none" stroke="#1b1b2b" stroke-width="1.6"/><circle cx="-7" cy="-44" r="2" fill="#1b1b2b"/>`;
  return `<path d="M-11,-44 L-8,-56 L8,-56 L11,-44 Q0,-41 -11,-44Z" fill="${c}"/><path d="M-11,-46 Q0,-43 11,-46" fill="none" stroke="#00000033" stroke-width="2"/>${tas}`};
@@ -80,7 +81,7 @@ const royalH=(crown,veil,trim,jewel)=>v=>{const back=v==='bq'||v==='back';const 
 const capH=c=>v=>`<path d="M-12,-43 Q-12,-54 0,-54 Q12,-54 12,-43 Q0,-40 -12,-43Z" fill="${c}"/><path d="M-12,-45 Q0,-42 12,-45" fill="none" stroke="#00000033" stroke-width="2"/>`;
 if(!H.HATS39){const P_=fn=>HATS.push(fn)-1;H.HATS39={tW:TV('#f4efe4'),tS:TV('#e8d9b4'),tR:TV('#c8302a'),tB:TV('#3a5a9a'),tG:TV('#4a8a5a'),tGW:TV('#f4efe4','#d8413a'),tBk:TV('#3a2a2a'),
  fez:P_(fezH('#c8302a')),pri:P_(royalH('#f2f0e8','#f4f0fa','#c8a0d8','#c8a0d8')),onion:P_(onionH('#2a1e40','#c8302a')),cap:P_(capH('#f4efe4')),
- hood0:P_(hoodH('#a03a4a')),hood1:P_(hoodH('#6a4a8a')),hood2:P_(hoodH('#2a6a7a')),shawl0:P_(shawlH('#e0b44a')),shawl1:P_(shawlH('#c86a3a'))}}
+ hood0:P_(CB(hoodH('#a03a4a'),'#a03a4a')),hood1:P_(CB(hoodH('#6a4a8a'),'#6a4a8a')),hood2:P_(CB(hoodH('#2a6a7a'),'#2a6a7a')),shawl0:P_(CB(shawlH('#e0b44a'),'#e0b44a',{y:-18.6,x:20.6,q:-1.4})),shawl1:P_(CB(shawlH('#c86a3a'),'#c86a3a',{y:-18.6,x:20.6,q:-1.4}))}}
 const H9=H.HATS39;
 /* ---- 公主的頭紗（2026-12-25 使用者：不戴王冠；正面也要看得出紗蓋住整個背後）----
    VEIL.hat({k:'chain' 額鍊｜'pearl' 珍珠髮帶｜'flower' 花冠,face:遮嘴面紗,fly:往後飄})＝帽子函式；VEIL.back(方向)＝身體後面那片紗，畫人之前先畫。第 39、41、42 關和秘境 104 共用，誰先載入就用誰的。 */
@@ -113,7 +114,7 @@ if(!H.VEIL)H.VEIL={back:v=>{if(v!=='front'&&v!=='fq')return '';const q=v==='fq'?
   if(o.k==='flower')s+=[[-9,-46,.95,'#fff6fb'],[-3.4,-49.4,1.1,'#f4a8c8'],[3.4,-49.4,1.1,'#fff6fb'],[9,-46,.95,'#f4a8c8']].map(a=>fl(...a)).join('')}
  return s}};
 /* 使用者 12-25 請 Claude 照劇情評估：公主出巡＝平常出門戴珍珠髮帶；面紗被風吹走是這關的故事，所以不遮臉 */
-if(H9.pPearl==null)H9.pPearl=HATS.push(H.VEIL.hat({k:'pearl'}))-1;
+if(H9.pPearl==null)H9.pPearl=HATS.push(H.VEIL.hat({k:'pearl'}))-1;HATS[H9.pPearl].tuck=1;
 const ROBES=['#efe3c6','#e6d6b0','#d9c49a','#f4efe4','#cdb78e','#e0cfa6','#bfa57e','#d6c3a0'];
 const SKD=['#c98d5e','#b97a4e','#a8683e','#d9a578','#8f5a36'];
 const MEN_H=[H9.tW,H9.tW,H9.tW,H9.tS,H9.tS,-1];
