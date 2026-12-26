@@ -254,7 +254,9 @@ function omStart(){const fg=document.getElementById('fgSvg');if(!fg)return null;
  OM.g=g;return g}
 const omAttr=(el,stop,a,css)=>{for(let e=el;e&&e!==stop;e=e.parentNode){if(!e.getAttribute)break;const v=(e.style&&e.style[css])||e.getAttribute(a);if(v&&v!=='inherit')return v}return null};
 function omShapes(root,base){/* 取出畫得到的形狀：去掉半透明陰影、沒有填色也沒有線的（只看屬性，不用 getComputedStyle，比較快） */
- const out=[],bi=base.getCTM().inverse(),stop=base.parentNode;
+ const out=[],stop=base.parentNode,MC=new Map();let css=null;/* 12-26c 自己把 transform 乘起來（getCTM 會叫瀏覽器重新排版，很慢）；有用 style 寫 transform 的才問 getCTM */
+ const omMat=e=>{if(!e||e===base)return new DOMMatrix();let m=MC.get(e);if(m)return m;m=omMat(e.parentNode);const L=e.transform&&e.transform.baseVal;if(L&&L.numberOfItems)for(let i=0;i<L.numberOfItems;i++)m=m.multiply(L.getItem(i).matrix);MC.set(e,m);return m};
+ const useCTM=!!root.querySelector('[style*="transform:"],svg,use');
  root.querySelectorAll('path,circle,ellipse,rect,polygon,polyline,line').forEach(el=>{
   let op=1;for(let e=el;e&&e!==stop;e=e.parentNode){if(!e.getAttribute)break;const o=e.getAttribute('opacity');if(o!=null)op*=parseFloat(o)||0;const so=e.style&&e.style.opacity;if(so)op*=parseFloat(so)||0;if(e.getAttribute('visibility')==='hidden'&&e!==base||e.getAttribute('display')==='none')op=0}
   if(op<.45)return;
@@ -263,11 +265,29 @@ function omShapes(root,base){/* 取出畫得到的形狀：去掉半透明陰影
   const sv=omAttr(el,stop,'stroke','stroke'),sw=parseFloat(omAttr(el,stop,'stroke-width','strokeWidth')||1),so2=parseFloat(omAttr(el,stop,'stroke-opacity','strokeOpacity')||1);
   const stroke=sv&&sv!=='none'&&sw>=1.5&&so2>=.45;
   if(!fill&&!stroke)return;let bb;try{bb=el.getBBox()}catch(_){return}
-  const m=bi.multiply(el.getCTM()),inv=m.inverse(),pad=stroke?sw/2+1:1;
+  const m=useCTM?(css||(css=base.getCTM().inverse())).multiply(el.getCTM()):omMat(el),inv=m.inverse(),pad=stroke?sw/2+1:1;
   const cs4=[[bb.x,bb.y],[bb.x+bb.width,bb.y],[bb.x,bb.y+bb.height],[bb.x+bb.width,bb.y+bb.height]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);
-  out.push({el,inv,fill,stroke,bx0:Math.min(...cs4.map(q=>q[0]))-pad*2,bx1:Math.max(...cs4.map(q=>q[0]))+pad*2,by0:Math.min(...cs4.map(q=>q[1]))-pad*2,by1:Math.max(...cs4.map(q=>q[1]))+pad*2})});
+  out.push({el,inv,fill,stroke,sw,rule:omAttr(el,stop,'fill-rule','fillRule')||'nonzero',bx0:Math.min(...cs4.map(q=>q[0]))-pad*2,bx1:Math.max(...cs4.map(q=>q[0]))+pad*2,by0:Math.min(...cs4.map(q=>q[1]))-pad*2,by1:Math.max(...cs4.map(q=>q[1]))+pad*2})});
  return out}
-function omInside(sh,x,y){for(const q of sh){if(x<q.bx0||x>q.bx1||y<q.by0||y>q.by1)continue;
+/* 12-26c 過場、開局加速：把一個佈景的形狀畫在看不見的小畫布上（1 單位＝1 點），之後查「這一點有沒有被蓋到」只要看畫布。
+   以前每一點都呼叫 isPointInFill／isPointInStroke，一局要問十幾萬次，是開局最花時間的地方。畫不出來時（沒有 Path2D 等）照舊方法 */
+const OMC={c:null,x:null};
+function omPath(el){const P=new Path2D(),a=k=>parseFloat(el.getAttribute(k))||0;
+ switch(el.tagName){case 'path':return new Path2D(el.getAttribute('d')||'');
+  case 'circle':P.arc(a('cx'),a('cy'),a('r'),0,7);return P;
+  case 'ellipse':P.ellipse(a('cx'),a('cy'),a('rx'),a('ry'),0,0,7);return P;
+  case 'rect':{const w=a('width'),h=a('height'),r=Math.min(a('rx')||a('ry'),w/2,h/2),x=a('x'),y=a('y');if(!r){P.rect(x,y,w,h);return P}
+   P.moveTo(x+r,y);P.arcTo(x+w,y,x+w,y+h,r);P.arcTo(x+w,y+h,x,y+h,r);P.arcTo(x,y+h,x,y,r);P.arcTo(x,y,x+w,y,r);P.closePath();return P}
+  case 'line':P.moveTo(a('x1'),a('y1'));P.lineTo(a('x2'),a('y2'));return P;
+  default:{(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number).forEach((v,i,l)=>{if(i%2)i===1?P.moveTo(l[0],v):P.lineTo(l[i-1],v)});if(el.tagName==='polygon')P.closePath();return P}}}
+function omBmp(sh){if(sh.b!==undefined)return sh.b;sh.b=null;if(!sh.length||!window.Path2D)return null;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of sh){x0=Math.min(x0,q.bx0);y0=Math.min(y0,q.by0);x1=Math.max(x1,q.bx1);y1=Math.max(y1,q.by1)}
+ x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil(x1)-x0+1,h=Math.ceil(y1)-y0+1;if(!(w>0&&h>0&&w*h<2.6e6))return null;
+ try{if(!OMC.c){OMC.c=document.createElement('canvas');OMC.x=OMC.c.getContext('2d',{willReadFrequently:true})}
+  const C=OMC.c,X=OMC.x;if(C.width<w)C.width=w;if(C.height<h)C.height=h;X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,w+1,h+1);X.fillStyle=X.strokeStyle='#000';X.lineJoin=X.lineCap='round';
+  for(const q of sh){const m=q.inv.inverse(),P=omPath(q.el);X.setTransform(m.a,m.b,m.c,m.d,m.e-x0+.5,m.f-y0+.5);if(q.fill)X.fill(P,q.rule||'nonzero');if(q.stroke){X.lineWidth=q.sw;X.stroke(P)}}
+  const D=X.getImageData(0,0,w,h).data,B=new Uint8Array(w*h);for(let i=0,j=3;i<B.length;i++,j+=4)B[i]=D[j]>127?1:0;return sh.b={B,x0,y0,w,h}}catch(e){return null}}
+function omInside(sh,x,y){const M=omBmp(sh);if(M){const i=Math.round(x)-M.x0,j=Math.round(y)-M.y0;return i>=0&&j>=0&&i<M.w&&j<M.h&&!!M.B[j*M.w+i]}for(const q of sh){if(x<q.bx0||x>q.bx1||y<q.by0||y>q.by1)continue;
   const P=new DOMPoint(q.inv.a*x+q.inv.c*y+q.inv.e,q.inv.b*x+q.inv.d*y+q.inv.f);
   if((q.fill&&q.el.isPointInFill(P))||(q.stroke&&q.el.isPointInStroke(P)))return true}return false}
 function omArtPrep(ts){const g=OM.g;ts.forEach(t=>{if(!OM.art[t.id]&&!(t._omA&&t._omA.isConnected)){g.insertAdjacentHTML('beforeend',`<g>${ART[t.id]||''}</g>`);t._omA=g.lastChild}})}
@@ -300,7 +320,7 @@ function omFind(t,sp,side,sc,want,fl,rot){const O=omOcc(sp);if(!O||!O.ok)return 
    改量實際形狀（全部關卡；12-08j 起前面的東西包含外圍裝飾）：前面（腳底更低）的東西如果蓋到遮擋物或物件，就不用這個遮擋物。 */
 /* 每個佈景只量一次：它畫得到的格點記在 sp._cells（格距 4），之後只查表，開局不會變慢 */
 function omCells(list){const need=list.filter(o=>!o._cells);if(!need.length)return;omPrep(need);
- need.forEach(o=>{const F=omOcc(o),set=new Set();o._cells=set;if(!F||!F.ok)return;
+ need.forEach(o=>{const F=omOcc(o),set=new Set();o._cells=set;if(!F||!F.ok)return;const M=omBmp(F.sh);if(M){for(let y=Math.ceil(M.y0/4)*4;y<M.y0+M.h;y+=4)for(let x=Math.ceil(M.x0/4)*4,r=(y-M.y0)*M.w-M.x0;x<M.x0+M.w;x+=4)if(M.B[r+x])set.add(x/4*4096+y/4);return}
   F.sh.forEach(q=>{const one=[q];for(let j=Math.ceil(q.by0/4);j<=q.by1/4;j++)for(let i=Math.ceil(q.bx0/4);i<=q.bx1/4;i++){const k=i*4096+j;if(!set.has(k)&&omInside(one,i*4,j*4))set.add(k)}})})}
 function omCovered(sp,c){
  if(!sp._front){const near=sprites.concat(EDGEF).filter(o=>o!==sp&&o.svg&&o.y>sp.y&&o.y-sp.y<330&&Math.abs(o.x-sp.x)<(o.w+sp.w)/2+110&&!/Mist$/.test(o.kind)&&o.h>18); /* 小草、花很矮，被蓋到看不出來，不算 */
@@ -436,7 +456,9 @@ function onSpriteTap(sp){const S=STORIES[scene];
 function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!g||!tg)return;
  const el=document.querySelector(`#bg [data-n="${tg.n}"]`);story.busy=true;const my=story;
  if(el&&!tg._home)tg._home={x:tg.x,y:tg.y,tr:el.getAttribute('transform'),w:tg.w,html:el.innerHTML,dx:el.dataset.x,dy:el.dataset.y,next:el.nextSibling,par:el.parentNode};
- const side=tg.x<g.x?-1:1,ex=g.x+side*(R.gap||34),ey=g.y+4,sx=tg.x,sy=tg.y,D=Math.hypot(ex-sx,ey-sy);
+ const side=tg.x<g.x?-1:1,ex=g.x+side*(R.gap||34),ey=g.y+4,sx=tg.x,sy=tg.y,PT=[[sx,sy],...(R.path||[]),[ex,ey]],SG=PT.slice(1).map((q,i)=>Math.hypot(q[0]-PT[i][0],q[1]-PT[i][1])),D=SG.reduce((a,b)=>a+b,0),
+  /* 12-26c reunion.path：中途要經過的點（例：先走到樓梯口再上樓），沒設就直直走 */
+  posAt=e=>{let d=D*e,i=0;while(i<SG.length-1&&d>SG[i])d-=SG[i++];const u=SG[i]?Math.min(1,d/SG[i]):1,a=PT[i],b=PT[i+1];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.abs(b[0]-a[0])<30?(ex<sx?-1:1):Math.sign(b[0]-a[0])]};
  const dur=(R.dur||Math.max(2.6,Math.min(6,D/260))*(R.fly?1.25:1))*1000; /* 11-24：飛行速度調降為 80%（使用者） */
  const art=R.after||S.target,w=svgEl('g',{},fx);w.innerHTML=art();if(el)el.style.visibility='hidden';
  const prints=svgEl('g',{opacity:.7},fx);let lastP=0;
@@ -444,13 +466,13 @@ function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!
  setTimeout(()=>{try{tweenTo(Math.max(view.s,base*1.15),sx,sy-30,600)}catch(_){}},0);
  const step=t=>{if(story!==my){w.remove();prints.remove();return} /* 中途按「重新開始」：停下來（位置由 reunionReset 還原） */
   const k=Math.max(0,Math.min(1,(t-t0)/dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-  let x=sx+(ex-sx)*e,y=sy+(ey-sy)*e;
+  let [x,y,dr]=posAt(e);
   if(R.fly)y-=Math.sin(Math.PI*k)*Math.min(160,40+D*.15);else y-=Math.abs(Math.sin(k*D/14))*3;
-  const fl=ex<sx;w.setAttribute('transform',`translate(${f(x)},${f(y)})${fl&&!R.fly?' scale(-1,1)':''}`);
-  if(!R.fly&&k>0&&k<1&&t-lastP>220){lastP=t;const px=sx+(ex-sx)*e,py=sy+(ey-sy)*e;
+  const fl=dr<0;w.setAttribute('transform',`translate(${f(x)},${f(y)})${fl&&!R.fly?' scale(-1,1)':''}`);
+  if(!R.fly&&k>0&&k<1&&t-lastP>220){lastP=t;const [px,py]=posAt(e);
    prints.insertAdjacentHTML('beforeend',R.prints==='shoe'?`<ellipse cx="${f(px)}" cy="${f(py+2)}" rx="3" ry="5" fill="#8a96b0" opacity=".6" stroke="none"/>`:
     `<g transform="translate(${f(px)},${f(py+2)})" fill="#8a96b0" opacity=".6" stroke="none"><ellipse rx="2.6" ry="2"/><circle cx="-2.2" cy="-3" r="1"/><circle cx="2.2" cy="-3" r="1"/></g>`)}
-  if(t-lastCam>650&&k<1){lastCam=t;const kk=Math.min(1,k+.18),ee=kk<.5?2*kk*kk:1-Math.pow(-2*kk+2,2)/2;try{tweenTo(view.s,sx+(ex-sx)*ee,sy+(ey-sy)*ee-40,700)}catch(_){}}
+  if(t-lastCam>650&&k<1){lastCam=t;const kk=Math.min(1,k+.18),ee=kk<.5?2*kk*kk:1-Math.pow(-2*kk+2,2)/2;try{const q=posAt(ee);tweenTo(view.s,q[0],q[1]-40,700)}catch(_){}}
   if(k<1){requestAnimationFrame(step);return}
   /* 到了：把目標搬到提問的人旁邊（照 y 重新排前後）
      2026-12-22 使用者回報（第 42 關）：① data-n 是 add 的順序、不是排序後的位置，要用 sp.n 對回 sprite，不然會被排到房子後面、頭被蓋住
@@ -1150,10 +1172,21 @@ function mapZoomAt(x,y,k){const r=$('#mapSvg').getBoundingClientRect(),m=MV,ux=m
 })();
 let MAPINVITE=0;
 function openMap(){if(updNow({a:'map'}))return;setTimeout(()=>{cloudAsk();cloudSync()},600);if(BGBUSY){whenReady(openMap);return}renderMap();if(MAPINVITE){MAPINVITE=0;$('#mapSub').textContent='今天要去哪裡探險呢？點地圖上的地方，或下面的卡片出發吧！'}mapUnder=['startOv','winOv'].filter(id=>!$('#'+id).classList.contains('hide'));mapUnder.forEach(id=>$('#'+id).classList.add('hide'));$('#mapOv').classList.remove('hide');mapSetup()}
-function ride(mid,done,kind){const RX=RIDES[kind]||{svg:()=>'',text:'出發⋯',every:1000,tick:()=>{}},el=$('#ride');el.innerHTML=RX.svg()+`<span>${RX.text}</span>`;el.classList.add('on');document.body.classList.add('riding');/* 過場時上方 HUD、下方清單先藏起來，畫面比較完整（2026-11-10） */
- let clop=0;const ci=setInterval(()=>{RX.tick(clop++)},RX.every);
- setTimeout(()=>{try{mid()}catch(e){console.error(e)}},1100);
- setTimeout(()=>{clearInterval(ci);el.classList.remove('on');document.body.classList.remove('riding');setTimeout(()=>{el.innerHTML='';done&&done()},520)},RX.ms||4300)} /* 2026-12-03：RIDES[名稱].ms 可以把過場拉長（第 26 關 7 秒） */
+/* 2026-12-26c 過場不卡（使用者：各關過場常常 lag）：以前過場播到 1.1 秒時才搭下一關的場景（loadScene＋newGame），手機要算 1～5 秒，
+   這段時間整個畫面停住，動畫就被跳掉了。現在分三段：①蓋上過場的第一格（動畫先暫停、下面三顆小燈在亮）→ 把場景搭好
+   ②把場景藏起來（不畫、不跑動畫），過場從頭播到完，中間不做別的事 ③停在最後一格，把場景叫回來、畫好了才淡出。
+   小燈用 HTML＋opacity 動畫，搭場景時也會動。svg() 裡自己設的 setTimeout／requestAnimationFrame 會等開始播才執行。 */
+function ride(mid,done,kind){const RX=RIDES[kind]||{svg:()=>'',text:'出發⋯',every:1000,tick:()=>{}},el=$('#ride'),ST=window.setTimeout,RF=window.requestAnimationFrame,later=[];let h='';
+ window.setTimeout=(fn,ms,...x)=>{later.push(()=>ST(fn,ms,...x));return 0};window.requestAnimationFrame=fn=>{later.push(()=>RF(fn));return 0};
+ try{h=RX.svg()}catch(e){console.error(e)}finally{window.setTimeout=ST;window.requestAnimationFrame=RF}
+ el.innerHTML=h+`<span>${RX.text}</span><div class="rdots"><i></i><i></i><i></i></div>`;const svgs=[...el.querySelectorAll('svg')].filter(s=>!s.ownerSVGElement),smil=k=>svgs.forEach(s=>{try{k?(s.setCurrentTime(0),s.unpauseAnimations()):s.pauseAnimations()}catch(_){}});
+ el.classList.add('on','wait');document.body.classList.add('riding');smil(0); /* 過場時上方 HUD、下方清單先藏起來，畫面比較完整（2026-11-10） */
+ const paint=fn=>RF(()=>RF(()=>ST(fn,0)));let gone=0;const once=fn=>{let k=0;const g=()=>{if(k)return;k=1;fn()};paint(g);ST(g,400)}; /* 分頁切到背景時 requestAnimationFrame 會停，用 setTimeout 保底 */
+ const play=()=>{if(gone)return;gone=1;el.classList.remove('wait');smil(1);later.forEach(f=>f());window.__PLAY=performance.now();
+  let clop=0;const ci=setInterval(()=>{RX.tick(clop++)},RX.every);
+  ST(()=>{clearInterval(ci);el.classList.add('hold');smil(0);document.body.classList.remove('rhide');
+   once(()=>{el.classList.remove('on');document.body.classList.remove('riding');ST(()=>{el.classList.remove('hold');el.innerHTML='';done&&done()},520)})},RX.ms||4300)}; /* 2026-12-03：RIDES[名稱].ms 可以把過場拉長（第 26 關 7 秒） */
+ ST(()=>{document.body.classList.add('rhide');try{mid()}catch(e){console.error(e)}once(play)},560)}
 
 /* ================= 收集冊 ================= */
 let COL={i:{},c:{},s:{},b:{}};try{const v=JSON.parse(localStorage.getItem('townhunt-col')||'null');if(v&&v.i)COL={s:{},b:{},...v}}catch(_){}
@@ -1483,7 +1516,7 @@ TH.gReady=()=>{try{const n=level,L=LEVELS[n];if(!L||L.secret||L.room||TYPES._g||
 /* 2026-12-25r 使用者：拿掉「玩測試中的關卡」（酒館、後廚）按鈕，改成一個「測入口、看過場」：
    每一關兩顆——🚪 入口（跑到入口那一關、鏡頭對準入口，當作第一次發現）、🎬 過場（直接播過場再進關）。只有測試模式看得到。
    TESTAT：入口不是直接點出口的關卡（要先點別的東西、有人帶路，或秘境、室內），鏡頭要對準的地方和提示。 */
-const TESTAT={16:[1900,430,'點燈塔，讓光束照到打撈船，再點船長'],22:[1440,950,'點雪祭海報，阿伯會帶路'],23:[680,1430,'點天文社攤位，大姊會帶路'],24:[0,0,'在竹林裡找跑來跑去的小忍者，抓到 3 次'],25:[980,1330,'點火見櫓點狼煙，再點山路口'],26:[1662,2260,'點畢業老師，他會帶路'],40:[600,2000,'點魔法師，他會帶路'],42:[1630,2250,'點提燈商人，他會帶路'],56:[1950,1950,'點叼骨頭的小狗，牠會帶路'],
+const TESTAT={16:[1900,430,'點燈塔，讓光束照到打撈船，再點船長'],22:[1440,950,'點雪祭海報，阿伯會帶路'],23:[680,1430,'點天文社攤位，大姊會帶路'],24:[0,0,'在竹林裡找跑來跑去的小忍者，抓到 3 次'],25:[980,1330,'點火見櫓點狼煙，再點山路口'],26:[1662,2260,'點畢業老師，他會帶路'],40:[600,2000,'點魔法師，他會帶路'],42:[1630,2250,'點提燈商人，他會帶路'],56:[1950,1950,'點叼骨頭的小狗，牠會帶路'],59:[860,970,'點偷水果的小猴子，追到筋斗雲'],
  101:[2185,2430,'點海面上閃過的石頭巨人剪影 → 找燈塔旁的船長 → 湊 3 片海圖'],102:[326,730,'等小男孩從綠籬缺口探頭，再點他'],103:[1160,1080,'點升旗台旁的夜間特訓告示'],104:[1535,590,'點牆腳會動的地毯'],201:[610,1850,'點沙灘上等船的人'],202:[650,2100,'點小木門旁的主廚']};
 function testStop(){closeMenu();const t=$('#testOv');if(t)t.classList.add('hide');['startOv','winOv','mapOv','exitOv'].forEach(id=>{const e=$('#'+id);if(e)e.classList.add('hide')});mapUnder=[];exitPaused=0;st.running=false;clearInterval(timer)}
 function testLoad(A,cb){const q=[];for(let i=1;i<=10;i++)if(LEVELS[i])q.push(i);q.push(...A.filter(m=>m&&LEVELS[m]));const nx=()=>q.length?ensureLevel(q.shift(),nx,nx):cb();nx()}
@@ -1494,13 +1527,22 @@ function testEnter(n){const from=testFrom(n);if(!from||!LEVELS[from])return;test
   const E=EXITS[n],A=TESTAT[n],p=A&&A[0]?A:E&&!A?[E.x,E.y-Math.min(60,(E.h||80)/2)]:null;
   setTimeout(()=>{if(TESTN!==n||scene!==from)return;if(p)tweenTo(base*1.35,p[0],p[1],500);toast('🧪 '+LEVELS[n].title+'的入口：'+(A?A[2]:'就在畫面中間，點點看'),4600)},700)},'前往'+LEVELS[from].title+'⋯')))}
 function testRide(n){testStop();toast('🧪 過場準備中⋯',1200);testLoad([testFrom(n),n],()=>ensureFull(n,()=>goLevel(n,1)))}
+/* 2026-12-26 使用者：測試模式可以直接填關卡數，按「前往」就到那一關（不播過場、不看星星；主線、秘境 101～、室內 201～ 都可以）。
+   三個地方都有：開始畫面下方、右上選單最上面、「測入口、看過場」面板上方。 */
+function testJump(v){const n=+String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,''),L=LEVELS[n];
+ if(!n||!L){const A=LEVELS.map((l,i)=>l&&i).filter(Boolean),M=A.filter(i=>i<100),X_=A.filter(i=>i>=100);toast(`${n?'沒有第 '+n+' 關':'請先填關卡數'}（主線 1～${Math.max(...M)}）${X_.length?'\n也可以填 '+X_.join('、'):''}`,3600);return false}
+ try{document.activeElement&&document.activeElement.blur()}catch(_){}
+ testStop();toast('🧪 前往第 '+n+' 關：'+L.title,1600);testLoad([testFrom(n),n],()=>ensureFull(n,()=>{if(!LEVELS[n].types&&!SECRETS[n]){toast('第 '+n+' 關的檔案讀不到',2600);showStart();return}rodeAdd(n);goLevel(n,MAPNODES.some(m=>m.n===n)?0:1)}));return true}
+{const st_=document.createElement('style');st_.textContent=`#menu{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch}#menu>*{flex:none}.tjump{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;white-space:nowrap}.tjump input{width:66px;height:44px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);font:700 18px/1 var(--ui,sans-serif);text-align:center;padding:0;-webkit-appearance:none;appearance:none}#menu .tjump{padding:4px 8px 6px}.tjump button.tj{flex:none;height:44px;min-height:44px;padding:0 13px;border:2px solid var(--ink)!important;border-radius:11px;background:#f5c842!important;color:var(--ink);font-size:15px;font-weight:700}`;document.head.appendChild(st_)}
+function jumpBox(){const f_=document.createElement('form');f_.className='tjump tbtn';f_.noValidate=true;f_.innerHTML='<span>🧪 第</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="go" aria-label="要直接測試的關卡數"><span>關</span><button type="submit" class="tj">前往</button>';
+ f_.onsubmit=e=>{e.preventDefault();const i=f_.querySelector('input');if(testJump(i.value))i.value=''};f_.style.display=testMode?'':'none';return f_}
 function testPanel(){let d=$('#testOv');if(!d){d=document.createElement('div');d.className='overlay hide';d.id='testOv';d.style.zIndex=12;document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.x)){d.classList.add('hide');return}if(!b)return;b.dataset.in?testEnter(+b.dataset.in):b.dataset.ride&&testRide(+b.dataset.ride)}}
  const L_=LEVELS.map((L,n)=>L&&n).filter(n=>n>1&&(NEXTINFO[n]||LEVELS[n].secret)),bs='flex:none;min-height:44px;font-size:14px;padding:0 9px;border-width:2px;border-radius:11px';
  d.innerHTML=`<div class="pcard" style="padding:14px 12px 12px;display:flex;flex-direction:column;max-height:88vh;max-height:88dvh"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1"><b style="font-size:19px;display:block">🧪 測入口、看過場</b><span style="font-size:13px;opacity:.75">入口＝到出發的那一關自己點；過場＝直接播，播完進關</span></div><button class="sbtn" data-x="1" style="${bs}">關閉</button></div><div class="tlist" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1">`+
  L_.map(n=>{const L=LEVELS[n],F=testFrom(n);return `<div data-n="${n}" style="display:flex;align-items:center;gap:6px;padding:7px 6px;border-top:1.5px solid rgba(43,36,32,.14);${n===level?'background:#fbe9b8;border-radius:10px':''}"><div style="flex:1;min-width:0"><b style="font-size:15px;display:block">${n}　${L.title}</b><span style="font-size:12.5px;opacity:.75">${F&&LEVELS[F]?'入口在 '+F+' '+LEVELS[F].title:'照順序開放，沒有場景入口'}</span></div>${F&&LEVELS[F]?`<button class="sbtn" data-in="${n}" style="${bs}">🚪 入口</button>`:''}<button class="sbtn" data-ride="${n}" style="${bs}">🎬 過場</button></div>`}).join('')+'</div></div>';
- d.classList.remove('hide');const li=d.querySelector('.tlist'),me=li.querySelector(`[data-n="${level}"]`);if(me)li.scrollTop=me.offsetTop-li.offsetTop-90}
+ d.querySelector('.tlist').before(jumpBox());d.classList.remove('hide');const li=d.querySelector('.tlist'),me=li.querySelector(`[data-n="${level}"]`);if(me)li.scrollTop=me.offsetTop-li.offsetTop-90}
 {const b=document.createElement('button');b.id='tEnter';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 測入口、看過場</span>';b.onclick=()=>{closeMenu();testPanel()};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);
- const sb=document.createElement('button');sb.id='tEnterS';sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 測入口、看過場';sb.onclick=testPanel;const row=document.querySelector('#startOv .testrow');if(row)row.appendChild(sb)}
+ const sb=document.createElement('button');sb.id='tEnterS';sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 測入口、看過場';sb.onclick=testPanel;const row=document.querySelector('#startOv .testrow');if(row){row.appendChild(sb);row.insertBefore(jumpBox(),row.firstChild)}const mn=$('#menu');if(mn)mn.insertBefore(jumpBox(),mn.firstChild)}
 applyTestUI();
 /* 2026-11-21w 開機讀取（見上面「遊戲讀取」）：第一段只載主線 1～已解鎖＋現在這一關的出口與秘境，第二段在背景載其他 */
 loadOv(true);
