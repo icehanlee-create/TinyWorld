@@ -196,19 +196,21 @@ function kid(o={}){o=outfitOf(o);
 }
 /* 斜向四方向：fq＝正面偏右（翻轉就是正面偏左），bq＝背面偏右（翻轉就是背面偏左） */
 /* 2026-12-19 使用者選 C：正斜（fq）身體也跟著轉——身體收窄、往面向那邊斜一點、遠側淡陰影；近的肩膀往前、近腳在前（全部關卡一起變） */
-const FQB=b=>`<g transform="translate(1.8,0) scale(.8,1) skewY(-4)">${b}<path d="M4.6,-17.4 Q9.6,-12 9.4,-4.2 Q7.6,-3.4 6.2,-3.6 Q7,-11 3.6,-17.6Z" fill="#1a1030" opacity=".2" stroke="none"/></g>`;
+/* 2026-12-26 使用者選 7B：原本看起來像反方向 → 陰影移到背後那一側、身體微微前傾；站／走／跑時往後的手放低（不超過約 40 度）、往前的手看得到 */
+const FQB=b=>`<g transform="translate(-.2,0) scale(.8,1) skewX(-5) skewY(-2)">${b}<path d="M-4.6,-17.2 Q-9.4,-12 -8.4,-4.3 Q-6.8,-3.5 -5,-3.3 Q-6.6,-11 -3.4,-17.6Z" fill="#1a1030" opacity=".17" stroke="none"/></g>`;
+const FQN={stand:[-6,-6.6],walk:[-7.4,-6.4],run:[-8.6,-6.8]},FQF={stand:[8.5,-7.5],walk:[11.5,-9],run:[14,-13.5]};
 function kidQ(o,L,v,p){dressStart(o,L.sk,L.sh,L.pa);const front=v==='fq',legs=o.legs||p,cy=p==='crouch'?5:0;
  const A=front?(ARMS.side[p]||ARMS.side.stand):(ARMS.back[p]||ARMS.back.stand);
  const s0=front?[-3,-14.5]:[-6,-14],s1=front?[4,-14.5]:[6,-14];
  const arm=(a,b)=>armLimb(`M${a[0]},${a[1]+cy} L${b[0]},${b[1]+cy}`,L.sh);
  let g=front?(cy?`<g transform="translate(0,${cy})">${hatBack(L.hat,v)}</g>`:hatBack(L.hat,v)):'';
- if(front)g+=arm(s1,A[1]);else g+=arm(s0,A[0])+arm(s1,A[1]); /* 斜前方：遠的手（畫面右邊）先畫，藏在身體後面 */
+ if(front)g+=arm(s1,FQF[p]||A[1]);else g+=arm(s0,A[0])+arm(s1,A[1]); /* 斜前方：遠的手（畫面右邊）先畫，藏在身體後面 */
  if(legs==='sit')g+=legLimb('M-2,-5 L7,-4 L8,0',L.pa,4);
  else if(legs==='walk'||legs==='run')g+=legLimb('M-1,-6 L-5,0',L.pa,4.2)+legLimb('M2,-6 L5,0',L.pa,4.2);
  else if(legs==='crouch')g+=legLimb('M-3,-1 L6,-4 L5,0',L.pa,4.2);
  else g+=front?legRect(-5,L.pa)+`<g transform="translate(0,-1)">${legRect(1.2,L.pa)}</g>`:legRect(-6,L.pa)+legRect(0.8,L.pa);
  let u=front?FQB(bodyD(L.sh)):bodyD(L.sh);
- if(front)u+=armLimb(`M${s0[0]},${s0[1]} L${A[0][0]-4},${A[0][1]}`,L.sh); /* 近的手（畫面左邊）畫在身體前面 */
+ if(front){const e=FQN[p]||[A[0][0]-4,A[0][1]];u+=armLimb(`M${s0[0]},${s0[1]} L${e[0]},${e[1]}`,L.sh)} /* 近的手（畫面左邊）畫在身體前面 */
  let h=`<circle cy="-35" r="13" fill="${L.sk}"/>`;
  if(front){h+=`<ellipse cx="-12.5" cy="-33" rx="2.2" ry="3" fill="${L.sk}"/>`+`<g transform="translate(-.8,-35) scale(1.07,1.04) translate(0,35)">${HAIRS[L.hs](L.hr)}</g>`+`<g transform="translate(3.2,0) scale(.84,1)">${face(o.eyes==='closed'?3:(o.mood??ri(0,3)))}</g>`;
   if(o.beard)h+=`<path d="M-5,-29 Q3,-12 12,-29 Q7,-26 3,-28 Q-1,-26 -5,-29Z" fill="#fbf6ea"/>`}
