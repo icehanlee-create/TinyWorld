@@ -78,6 +78,8 @@ button{font-family:var(--ui);cursor:pointer}
 .chip.done .ok{display:grid}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(43,36,32,.55);font-family:var(--ui);color:var(--ink)}
 .overlay.hide{display:none}
+/* 結尾動畫右下角的「略過」：不起眼，慢慢淡入。endhold＝先停在第一格，畫好才開始動 */
+.endhold,.endhold *{animation-play-state:paused!important}.endskip{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:3;padding:12px 14px;border:0;background:none;color:#fff;opacity:.6;font:14px var(--ui);text-shadow:0 1px 3px rgba(0,0,0,.5);animation:endskip 1.2s ease both}@keyframes endskip{from{opacity:0}to{opacity:.6}}
 @keyframes twinkle{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1.15)}90%{opacity:.6;transform:scale(.9)}}
 .spark{transform-box:fill-box;transform-origin:center;animation:twinkle 5s ease-in-out infinite}.spark.fast{animation-duration:2.2s}.spark.slow{animation-duration:12s}
 @keyframes cpop{0%{transform:translateY(10px) scale(.2);opacity:0}60%{transform:translateY(-14px) scale(1.25);opacity:1}100%{transform:translateY(0) scale(1)}}

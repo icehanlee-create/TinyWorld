@@ -858,6 +858,29 @@ function advCeremony(then){try{localStorage.setItem(ADVK,'1')}catch(_){}const ov
  <button class="pbtn" id="advGo">🔍 接下任務</button></div>`;
  ov.classList.remove('hide');[523,659,784,1047,1319,1568].forEach((q,i)=>tone(q,.22,'triangle',.12,.5+i*.1));
  ov.querySelector('#advGo').onclick=()=>{ov.classList.add('hide');then&&then()}}
+/* 2026-12-26e 使用者：關卡結束有動畫（或小卡）時，要等動畫看完，才跳出算星星、再玩一次的過關畫面，不然會不知道後面還有動畫就按掉了。
+   ENDS[關卡]={key:看過的記錄（localStorage）, id:動畫那一層的元素 id, card:1（只是一張小卡，不用略過）}；或 {run:fn(播完要做的事)}。
+   ★ 新關卡有結尾動畫時，在關卡檔寫 if(H.ENDS)H.ENDS[N]={key:'townhunt-xxx',id:'finNN'};
+   播動畫之前先蓋一層透明的 #endShield，免得中間誤按地圖；動畫 3.5 秒後右下角淡淡出現「略過」，最後的小卡出來就收掉。等 9 秒動畫都沒出現（檔案舊、出錯）就照常顯示過關畫面。
+   跟過場一樣（使用者）：動畫一放上來先停在第一格（endhold），畫好了才開始動；播的時候把後面的場景收起來（body.rhide），不然慢手機每秒只剩 7～11 張 */
+const ENDS={38:{key:'townhunt-mag38',id:'mag38',card:1},39:{key:'townhunt-pri39',id:'pri39',card:1},40:{key:'townhunt-ring40',id:'ring40',card:1},41:{key:'townhunt-wed41',id:'wed41',card:1},42:{key:'townhunt-free42',id:'free42'},47:{key:'townhunt-rain47',id:'fin47'},51:{key:'townhunt-letter51',id:'fin51'},54:{key:'townhunt-wind54',id:'fin54'},56:{key:'townhunt-bone56',id:'fin56'},57:{key:'townhunt-bell57',id:'fin57'},58:{key:'townhunt-fire58',id:'fin58'},59:{key:'townhunt-party59',id:'fin59'},60:{key:'townhunt-veil60',id:'fin60'},61:{key:'townhunt-fan61',id:'fin61'},62:{key:'townhunt-bye62',id:'fin62'},63:{key:'townhunt-sutra63',id:'fin63'},64:{key:'townhunt-album64',id:'fin64'},65:{key:'townhunt-album65',id:'fin65'},66:{key:'townhunt-album66',id:'fin66'}};
+function afterEnd(show){const n=level,E=ENDS[n];let seen=0;if(E&&E.key)try{seen=!!(+localStorage.getItem(E.key))}catch(_){}
+ if(!E||seen){setTimeout(show,900);return false}
+ const its=items,gone=()=>level!==n||st.running||items!==its;
+ if(E.run){const back=()=>document.body.classList.remove('rhide');setTimeout(()=>{if(gone())return;try{E.run(()=>{back();if(!gone())show()});setTimeout(()=>{if(!gone())document.body.classList.add('rhide')},650)}catch(e){console.error(e);back();show()}},900);return true}
+ const sh=document.createElement('div');sh.id='endShield';sh.style.cssText='position:fixed;inset:0;z-index:9';document.body.appendChild(sh);
+ const t0=performance.now();let t1=0,sk=null;
+ const mo=E.card?null:new MutationObserver(()=>{const el=document.getElementById(E.id);if(!el)return;mo.disconnect();el.classList.add('endhold');document.body.classList.add('rhide');
+  let k=0;const go=()=>{if(!k){k=1;el.classList.remove('endhold')}};requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(go,0)));setTimeout(go,1200)});if(mo)mo.observe(document.body,{childList:true});
+ const over=()=>{clearInterval(iv);if(mo)mo.disconnect();sh.remove();document.body.classList.remove('rhide')};
+ const iv=setInterval(()=>{if(gone()){over();return}
+  const el=document.getElementById(E.id),now=performance.now();
+  if(!el){if(t1||now-t0>9000){over();setTimeout(()=>{if(!gone())show()},t1?250:0)}return}
+  if(!t1){t1=now;sh.remove()}
+  if(E.card)return;
+  if(el.querySelector('.pbtn')){if(sk){sk.remove();sk=null}return}
+  if(!sk&&now-t1>3500){sk=document.createElement('button');sk.type='button';sk.className='endskip';sk.textContent='略過 ›';sk.onclick=e=>{e.stopPropagation();el.remove();const b=document.getElementById('bgSvg');if(b)b.classList.add('done'+n)};el.appendChild(sk)}},120);
+ return true}
 function win(){cloudWin();updCheck(true);if(PANO)panoSet(false);st.running=false;clearInterval(timer);const total=elapsed();$('#time').textContent=fmt(total);
  const BK='townhunt-best-L'+level;let best=null;try{best=parseFloat(localStorage.getItem(BK))}catch(_){}
  const isBest=!best||total<best;if(isBest){best=total;try{localStorage.setItem(BK,String(total))}catch(_){}}
@@ -885,7 +908,7 @@ function win(){cloudWin();updCheck(true);if(PANO)panoSet(false);st.running=false
  /* 剛過關的「下一站」：從冒險地圖點它也要播過場（2026-11-18e 使用者） */WINGO=hasNext&&prog.unlocked>=nl?nl:0;
  /* 第一次可以自己找新關卡（第 10 關之後）：先跳「晉升進階搜查家」慶祝，再顯示過關畫面 */
  const adv=!LEVELS[level].secret&&!hasNext&&FIND_IDS.some(m=>canFind(m)&&sure(m))&&!advSeen();
- setTimeout(()=>{sfx.win();if(adv)advCeremony(()=>$('#winOv').classList.remove('hide'));else $('#winOv').classList.remove('hide')},900);cloudAfterWin(ns)}
+ const wait=afterEnd(()=>{sfx.win();if(adv)advCeremony(()=>$('#winOv').classList.remove('hide'));else $('#winOv').classList.remove('hide');if(wait)setTimeout(cloudAsk,1000)});cloudAfterWin(ns,wait)}
 $('#againBtn').onclick=()=>{if(updNow({a:'go',n:level}))return;$('#winOv').classList.add('hide');curtain(()=>{setLevel(level);newGame()})};
 $('#startBtn').onclick=()=>{ac();curtain(()=>{loadScene(level);$('#startOv').classList.add('hide');newGame()},'把東西藏好⋯')};
 let tCount=0,tTimer;
@@ -1462,7 +1485,7 @@ function cloudPanel(){const link=CLD.code?location.origin+location.pathname+'?mo
   try{if(!(bestOf(n)>0))localStorage.setItem('townhunt-best-L'+n,'300');if(starsOf(n)<3)localStorage.setItem('townhunt-stars-L'+n,'3')}catch(_){}
   if(L_.find){if(!prog.found.includes(n))prog.found.push(n)}else prog.unlocked=Math.max(prog.unlocked,n);rodeAdd(n);(L_.types||[]).forEach(t=>{try{colAdd(t.id)}catch(_){}})}
   saveProg();try{renderMap()}catch(_){}toast(first20()?'🧪 前 20 關都完成了（3 星），公會和第 21 關以後都開了':'🧪 有關卡沒有完成，請看 Console',2800)})};a.parentNode.insertBefore(b,a)}}
-function cloudAfterWin(ns){if(CLEV){CLEV.st=ns||0;logPush(CLEV);CLEV=null}cloudSync(true);setTimeout(cloudAsk,1900)}
+function cloudAfterWin(ns,wait){if(CLEV){CLEV.st=ns||0;logPush(CLEV);CLEV=null}cloudSync(true);if(!wait)setTimeout(cloudAsk,1900)} /* wait：有結尾動畫，過關畫面出來後才問名字 */
 /* ================= 還沒上傳的關卡（2026-12-23f 使用者：levels.js 有登記、但 level{n}.js 還沒放上去，就當作沒有這一關） =================
    index.html 在 boot 之前呼叫 fileCheck(boot)：問伺服器找路關卡、秘境、室內的檔案在不在，回 404 的從關卡清單拿掉
    → 路人不提、過關不說「到處問問看」、地圖和公會都不出現。檔案一放上去，下次打開就會出現。
@@ -1504,7 +1527,7 @@ if(!TL){try{const v=+String(localStorage.getItem('townhunt-lastlv')||'').replace
 window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuffle,limb,shade,wob,OL,SNOW,SKIN,HAIR,SHIRT,PANTS,HATS,kid,chibi,act,wrapAn,heart,bubble,noteM,peekHead,faceHead,headOnly,
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
- ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,OCCR,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
+ ENDS,ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,OCCR,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
  itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,pick:(x,y)=>{const i=pickSprite(x,y);return i===null?null:sprites[i]},sprites:()=>sprites,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 2026-12-10 使用者：流水帳的「模式」都是「一般」。原因之一：委託模式中關掉遊戲、再打開時，公會程式（guild.js）比第一局晚載入，

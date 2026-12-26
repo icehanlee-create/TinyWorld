@@ -374,10 +374,8 @@ function ending(done){if(document.getElementById('end35')){done&&done();return}
  const next=()=>{if(i>=ENDL.length){bt.style.opacity='1';mo.textContent='';return}ln.textContent=ENDL[i++];try{if(i===1)tone(220,1.2,'sine',.03)}catch(_){}mo.textContent=i>=ENDL.length?'':'▼';if(i>=ENDL.length)tm=setTimeout(()=>{bt.style.opacity='1'},900)};
  tm=setTimeout(next,700);bt.onclick=e=>{e.stopPropagation();close()};ov.onclick=()=>{if(bt.style.opacity==='1')return;clearTimeout(tm);next()}}
 H.END35=ending;
-/* 過關畫面出現時（第 35 關）先播收尾過場；過關畫面還在後面，關掉過場就看得到星星 */
-(function watch(){const w=document.getElementById('winOv');if(!w){setTimeout(watch,500);return}
- let was=w.classList.contains('hide');
- new MutationObserver(()=>{const now=w.classList.contains('hide');if(was&&!now){try{if(H.level&&H.level()===N)ending()}catch(_){}}was=now}).observe(w,{attributes:true,attributeFilter:['class']})})();
+/* 過關時先播收尾過場，看完才出現過關畫面（2026-12-26e：改由 core.js afterEnd 安排） */
+if(H.ENDS)H.ENDS[N]={run:ending};
 })();
 
 /* ================= 出口：第 34 關武具庫後方的石段（第 34 關 2 星後，傳令足輕出現在石段口，頭上「…」） ================= */
