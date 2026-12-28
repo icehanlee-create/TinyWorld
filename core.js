@@ -640,15 +640,26 @@ function tkFace(sv){try{const g=sv.firstElementChild,R=sv.getScreenCTM().inverse
  for(const e of g.querySelectorAll('circle[stroke="none"][fill="#2b2420"]')){const r0=+e.getAttribute('r');if(r0<1||r0>2.6)continue;const m=R.multiply(e.getScreenCTM()),k=Math.hypot(m.a,m.b),x=+e.getAttribute('cx')||0,y=+e.getAttribute('cy')||0;ey.push({k:k*r0/1.5,x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f})}
  if(ey.length&&ey.length<5&&scene!==58){const e=ey.reduce((p,q)=>q.k>p.k*1.1?q:p),n=ey.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<14*e.k),x=n.reduce((p,q)=>p+q.x,0)/n.length,y=n.reduce((p,q)=>p+q.y,0)/n.length,z=42*e.k;if(s>z*1.35){sv.setAttribute('viewBox',`${x-z/2} ${y-z*.5} ${z} ${z}`);return}}
 if(s>0)sv.setAttribute('viewBox',`${b.x+b.width/2-s/2} ${b.y-s*.04} ${s} ${s}`)}catch(_){}}
-/* 框縮到剛好包住文字（換行以後右邊不留一大塊空白） */
-function tkFit(el){try{const k=el.offsetWidth/(el.getBoundingClientRect().width||1),r=document.createRange(),T=document.createTreeWalker(el,4);let a=1e9,b=-1e9;while(T.nextNode()){r.selectNodeContents(T.currentNode);for(const q of r.getClientRects())if(q.width){a=Math.min(a,q.left);b=Math.max(b,q.right)}}if(b>a)el.style.width=Math.min(el.offsetWidth,Math.ceil((b-a)*k)+1)+'px'}catch(_){}}
+/* 框縮到剛好包住文字（換行以後右邊不留一大塊空白）。
+   2026-12-29 使用者：很多關一行放得下的台詞被折成兩行（「沙丘好高，爬上去腿／好痠。」）→ 以前每次都把量到的寬度寫死，字型晚一點載入或寬度有小數就放不下。
+   ①一行放得下的完全不設寬度；②兩行以上才縮，縮完行數變多就還原；③最後一行太短（不到五個字寬），框再收窄一點，讓上一行分幾個字下來；④字型載入後重量一次（tkRefit） */
+function tkFit(el){try{el.style.width='';const k=el.offsetWidth/(el.getBoundingClientRect().width||1),rs=n=>{const r=document.createRange(),T=document.createTreeWalker(n,4),o=[];while(T.nextNode()){r.selectNodeContents(T.currentNode);for(const q of r.getClientRects())if(q.width)o.push(q)}return o};
+ const all=rs(el);if(!all.length)return;const fs=parseFloat(getComputedStyle(el).fontSize)||14,h=el.offsetHeight,max=el.getBoundingClientRect().width*k,bl=[...el.children].filter(c=>c.tagName==='DIV'),P=bl.length?bl:[el];
+ const last=()=>P.map(p=>{const q=rs(p);if(!q.length)return 1e9;const y=Math.max(...q.map(c=>c.bottom)),l=q.filter(c=>c.bottom>y-fs*.7/k);return l.length===q.length?1e9:(Math.max(...l.map(c=>c.right))-Math.min(...l.map(c=>c.left)))*k});
+ if(last().every(v=>v>1e8))return;   /* 每一段都只有一行：框自己會剛好 */
+ const span=()=>{const q=rs(el);return (Math.max(...q.map(c=>c.right))-Math.min(...q.map(c=>c.left)))*k},put=w=>{el.style.width=w+'px'};
+ if(Math.min(...last())<fs*5.1)for(let w=Math.floor(max)-fs/2;w>max*.55;w-=fs/2){put(w);if(el.offsetHeight>h){el.style.width='';break}if(Math.min(...last())>=fs*5.1)break}
+ if(Math.min(...last())<fs*5.1)el.style.width='';
+ const keep=el.style.width,w=Math.ceil(span())+3;if(w<max){put(w);if(el.offsetHeight>h)el.style.width=keep}}catch(_){}}
+const tkRefit=()=>{const e=toastEl.querySelector('.tkt');if(e&&toastEl.classList.contains('show'))tkFit(e)};
+try{document.fonts.addEventListener('loadingdone',tkRefit)}catch(_){}
 function toastDraw(m,o){m=String(m);const E=toastEl;E.classList.remove('tk','tf');let face=o&&o.face,ttl='';
  if(face){const t=m.match(/^(📖[^\n]*)\n/u);if(t){ttl=t[1];m=m.slice(t[0].length)}}
  const nm=!TKSYS.test(m)&&!/^[^：]*(?:是|只有|還沒有)[^：]*：/.test(m)&&m.match(TKNAME);
  if(face){const b=tkJoin(nm?m.slice(nm[0].length):m,1).replace(/\n/g,'');E.classList.add('tk','tf');
   E.innerHTML=`<div class="tkp"><svg viewBox="-60 -110 120 120" aria-hidden="true"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${face}</g></svg>${nm?`<i>${tkEsc(nm[1])}</i>`:''}</div><div class="tkt">${ttl?`<b>${tkEsc(ttl)}</b>`:''}${tkSents(b).map(s=>`<div>${tkPhr(s)}</div>`).join('')}</div>`;tkFace(E.querySelector('svg'));tkFit(E.querySelector('.tkt'));return}
  if(nm||o&&o.talk||/^「/.test(m)||!TKSYS.test(m)&&sprites.some(s=>s.say===m)){E.classList.add('tk');E.innerHTML=`<div class="tkt">${tkJoin(m,1).split('\n').map(l=>{const n=(nm||l!==m)&&l.match(TKNAME);return `<div>${n?`<i>${tkEsc(n[0])}</i>`:''}${tkWords(n?l.slice(n[0].length):l)}</div>`}).join('')}</div>`;tkFit(E.firstChild);return}
- E.textContent=TKSYS.test(m)?m:tkJoin(m)}
+ E.innerHTML=`<div class="tkt">${(TKSYS.test(m)?m:tkJoin(m)).split('\n').map(l=>`<div>${tkWords(l)||'&nbsp;'}</div>`).join('')}</div>`;tkFit(E.firstChild)}
 function toast(m,ms=1500,stay=false,o){toastDraw(m,o);toastEl.classList.add('show');toastEl.classList.toggle('stay',!!stay);clearTimeout(toastT);toastS=stay?Date.now():0;
  if(!stay)toastT=setTimeout(toastOff,Math.max(ms,Math.min(9000,1200+String(m).replace(/\s/g,'').length*140)))}
 function toastStay(m,o){toast(m,0,true,o)}
