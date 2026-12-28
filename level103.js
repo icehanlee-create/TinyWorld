@@ -218,7 +218,7 @@ const STORY={giver:TEACH,who0:'曬衣竿上的風箏線裡纏著一隻小貓頭�
  thanks:{target:'咕咕：「咕咕～」（開心地歪著頭）',helper:'吹笛的小忍者：下次要聽笛子，再來寺廟的屋頂找我！'},
  reset(E){platReset();const ent=E.ent;Object.keys(ent).forEach(k=>delete ent[k]);featReset(E);
   ent.giver={role:'giver',x:TEACH.x,y:TEACH.y,w:26,h:56,block:true,bub:'？',art:giverArt};
-  ent.target={role:'target',x:OWL.x,y:OWL.y,w:30,h:96,art:targetArt};
+  ent.target={role:'target',x:OWL.x,y:OWL.y,w:30,h:96,art:targetArt,face:()=>owlArt(true)};
   ent.helper={role:'helper',x:FLUTE.x,y:FLUTE.y,w:28,h:56,block:true,art:helperArt,bub:''}},
  on:{
   /* 第 4 步：點咕咕 → 笛聲飄過來 → 咕咕掙開風箏線 → 飛到主角頭上跟著走 */

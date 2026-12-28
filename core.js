@@ -437,18 +437,18 @@ function onSpriteTap(sp){const S=STORIES[scene];
  const role=sp===storySp.giver?'giver':sp===storySp.target?'target':sp===storySp.helper?'helper':null;
  if(S&&story&&role){
   if(story.busy)return true;
-  if(story.done){toast(role==='giver'?`${S.who}：謝謝你幫忙！`:'牠現在很開心～',1600);return true}
+  if(story.done){toast(role==='giver'?`${S.who}：謝謝你幫忙！`:'牠現在很開心～',1600,false,role==='giver'?{face:sp.svg}:null);return true}
   const want=SEQ[story.step];
   if(role===want){const msg=[S.ask,S.need,S.got,S.ok][story.step];story.step++;
    if(story.step>=SEQ.length){finishStory();return true}
-   toastStay(msg);storyBubble();if(story.step===3)sfx.found();if(story.step===4&&S.reunion)reunion(S);return true}
+   toastStay(msg,{face:sp.svg});storyBubble();if(story.step===3)sfx.found();if(story.step===4&&S.reunion)reunion(S);return true}
   // 順序不對：給提示，不扣分
   const hint=role==='giver'?(story.step===0?S.ask:`${S.who}：拜託你了，${story.step>=4?'快帶回來給我！':'找到了嗎？'}`)
    :role==='target'?(story.step===0?'這是誰家的寶貝？好像有人在找牠⋯':story.step===2?S.need:(story.step>=4&&S.reunion)?`牠已經回到${S.who}身邊了，去跟${S.who}說說話吧！`:'牠乖乖跟著你，快帶回去吧！')
    :(story.step<2?'（看起來正在忙⋯也許之後會需要幫忙）':'已經幫過你囉！');
-  toastStay(hint);if(story.step===0&&role==='giver')story.step=1;return true}
+  toastStay(hint,/^[（牠這已]/.test(hint)?null:{face:sp.svg});if(story.step===0&&role==='giver')story.step=1;return true}
  for(const c of [clovers.story,clovers.bonus]){if(c&&!c.revealed&&!c.found&&sp===c.host){if(c.kind==='story'&&!(story&&story.done))return false;revealClover(c);return true}}
- if(sp.say){toast(sp.say,1800);talkTick();return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
+ if(sp.say){toast(sp.say,1800,false,{talk:1});talkTick();return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
  return false}
 /* ---- 小故事團聚（2026-11-24，使用者選 A＋D；先在極光山頂試）：STORIES[n].reunion={fly?:true,prints?:'paw'|'shoe',dur?:秒,card?:()=>SVG,say?:'…'}
    第 4 步（點目標第二次）之後：目標從原地沿路走／飛回提問的人身邊（畫面跟著，走路會留腳印）→ 到了冒愛心 → 跳出「團聚小卡」特寫（約 2.6 秒，可點掉）
@@ -485,7 +485,7 @@ function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!
   w.remove();setTimeout(()=>prints.remove(),2500);
   for(let i=0;i<3;i++)setTimeout(()=>floatText(g.x+(i-1)*18,g.y-70-i*6,'💗'),i*180);
   try{[784,988,1175,1568].forEach((q,i)=>tone(q,.18,'triangle',.12,i*.09))}catch(_){}
-  setTimeout(()=>{if(story===my)reunionCard(S,()=>{if(story!==my)return;story.busy=false;toastStay(R.say||`${S.who}：（張開雙手）你回來了！⋯⋯快過來讓我說聲謝謝！`)})},700)};
+  setTimeout(()=>{if(story===my)reunionCard(S,()=>{if(story!==my)return;story.busy=false;toastStay(R.say||`${S.who}：（張開雙手）你回來了！⋯⋯快過來讓我說聲謝謝！`,{face:storySp.giver&&storySp.giver.svg})})},700)};
  requestAnimationFrame(step)}
 /* 重新開始時：團聚搬走的目標回到原本的位置和樣子（使用者 11-24 回報） */
 function reunionReset(){const ov=document.getElementById('reuOv');if(ov)ov.remove();const tg=storySp&&storySp.target,h=tg&&tg._home;if(!h)return;if(h.w)tg.w=h.w;
@@ -502,7 +502,7 @@ function reunionCard(S,done){let ov=document.getElementById('reuOv');if(ov)ov.re
  ov.addEventListener('pointerdown',close);setTimeout(close,2800)}
 function finishStory(){if(!story||story.done)return;story.done=true;story.step=SEQ.length;const S=STORIES[scene];storyBubble();colStory(level);sfx.typeDone();
  const c=clovers.story,g=storySp.giver;if(g){burst(g.x,g.y-40);floatText(g.x,g.y-70,'📖 故事完成！')}
- if(c&&!c.found){addSpark(c,'fast');toastStay(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我剛剛看到 🍀 幸運草藏在${dirFrom(g||{x:c.x,y:c.y},c)}的${HOSTN[c.host.kind]||'東西'}後面，去點點看！`)}
+ if(c&&!c.found){addSpark(c,'fast');toastStay(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我剛剛看到 🍀 幸運草藏在${dirFrom(g||{x:c.x,y:c.y},c)}的${HOSTN[c.host.kind]||'東西'}後面，去點點看！`,{face:storySp.giver&&storySp.giver.svg})}
  else if(!c){st.clover=true;colClover(level);toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}
  else toast(`📖 故事完成：${S.title}！`,3200)}
 function dirFrom(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<160)return '這附近';
@@ -618,9 +618,40 @@ muteBtn.onclick=()=>{muted=!muted;setMuteUI();try{localStorage.setItem('townhunt
    ②toastStay（小故事的對話）留著不消失，玩家點畫面任何地方才關（那一下照常有作用），下方有一行小字提示 */
 const toastEl=$('#toast');let toastT,toastS=0;
 function toastOff(){toastS=0;toastEl.classList.remove('show','stay')}
-function toast(m,ms=1500,stay=false){toastEl.textContent=m;toastEl.classList.add('show');toastEl.classList.toggle('stay',!!stay);clearTimeout(toastT);toastS=stay?Date.now():0;
+/* 2026-12-28 使用者：對話排版統一由這裡決定，台詞裡不用再手動斷行。
+   ①小故事：淺色卡片＋頭像，名字在臉下面，句尾才換行，一句太長先在逗號折；②有人說話（「名字：台詞」或路人的 say）：和小提示一樣的黑框，靠左，名字在句首（黃色），寫滿一行才換；③其他小提示：原本的黑框，置中。
+   第 4 個參數 o：{face:角色的 svg}＝小故事頭像；{talk:1}＝沒有名字也當作有人說話。 */
+const TKSYS=/^(?:提示|新地點開放|存圖失敗|進度已|歡迎你|找不到|圖片)|^(?:🧪|📖|💬|🧭|📜|✨|🍀)/u,TKNAME=/^([^：「」『』。！？，⋯…\n]{1,14})：/;
+const tkEsc=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const TKSEG=(()=>{try{return new Intl.Segmenter('zh-Hant',{granularity:'word'})}catch(_){return null}})();
+/* 手動斷行接回去；句尾、換人說話、冒號後面才留著（full＝全部接起來，只留換人說話） */
+const tkJoin=(m,full)=>String(m).replace(/[ \t]*\n[ \t]*/g,(x,at,s)=>{const a=s[at-1]||'',b=s.slice(at+x.length);if(TKNAME.test(b)&&/[。！？⋯…）」]/.test(a))return '\n';if(!full&&/[。！？⋯…）」]/.test(a))return '\n';return /[A-Za-z0-9]/.test(a)&&/^[A-Za-z0-9]/.test(b)?' ':''});
+/* 一個詞包成一塊，不會拆到兩行；標點跟著前一個詞、上引號跟著下一個詞 */
+const tkWords=s=>{if(!TKSEG)return tkEsc(s);const o=[];for(const{segment:w}of TKSEG.segment(s)){const l=o[o.length-1];if(/^\s+$/.test(w))o.push(' ');else if(l&&l!==' '&&(/^[，。！？、；：」』）⋯…～~）]+$/.test(w)||/[「『（]$/.test(l)))o[o.length-1]+=w;else o.push(w)}
+ if(o.length>1&&o[o.length-1].length<4&&o[o.length-2]!==' '&&(o[o.length-2]+o[o.length-1]).length<9){const w=o.pop();o[o.length-1]+=w}   /* 最後一行不要只剩一個字 */
+ return o.map(w=>w===' '?' ':w.length<2||w.length>9?tkEsc(w):`<span class="tw">${tkEsc(w)}</span>`).join('')};
+const tkSents=t=>t.replace(/）（/g,'）\u0001（').split('\u0001').reduce((all,b)=>{let pre='';const a=(b.match(/[^。！？⋯…]*(?:[。！？～]+[」』）]*|[⋯…]+[。！？]*[」』）]*|$)/g)||[b]).filter(x=>x.trim()).reduce((a,s)=>{if(a.length&&/^[⋯…]+$/.test(s)){pre=s;return a}s=pre+s;pre='';const l=a[a.length-1];if(a.length&&(l.length<7||s.length<4||/^[，、）」]/.test(s)))a[a.length-1]+=s;else a.push(s);return a},[]);if(pre&&a.length)a[a.length-1]+=pre;return all.concat(a)},[]);   /* 句子前面的「⋯⋯」跟著下一句 */
+const tkPhr=s=>(s.match(/[^，；。！？⋯…]*(?:[，；。！？⋯…～]+[」』）]*|$)/g)||[s]).filter(x=>x).map(p=>p.length>19?tkWords(p):`<span class="tp">${tkWords(p)}</span>`).join('');
+/* 頭像：有大頭娃娃的頭就對準頭，動物和東西就對準上半部 */
+function tkFace(sv){try{const g=sv.firstElementChild,R=sv.getScreenCTM().inverse();let h=null;for(const e of g.querySelectorAll('circle[cy="-35"][r="13"]')){const m=R.multiply(e.getScreenCTM()),k=Math.hypot(m.a,m.b),x=+e.getAttribute('cx')||0,q={r:13*k,x:m.a*x-35*m.c+m.e,y:m.b*x-35*m.d+m.f};if(!h||q.r>h.r*1.05)h=q}
+ if(h){const s=h.r*2.6;sv.setAttribute('viewBox',`${h.x-s/2} ${h.y-h.r*.18-s/2} ${s} ${s}`);return}
+ const b=g.getBBox(),s=Math.max(b.width,Math.min(b.height,b.width*1.25))*1.08,ey=[];
+ /* 小動物躲在蛋糕塔、推車、書架這類大東西旁邊：對準眼睛，不然只看得到東西（第 58 關小龍的鼻孔會被當成眼睛，略過） */
+ for(const e of g.querySelectorAll('circle[stroke="none"][fill="#2b2420"]')){const r0=+e.getAttribute('r');if(r0<1||r0>2.6)continue;const m=R.multiply(e.getScreenCTM()),k=Math.hypot(m.a,m.b),x=+e.getAttribute('cx')||0,y=+e.getAttribute('cy')||0;ey.push({k:k*r0/1.5,x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f})}
+ if(ey.length&&ey.length<5&&scene!==58){const e=ey.reduce((p,q)=>q.k>p.k*1.1?q:p),n=ey.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<14*e.k),x=n.reduce((p,q)=>p+q.x,0)/n.length,y=n.reduce((p,q)=>p+q.y,0)/n.length,z=42*e.k;if(s>z*1.35){sv.setAttribute('viewBox',`${x-z/2} ${y-z*.5} ${z} ${z}`);return}}
+if(s>0)sv.setAttribute('viewBox',`${b.x+b.width/2-s/2} ${b.y-s*.04} ${s} ${s}`)}catch(_){}}
+/* 框縮到剛好包住文字（換行以後右邊不留一大塊空白） */
+function tkFit(el){try{const k=el.offsetWidth/(el.getBoundingClientRect().width||1),r=document.createRange(),T=document.createTreeWalker(el,4);let a=1e9,b=-1e9;while(T.nextNode()){r.selectNodeContents(T.currentNode);for(const q of r.getClientRects())if(q.width){a=Math.min(a,q.left);b=Math.max(b,q.right)}}if(b>a)el.style.width=Math.min(el.offsetWidth,Math.ceil((b-a)*k)+1)+'px'}catch(_){}}
+function toastDraw(m,o){m=String(m);const E=toastEl;E.classList.remove('tk','tf');let face=o&&o.face,ttl='';
+ if(face){const t=m.match(/^(📖[^\n]*)\n/u);if(t){ttl=t[1];m=m.slice(t[0].length)}}
+ const nm=!TKSYS.test(m)&&!/^[^：]*(?:是|只有|還沒有)[^：]*：/.test(m)&&m.match(TKNAME);
+ if(face){const b=tkJoin(nm?m.slice(nm[0].length):m,1).replace(/\n/g,'');E.classList.add('tk','tf');
+  E.innerHTML=`<div class="tkp"><svg viewBox="-60 -110 120 120" aria-hidden="true"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${face}</g></svg>${nm?`<i>${tkEsc(nm[1])}</i>`:''}</div><div class="tkt">${ttl?`<b>${tkEsc(ttl)}</b>`:''}${tkSents(b).map(s=>`<div>${tkPhr(s)}</div>`).join('')}</div>`;tkFace(E.querySelector('svg'));tkFit(E.querySelector('.tkt'));return}
+ if(nm||o&&o.talk||/^「/.test(m)||!TKSYS.test(m)&&sprites.some(s=>s.say===m)){E.classList.add('tk');E.innerHTML=`<div class="tkt">${tkJoin(m,1).split('\n').map(l=>{const n=(nm||l!==m)&&l.match(TKNAME);return `<div>${n?`<i>${tkEsc(n[0])}</i>`:''}${tkWords(n?l.slice(n[0].length):l)}</div>`}).join('')}</div>`;tkFit(E.firstChild);return}
+ E.textContent=TKSYS.test(m)?m:tkJoin(m)}
+function toast(m,ms=1500,stay=false,o){toastDraw(m,o);toastEl.classList.add('show');toastEl.classList.toggle('stay',!!stay);clearTimeout(toastT);toastS=stay?Date.now():0;
  if(!stay)toastT=setTimeout(toastOff,Math.max(ms,Math.min(9000,1200+String(m).replace(/\s/g,'').length*140)))}
-function toastStay(m){toast(m,0,true)}
+function toastStay(m,o){toast(m,0,true,o)}
 document.addEventListener('pointerdown',()=>{if(toastS&&Date.now()-toastS>250)toastOff()},true);
 /* 2026-11-21 使用者：很多關卡的物件圖示上下左右被切到 → 圖示框自動配合每個物件的實際範圍（量一次記起來）。
    沒超出 ±19（留 2 給外框線）的照舊用 -21 -21 42 42；超出的以物件中心為準、框放大到剛好裝得下（圖示等於縮小一點），場景裡的物件大小不變。 */

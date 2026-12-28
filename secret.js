@@ -356,22 +356,23 @@ function make(C){
  function goalTick(){if(!goalOn||C.goal.manual||!atGoal())return;   /* C.goal.manual：秘境自己決定什麼時候過關（月夜屋頂要爬上火見櫓） */goalOn=false;arrowUntil=0;if(C.goal.arrive)H.toast(C.goal.arrive,2400);H.burst(C.goal.x,C.goal.y-60);setTimeout(()=>H.win(),900)}
 
  /* ---- 連環小故事（5 步：提問的人 → 目標 → 幫手 → 目標 → 提問的人） ---- */
+ const fc_=(S,k)=>{try{const e=ent[k],f=e&&e.face?e.face():e&&e.art?e.art():typeof S[k]==='function'?S[k]():'';return f?{face:f}:null}catch(_){return null}};   /* 對話卡片的頭像 */
  function roleTap(role){const S=STORIES[C.n];if(!S)return;
   if(story.done){H.toast(role==='giver'?`${S.who}：謝謝你！`:C.story.thanks?.[role]||'牠現在很開心～',1800);return}
   const want=SEQ[story.step];
-  if(role===want){const k=story.step,msg=[S.ask,S.need,S.got,S.ok][k];const go=()=>{story.step++;if(story.step>=SEQ.length){finish();return}H.toast(msg,4600);if(story.step===1)setBub('giver','…');if(story.step===3)H.sfx.found()};
+  if(role===want){const k=story.step,msg=[S.ask,S.need,S.got,S.ok][k];const go=()=>{story.step++;if(story.step>=SEQ.length){finish();return}H.toast(msg,4600,false,fc_(S,role));if(story.step===1)setBub('giver','…');if(story.step===3)H.sfx.found()};
    const hook=C.story.on&&C.story.on[k];if(hook){cut++;pause();hook(E,()=>{cut--;resume();go()})}else go();return}
   const hint=role==='giver'?(story.step===0?S.ask:`${S.who}：拜託你了，${story.step>=4?'快帶回來給我！':'找到了嗎？'}`)
    :role==='target'?(story.step===0?(C.story.who0||'這是誰家的寶貝？好像有人在找牠⋯'):story.step===2?S.need:'牠乖乖跟著你，快帶回去吧！')
    :(story.step<2?(C.story.busy||'（看起來正在忙⋯也許之後會需要幫忙）'):'已經幫過你囉！');
-  H.toast(hint,3400);if(story.step===0&&role==='giver'){story.step=1;setBub('giver','…')}}
+  H.toast(hint,3400,false,/^[（牠這已]/.test(hint)?null:fc_(S,role));if(story.step===0&&role==='giver'){story.step=1;setBub('giver','…')}}
  function setBub(id,t){const e=ent[id];if(e){e.bub=t;e.drawn=null}}
  E.setBub=setBub;
  function finish(){story.done=true;story.step=SEQ.length;const S=STORIES[C.n],g=ent.giver;setBub('giver','♥');H.colStory(C.n);H.sfx.typeDone();
   if(C.story.finish)C.story.finish(E);
   if(g){H.burst(g.x,g.y-40);H.floatText(g.x,g.y-70,'📖 故事完成！')}
   const c=clv.story;sparks();
-  if(c&&!c.found)H.toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我看到 🍀 幸運草藏在${C.where(g||P,c.host)}，去翻翻看！`,6500);
+  if(c&&!c.found)H.toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我看到 🍀 幸運草藏在${C.where(g||P,c.host)}，去翻翻看！`,6500,false,fc_(S,'giver'));
   else if(!c){H.game().clover=true;H.colClover(C.n);H.toast(`📖 故事完成：${S.title}！送你一株幸運草 🍀`,3200)}}
  E.drawItems=()=>drawItems();/* 2026-12-25 月光魔毯：物件從雲裡、天上現身時重畫 */E.J=J;E.cam=cam;E.drawDyn=()=>drawDyn();   /* 跳躍狀態（會動的平台要把落腳點跟著移動：J.x1） */
  E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};

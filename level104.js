@@ -356,9 +356,9 @@ const STORY={giver:GIV,who0:'涼亭旁的草叢裡，有誰縮成一團，\n頭�
   e.target={role:'target',x:TGT.x,y:TGT.y,w:60,h:50,bub:'',art:targetArt};
   e.helper={role:'helper',x:HLP.x,y:HLP.y,w:112,h:84,bub:'',art:()=>sm(mA)}},
  on:{
-  0:(E,done)=>{hush(11);done();H.toast(STORIES[N].ask,7600);setTimeout(()=>{if(E.storyState().step===1)H.toast('公主：你們在說什麼呀？\n阿拉丁：沒、沒什麼！在聊天氣。',3000)},7900)},
-  1:(E,done)=>{hush(7);done();H.toast(STORIES[N].need,6200)},
-  2:(E,done)=>{hush(6);done();H.toast(STORIES[N].got,5400)},
+  0:(E,done)=>{hush(11);done();H.toast(STORIES[N].ask,7600,false,{face:E.ent.giver.art()});setTimeout(()=>{if(E.storyState().step===1)H.toast('公主：你們在說什麼呀？\n阿拉丁：沒、沒什麼！在聊天氣。',3000)},7900)},
+  1:(E,done)=>{hush(7);done();H.toast(STORIES[N].need,6200,false,{face:E.ent.target.art()})},
+  2:(E,done)=>{hush(6);done();H.toast(STORIES[N].got,5400,false,{face:E.ent.helper.art()})},
   3:(E,done)=>{hush(8);const c=E.ent.target;[659,784,988,784,880,1175].forEach((n,i)=>{try{H.tone(n,.28,'sine',.05,i*.26)}catch(_){}});
    for(let i=0;i<3;i++)setTimeout(()=>H.floatText(c.x-20+i*20,c.y-60,'♪'),i*380);
    setTimeout(()=>{H.burst(c.x,c.y-20);c._a=null;c.art=targetFree;c.drawn=null;c.w=44;c.h=44;c.y-=26;E.redraw();
