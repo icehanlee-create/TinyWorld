@@ -372,13 +372,18 @@ function moverStart(){try{
  const lay=document.createElementNS('http://www.w3.org/2000/svg','g');lay.id='mv39';lay.setAttribute('class','on');bg.appendChild(lay);
  const SPN=H.sprites.map(sp=>({y:sp.y,el:document.querySelector(`#bg [data-n="${sp.n}"]`)})).filter(q=>q.el).sort((a,b)=>a.y-b.y);
  const M={crew:[],t0:performance.now(),ph:Math.random()*RR.L*2};
- M.depth=(g,y)=>{let lo=0,hi=SPN.length;while(lo<hi){const m=(lo+hi)>>1;if(SPN[m].y<=y)lo=m+1;else hi=m}const nx=SPN[lo];if(nx){if(g.nextSibling!==nx.el)nx.el.parentNode.insertBefore(g,nx.el)}else if(g.parentNode!==lay)lay.appendChild(g)};
+ /* 2026-12-28 使用者：物件一直閃動，變得太好找。原因：①同一格有兩台車時，每 8 格就互相搬來搬去（每秒 50 多次），iPhone 整層重畫 ②車子經過時把路邊的物件藏起來再顯示。
+    改成：①記住目前在哪一格，換格才搬 ②路邊的物件一開始就放進佈景裡（sink），車子自然從前面擋過去，不再藏起來 */
+ const slot=y=>{let lo=0,hi=SPN.length;while(lo<hi){const m=(lo+hi)>>1;if(SPN[m].y<=y)lo=m+1;else hi=m}return lo};
+ M.depth=(g,y)=>{const lo=slot(y);if(g._sl===lo)return;g._sl=lo;const nx=SPN[lo];if(nx)nx.el.parentNode.insertBefore(g,nx.el);else lay.appendChild(g)};
+ M.sink=it=>{if(it.occ||it.found||!it.el||it.el.closest('.itw'))return;const q=it.r*it.sc;let y=it.y;H.sprites.forEach(s=>{if(s.y>y&&Math.abs(s.x-it.x)<s.w/2+q&&s.y-s.h<it.y+q)y=s.y});const nx=SPN[slot(y)];if(!nx)return;
+  const w=document.createElementNS('http://www.w3.org/2000/svg','g'),L=it.el.parentNode;w.setAttribute('class','itw');['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>w.setAttribute(a,L.getAttribute(a)));w.appendChild(it.el);nx.el.parentNode.insertBefore(w,nx.el)};
  const ORDER=[0,1,2,3,4,6,7],OFFS=[0,58,116,174,262,350,408];
  ORDER.forEach((i,k)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','on');g.setAttribute('stroke',OL);g.setAttribute('stroke-width','2');g.setAttribute('stroke-linejoin','round');g.setAttribute('stroke-linecap','round');
   const a1=`<g>${crewArt(i,1)}</g>`,a2=`<g>${crewArt(i,-1)}</g>`;g.innerHTML=a1;lay.appendChild(g);M.crew.push({g,i,k,a1,a2,dir:1,off:OFFS[k]})});
  const its=H.items();
  M.near=its.filter(it=>it.el&&aveDist(it.x-X0,it.y)<AVW/2+60);
- M.near.forEach(i=>{const e=i.el.nextElementSibling;i._st=i.occ&&e&&e.classList.contains('still')?e:null});
+ M.near.forEach(M.sink);
  /* 拿著東西的人：這一局的物件被移走了，就顯示干擾物 */
  H.sprites.forEach(sp=>{if(!sp.hand||!/^h_/.test(sp.kind))return;const el=document.querySelector(`#bg [data-n="${sp.n}"] .hd39`);if(el)el.setAttribute('opacity',its.some(i=>!i.found&&Math.hypot(i.x-sp.x-sp.hand[0],i.y-sp.y-sp.hand[1])<8)?0:1)});
  MV=M;requestAnimationFrame(moverTick)}catch(e){console.error(e)}}
@@ -388,12 +393,6 @@ function moverTick(now){const M=MV;if(!M||H.scene()!==N||!document.getElementByI
  M.crew.forEach(c=>{const SPAN=408,L2=RR.L-SPAN;const [d,dir]=pingpong(lead,L2);const dd=dir>0?d+SPAN-c.off:d+c.off;const [x,y]=along(RR,dd);
   if(dir!==c.dir){c.dir=dir;c.g.innerHTML=dir>0?c.a1:c.a2}
   c.x=x;c.y=y;c.g.setAttribute('transform',`translate(${f(x)},${f(y)})`);if(dp)M.depth(c.g,y)});
- if(M.fr%3===0)(M.near||[]).forEach(it=>{const o=it.occ;
-  const oc=!!(it._st&&M.crew.some(b=>Math.abs(o.x-b.x)<(o.w||40)/2+(b.i===4?70:28)&&b.y>o.y&&b.y-90<o.y));
-  const cov=oc||!it.found&&M.crew.some(b=>Math.abs(it.x-b.x)<(b.i===4?66:30)&&it.y<b.y+2&&it.y>b.y-(b.i===4?110:70));
-  if(cov!==!!it._cov){it._cov=cov;if(!it.found)it.el.style.visibility=cov?'hidden':''}
-  if(it.found&&it._cov){it._cov=false;it.el.style.visibility=''}
-  if(it._st&&oc!==!!it._oc){it._oc=oc;it._st.style.visibility=oc?'hidden':''}});
  requestAnimationFrame(moverTick)}
 H.NGHOOKS.push(sc_=>{MV=null;if(sc_!==N)return;setTimeout(moverStart,90)});
 H.MV39=()=>MV; /* 測試用 */

@@ -458,7 +458,7 @@ const clip=`<g transform="translate(13,-14)"><rect x="-6" y="-8" width="12" heig
 const svg=found=>`<g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">`+stand+act(0,0,1,{view:'side',pose:'hold',plain:true,top:'tee',bottom:'pants',skin:'#f6d2b0',hair:'#7a4a2a',hs:2,hat:(H.HATS37?H.HATS37.sunW:-1),shirt:'#f2882e',pants:'#3f5a7a',mood:2,extra:clip},'nod')+
  (found?'':`<g class="qbob">${H.bubble(14,-74,'dots').replace(/r="1\.7"/g,'r="1.75"')}</g>`)+`</g>`;
 const pv=()=>`<div style="width:220px;height:110px;border-radius:10px;overflow:hidden">${(H.PV37?H.PV37():'').replace('width="120" height="84" viewBox="0 0 120 84"','width="220" height="110" viewBox="0 8 120 70" preserveAspectRatio="xMidYMid slice"')}</div>`;
-H.EXITS[N]={x:EX.x,y:EX.y,w:60,h:80,svg,ask:{pv,title:'要報名明天一早的泳渡嗎？',
+H.EXITS[N]={layer:'depth',x:EX.x,y:EX.y,w:60,h:80,svg,ask:{pv,title:'要報名明天一早的泳渡嗎？',
  text:'志工姊姊：明天天一亮就是<b>泳渡日月潭</b>！<br>幾千頂紅色、黃色的泳帽，從碼頭一路游到對岸的終點拱門。<br>泳帽戴好、跟屁蟲綁好，要一起去嗎？',
  again:'志工姊姊：又要去泳渡啦？泳帽戴好，跟屁蟲綁好！',
  go:'🏊 戴上泳帽出發',wait:'之後再說',waitMsg:'志工姊姊：好，報名處一直開著，想去再來找我。'}};

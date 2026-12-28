@@ -766,8 +766,16 @@ function tapSecretHint(wx,wy){const sp=hintSp;if(!sp||!(Math.abs(wx-sp.x)<sp.w*.
  return true}
 /* ---- 新關卡的出口（find）：畫在物件下面一層；點了問要不要出發 ---- */
 const exitOn=n=>{const L=LEVELS[n],E=EXITS[n];return !!(L&&L.find&&E&&(n===TESTN?testFrom(n):L.find.from)===scene&&!SEC()&&!lock20(n)&&(canFind(n)||isFound(n)))};
-function drawExits(){let lo=document.getElementById('exitL');if(!lo){lo=document.createElementNS(NS,'g');lo.id='exitL';['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>lo.setAttribute(a,itemsL.getAttribute(a)));itemsL.parentNode.insertBefore(lo,itemsL)}
- let h='';for(const n of FIND_IDS){if(!exitOn(n))continue;const E=EXITS[n];try{h+=`<g class="exitG" data-exit="${n}" transform="translate(${E.x},${E.y})">${E.svg(isFound(n))}</g>`}catch(e){console.error(e)}}lo.innerHTML=h}
+function drawExits(){const bgL=document.getElementById('bg');let lo=document.getElementById('exitL');if(!lo){lo=document.createElementNS(NS,'g');lo.id='exitL';['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>lo.setAttribute(a,itemsL.getAttribute(a)));itemsL.parentNode.insertBefore(lo,itemsL)}
+ bgL.querySelectorAll('.exitW').forEach(e=>e.remove());
+ /* 2026-12-28 使用者：第 36 關入口一直閃、蓋到騎單車的人，第 69 關地上的腳印蓋到路人 → EXITS[n].layer:'depth'＝照 y 插進佈景之間
+    （站在前面的人、經過的車會擋在它前面；也不會跟著前景層重畫而閃）；EXITS[n].ground(found)＝地上的部分（腳印、地毯…），畫在所有人和佈景下面；都沒設＝照舊畫在物件層 */
+ const put=(E,h_,ref)=>{const w=document.createElementNS(NS,'g');w.setAttribute('class','exitW on');['stroke','stroke-width','stroke-linejoin','stroke-linecap'].forEach(a=>w.setAttribute(a,itemsL.getAttribute(a)));w.innerHTML=h_;(ref?ref.parentNode:bgL).insertBefore(w,ref)};
+ const spEl=sp=>bgL.querySelector(`[data-n="${sp.n}"]`);
+ let h='';for(const n of FIND_IDS){if(!exitOn(n))continue;const E=EXITS[n];try{const W_=(s,c)=>`<g class="${c}" data-exit="${n}" transform="translate(${E.x},${E.y})">${s}</g>`,g_=W_(E.svg(isFound(n)),'exitG');
+  if(E.ground){let ref=null;for(const sp of sprites){const e=spEl(sp);if(e&&(!ref||e.compareDocumentPosition(ref)&4))ref=e}put(E,W_(E.ground(isFound(n)),'exitGr'),ref)}
+  if(E.layer!=='depth'){h+=g_;continue}
+  let ref=null,ry=1e9;for(const sp of sprites){if(sp.y<=E.y||sp.y>=ry)continue;const e=spEl(sp);if(e){ry=sp.y;ref=e}}put(E,g_,ref)}catch(e){console.error(e)}}lo.innerHTML=h}
 function tapExit(wx,wy){const pad=Math.max(0,10/view.s-8);for(const n of FIND_IDS){if(!exitOn(n))continue;const E=EXITS[n];
  if(Math.abs(wx-E.x)<E.w/2+pad&&wy<=E.y+10&&wy>=E.y-E.h){askExit(n);return true}}return false}
 let exitPaused=0;
