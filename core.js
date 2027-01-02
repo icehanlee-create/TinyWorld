@@ -690,19 +690,19 @@ muteBtn.onclick=()=>{muted=!muted;setMuteUI();try{localStorage.setItem('townhunt
 const toastEl=$('#toast');let toastT,toastS=0;
 function toastOff(){toastS=0;toastEl.classList.remove('show','stay')}
 /* 2026-12-28 使用者：對話排版統一由這裡決定，台詞裡不用再手動斷行。
-   ①小故事：淺色卡片＋頭像，名字在臉下面，句尾才換行，一句太長先在逗號折；②有人說話（「名字：台詞」或路人的 say）：和小提示一樣的黑框，靠左，名字在句首（黃色），寫滿一行才換；③其他小提示：原本的黑框，置中。
+   ①小故事：淺色卡片＋頭像，名字在臉下面，寫滿一行才換行（2027-01-02 使用者改：逗號、分號、句尾都不換行）；②有人說話（「名字：台詞」或路人的 say）：和小提示一樣的黑框，靠左，名字在句首（黃色），寫滿一行才換；③其他小提示：原本的黑框，置中。
    第 4 個參數 o：{face:角色的 svg}＝小故事頭像；{talk:1}＝沒有名字也當作有人說話。 */
 const TKSYS=/^(?:提示|新地點開放|存圖失敗|進度已|歡迎你|找不到|圖片)|^(?:🧪|📖|💬|🧭|📜|✨|🍀)/u,TKNAME=/^([^：「」『』。！？，⋯…\n]{1,14})：/;
 const tkEsc=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const TKSEG=(()=>{try{return new Intl.Segmenter('zh-Hant',{granularity:'word'})}catch(_){return null}})();
 /* 手動斷行接回去；句尾、換人說話、冒號後面才留著（full＝全部接起來，只留換人說話） */
 const tkJoin=(m,full)=>String(m).replace(/[ \t]*\n[ \t]*/g,(x,at,s)=>{const a=s[at-1]||'',b=s.slice(at+x.length);if(TKNAME.test(b)&&/[。！？⋯…）」]/.test(a))return '\n';if(!full&&/[。！？⋯…）」]/.test(a))return '\n';return /[A-Za-z0-9]/.test(a)&&/^[A-Za-z0-9]/.test(b)?' ':''});
+/* 斷詞常把「芝麻糖」「纜車線」拆成兩段：單字的名詞尾巴跟著前面的詞；句首的「我、你、他」跟著後面的詞，不要單獨留在行尾 */
+const TKTAIL=/^[糖店帽師船車線台燈鼓茶杯球石花葉匠屋街湯粉果餅紙筆刀傘鞋魚鳥熊龍]$/;
 /* 一個詞包成一塊，不會拆到兩行；標點跟著前一個詞、上引號跟著下一個詞 */
-const tkWords=s=>{if(!TKSEG)return tkEsc(s);const o=[];for(const{segment:w}of TKSEG.segment(s)){const l=o[o.length-1];if(/^\s+$/.test(w))o.push(' ');else if(l&&l!==' '&&(/^[，。！？、；：」』）⋯…～~）]+$/.test(w)||/[「『（]$/.test(l)))o[o.length-1]+=w;else o.push(w)}
+const tkWords=s=>{if(!TKSEG)return tkEsc(s);const o=[];for(const{segment:w}of TKSEG.segment(s)){const l=o[o.length-1];if(/^\s+$/.test(w))o.push(' ');else if(l&&l!==' '&&(TKTAIL.test(w)&&/[\u4e00-\u9fff]{2}$/.test(l)&&l.length<6||/(?:^|[，。！？；⋯…「（])[我你您他她牠它]$/.test(l)&&/^[\u4e00-\u9fff]/.test(w)||/^[，。！？、；：」』）⋯…～~）]+$/.test(w)||/[「『（]$/.test(l)))o[o.length-1]+=w;else o.push(w)}
  if(o.length>1&&o[o.length-1].length<4&&o[o.length-2]!==' '&&(o[o.length-2]+o[o.length-1]).length<9){const w=o.pop();o[o.length-1]+=w}   /* 最後一行不要只剩一個字 */
  return o.map(w=>w===' '?' ':w.length<2||w.length>9?tkEsc(w):`<span class="tw">${tkEsc(w)}</span>`).join('')};
-const tkSents=t=>t.replace(/）（/g,'）\u0001（').split('\u0001').reduce((all,b)=>{let pre='';const a=(b.match(/[^。！？⋯…]*(?:[。！？～]+[」』）]*|[⋯…]+[。！？]*[」』）]*|$)/g)||[b]).filter(x=>x.trim()).reduce((a,s)=>{if(a.length&&/^[⋯…]+$/.test(s)){pre=s;return a}s=pre+s;pre='';const l=a[a.length-1];if(a.length&&(l.length<7||s.length<4||/^[，、）」]/.test(s)))a[a.length-1]+=s;else a.push(s);return a},[]);if(pre&&a.length)a[a.length-1]+=pre;return all.concat(a)},[]);   /* 句子前面的「⋯⋯」跟著下一句 */
-const tkPhr=s=>(s.match(/[^，；。！？⋯…]*(?:[，；。！？⋯…～]+[」』）]*|$)/g)||[s]).filter(x=>x).map(p=>p.length>19?tkWords(p):`<span class="tp">${tkWords(p)}</span>`).join('');
 /* 頭像：有大頭娃娃的頭就對準頭，動物和東西就對準上半部 */
 function tkFace(sv){try{const g=sv.firstElementChild,R=sv.getScreenCTM().inverse();let h=null;for(const e of g.querySelectorAll('circle[cy="-35"][r="13"]')){const m=R.multiply(e.getScreenCTM()),k=Math.hypot(m.a,m.b),x=+e.getAttribute('cx')||0,q={r:13*k,x:m.a*x-35*m.c+m.e,y:m.b*x-35*m.d+m.f};if(!h||q.r>h.r*1.05)h=q}
  if(h){const s=h.r*2.6;sv.setAttribute('viewBox',`${h.x-s/2} ${h.y-h.r*.18-s/2} ${s} ${s}`);return}
@@ -728,7 +728,7 @@ function toastDraw(m,o){m=String(m);const E=toastEl;E.classList.remove('tk','tf'
  if(face){const t=m.match(/^(📖[^\n]*)\n/u);if(t){ttl=t[1];m=m.slice(t[0].length)}}
  const nm=!TKSYS.test(m)&&!/^[^：]*(?:是|只有|還沒有)[^：]*：/.test(m)&&m.match(TKNAME);
  if(face){const b=tkJoin(nm?m.slice(nm[0].length):m,1).replace(/\n/g,'');E.classList.add('tk','tf');
-  E.innerHTML=`<div class="tkp"><svg viewBox="-60 -110 120 120" aria-hidden="true"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${face}</g></svg>${nm?`<i>${tkEsc(nm[1])}</i>`:''}</div><div class="tkt">${ttl?`<b>${tkEsc(ttl)}</b>`:''}${tkSents(b).map(s=>`<div>${tkPhr(s)}</div>`).join('')}</div>`;tkFace(E.querySelector('svg'));tkFit(E.querySelector('.tkt'));return}
+  E.innerHTML=`<div class="tkp"><svg viewBox="-60 -110 120 120" aria-hidden="true"><g stroke="${OL}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">${face}</g></svg>${nm?`<i>${tkEsc(nm[1])}</i>`:''}</div><div class="tkt">${ttl?`<b>${tkEsc(ttl)}</b>`:''}<div>${tkWords(b)}</div></div>`;tkFace(E.querySelector('svg'));tkFit(E.querySelector('.tkt'));return}
  if(nm||o&&o.talk||/^「/.test(m)||!TKSYS.test(m)&&sprites.some(s=>s.say===m)){E.classList.add('tk');E.innerHTML=`<div class="tkt">${tkJoin(m,1).split('\n').map(l=>{const n=(nm||l!==m)&&l.match(TKNAME);return `<div>${n?`<i>${tkEsc(n[0])}</i>`:''}${tkWords(n?l.slice(n[0].length):l)}</div>`}).join('')}</div>`;tkFit(E.firstChild);return}
  E.innerHTML=`<div class="tkt">${(TKSYS.test(m)?m:tkJoin(m)).split('\n').map(l=>`<div>${tkWords(l)||'&nbsp;'}</div>`).join('')}</div>`;tkFit(E.firstChild)}
 function toast(m,ms=1500,stay=false,o){toastDraw(m,o);toastEl.classList.add('show');toastEl.classList.toggle('stay',!!stay);clearTimeout(toastT);toastS=stay?Date.now():0;
