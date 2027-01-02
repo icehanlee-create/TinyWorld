@@ -311,15 +311,20 @@ function make(C){
   if(story.done){if(role==='giver'){H.toast(`${S.who}：謝謝你！`,1800);return true}if(S.after&&S.after[role]){H.toast(S.after[role],2400);return true}return false}
   const want=SEQ_[story.step];
   if(role===want){if(story.step===SEQ_.length-1){finishStory();return true}
-   const name=role==='giver'?S.who:S.names[role];H.toast(`${name}：${S.say[story.step]}`,4600);story.step++;drawStory();S.act&&S.act(story.step,E);try{if(story.step===3)H.sfx.found()}catch(_){}return true}
+   const name=role==='giver'?S.who:S.names[role];H.toast(`${name}：${story.step<2?H.stClue(S,C.n,story.step,S.say[story.step]):S.say[story.step]}`,4600);story.step++;drawStory();S.act&&S.act(story.step,E);try{if(story.step===3)H.sfx.found()}catch(_){}return true}
   if(story.step===0)return false;   /* 故事還沒開始：照平常點人的反應 */
-  let w=S.wrong&&S.wrong[role];if(typeof w==='function')w=w(story.step);if(w){H.toast(w,2600);return true}if(role==='giver'){H.toast(`${S.who}：${S.say[0]}`,3200);return true}return false}
+  let w=S.wrong&&S.wrong[role];if(typeof w==='function')w=w(story.step);if(w){H.toast(w,2600);return true}if(role==='giver'){H.toast(`${S.who}：${H.stClue(S,C.n,0,S.say[0])}`,3200);return true}return false}
  function finishStory(){const S=C.story;story.busy=true;story.done=true;story.step=SEQ_.length;H.colStory(C.n);H.sfx.typeDone();drawStory();
   const after=()=>{story.busy=false;const c=pick(S.clover);clv.story={x:c.x,y:c.y,found:false};drawStory();
    H.toast(`📖 ${S.title}：完成！\n${S.who}：謝謝你！我剛剛看到 🍀 幸運草藏在${c.where}，去找找看！`,6500)};
   const card=()=>H.reunionCard?H.reunionCard({giver:()=>'',target:()=>'',reunion:{card:S.card}},after):after();
   if(S.reunion)S.reunion(E,card);else card()}
  E.storyState=()=>story;E.clovers=()=>clv;
+ /* 2026-12-30 測試模式快捷鈕：室內關沒有走路的主角，只回傳鏡頭要看的位置 */
+ E.testSpot=k=>{const S=C.story;if(!S)return{msg:'這一關沒有小故事'};
+  if(k==='story'||k==='bonus'){const c=clv[k];if(!c)return{msg:k==='story'&&!story.done?'要先完成小故事，幸運草才會出現':'現在沒有這株幸運草'};if(c.found)return{msg:'這株幸運草已經找到了'};
+   if(c.revealed===false&&c.host)return{p:[c.host.x,c.host.y],note:'（藏在'+c.host.name+'底下，點它）'};return{p:[c.x,c.y]}}
+  const h=S.hit[k];return h?{p:[h.x,h.y-h.h*.5]}:{msg:'這一關沒有這個角色'}};
  function tapPeople(wx,wy){const near=(p,r=40)=>Math.abs(wx-p.x)<r&&wy<p.y+8&&wy>p.y-90;
   if(near(C.tender)){H.toast(`${W.who}：${C.lines.idle}`,2400);return}
   for(const G of C.groups||[])if(Math.abs(wx-G.x)<G.w/2&&wy>G.y-G.h&&wy<G.y+12){if(G.tap&&G.tap(E))return;H.toast(G.say,2600);return}

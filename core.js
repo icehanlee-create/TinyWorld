@@ -421,6 +421,73 @@ const qMark=(y=-80,ch='!')=>`<g class="sq"><g class="qbob"><circle cy="${y-12}" 
 const storyThink=S=>{if(!S)return '';if(story&&story.done)return qThink(`<g transform="translate(1.3,-13.7)">${QHEART}</g>`,16,16);return qMark()};
 const bow=(x,y,c)=>`<path d="M${x},${y} l-5,-3 v6Z M${x},${y} l5,-3 v6Z" fill="${c}" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="1.6" fill="${c}" stroke-width="1"/>`;
 const STORIES={};/* 連環小故事：各關檔案自己設 STORIES[關卡] */
+/* 小故事找人的線索（2027-01-02 使用者定，長期規則）：頭上不加記號、畫面不帶過去，讓玩家自己找；只說對方的長相特徵或周圍環境，方位只在周圍不好形容時偶爾用。
+   [找目標, 找幫手]，會接在第 1、2 句台詞後面（換掉原本句尾的括號）；0＝原本的台詞已經有線索。新關卡直接寫在 STORIES[n].clue=[…]，不用加進這張表。 */
+const SCLUE={10:[0,"維修員手上拿著一支大扳手，就在吊椅的纜線旁邊。"],
+16:[0,"修船潛水員戴著圓圓的潛水頭盔，手上拿著一支大扳手。"],
+17:[0,"麵包師傅戴著高高的白廚師帽，抱著一籃麵包。"],
+43:[0,"棉花雲市集裡，有一間毛茸茸的雲朵屋。剪羊毛師傅就在屋子前面，手上拿著剪刀。"],
+44:[0,"雨滴裝瓶線那邊，有一位師傅額頭戴著護目鏡、手上拿著漏斗，旁邊放著一排玻璃瓶。"],
+45:["書頁飛去的那座小雲島，兩頭都接著用書本鋪成的橋。","有一位什麼書都修得好的師傅，留著白鬍子，就在高高的大書架下面。"],
+46:["最後報名的那一位頭上綁著頭帶，抱著小鼓，在風車旁邊練習。",0],
+47:["曬漁網的木架旁邊，有一朵粉紅色的小雲，頭上頂著網子，一直不敢過來。","燈塔腳下有一位看守人，白頭髮、戴眼鏡，手上拿著一把大鑰匙。"],
+48:["爺爺戴著橡實帽、拄著拐杖，剛剛走下木頭拱橋。","爺爺走得好快！水邊的驛站有一位蝸牛車夫，戴著葉子帽，坐在大蝸牛的背上。"],
+49:["老闆戴著黃色的花朵帽，手上拿著花蜜，後面就是擺滿蜜罐的攤子。","噴泉管理員戴著眼鏡，帽子上有一顆水滴，旁邊是一棟粉紅色的花朵屋。"],
+50:["老木匠戴著橡實帽，手上拿著木槌，旁邊有一張工作桌。","廣場的甜點鋪奶奶記性最好。她一頭白髮，端著一盤點心。"],
+51:["發光鹿全身亮亮的，頭上有好大的角，就站在圓圓的大樹旁邊。","貓頭鷹長老會唱歌。他戴著睡帽，站在兔子石像旁邊。"],
+52:["伙房有一排大灶，過了橋就看得到。大廚頭上包著白布巾，手上拿著鏟子。","長滿蘆葦的岸邊有一位姑娘，戴著斗笠、抱著一把蘆葦，旁邊站著稻草人。她點子很多。"],
+53:["綁繩師傅在中間那艘最大的船上，留著白鬍子，手上拿著一捲繩子。","有個書僮頭上綁著兩個小髮包，手上提著一盞燈，站在滿是稻草人的船上。"],
+54:["藍旗手包著藍頭巾、拿著小藍旗，站在一面紫色的大旗子旁邊。","老爺爺留著白鬍子，站在靠江的高崖上，手上拿著一條飄呀飄的布條。"],
+55:["修車師傅留著橘色的大鬍子，額頭戴著護目鏡，就在綠色屋頂的修理廠門口。","問問食堂大廚？她戴著高高的白廚師帽，綁著兩條橘色的辮子。"],
+56:["冠軍爺爺戴著紅帽子，胸前掛著一面獎牌，就在大骨架旁邊。","畫圖的姊姊戴著紫色的扁帽，手上拿著畫紙，就在大頭骨的鼻子前面。"],
+57:["牠的小屋有紅色的屋頂，裡面傳出呼呼的打呼聲。","牠把棉被拉得更高了。鐘錶匠街有一面掛滿時鐘的牆，做鬧鐘的大姊包著紅頭巾，就在牆前面。"],
+58:[0,"小龍感冒，沒有聲音了。照顧小龍的奶奶白頭髮、戴眼鏡，就坐在紅地毯邊邊，她好像看得懂。"],
+59:[0,"不好！快去練武場找老教頭。他留著長長的白鬍子，拿著一根竹棍。"],
+60:["沙僧留著紅鬍子。捲簾殿很好認，門口掛著一串一串的彩色珠子。","有一位木工老仙翁，光頭、白鬍子，手上拿著小輪子，也許他會修捲軸。"],
+61:["鐵扇公主頭上戴著葉子做的冠，手上拿著綠扇子，就站在洞口。","冰品攤老闆戴著斗笠，手上抱著一個涼涼的東西，還會飄雪花。"],
+62:["河邊曬布的架子後面，好像有人露出一條藍色的彩帶。","有一位梳毛大姊，包著綠色的點點頭巾，正在照顧白馬。她最會哄人了。"],
+63:["管書的小和尚戴著眼鏡、抱著書，就在擺滿經書的書架前面。","齋堂前面有一位老和尚，白眉毛、白鬍子，手上拿著一盞燈。他說不定知道下半句。"],
+64:["石匠師傅留著大鬍子、包著藍頭巾，手上拿著木槌，就在蓋到一半的城牆前面。","煮大鍋飯的大嬸包著白頭巾、拿著大湯勺，旁邊有一口冒煙的大鍋。"],
+65:["面具師傅戴著圓眼鏡，頭髮上插著縫衣針，手上拿著一副白面具。","大提琴手的帽子上插滿了羽毛，就坐在大鋼琴旁邊。"],
+66:["瞭望員包著黃頭巾。他好像躲在沙灘上，鑽進一個木桶裡。","有一位補帆的奶奶，什麼高的地方都爬過。她白頭髮、戴眼鏡，旁邊鋪著一片白帆布。"],
+67:["補鼓師傅留著灰鬍子，手上拿著一張鼓皮，旁邊有一面長著大眼睛的紅鼓。","編繩奶奶頭上戴著花，手上拉著一條好長的繩子，旁邊有一台織布架。"],
+68:["爺爺戴著帽子、拄著拐杖，皺著眉頭，站在一張紅椅子旁邊。","芝麻糖奶奶天天都在笑。她頭髮上綁著紅色的帶子，端著一盤芝麻糖，就在條紋攤位中間。"],
+69:["糖果攤老闆戴著暗紅色的圓帽、留著鬍子，旁邊疊著好多木箱。","甘蔗伯那裡說不定有。他戴著尖尖的斗笠，背上背著一大捆甘蔗。"],
+70:["柴堆疊得像一座小山，旁邊好像躲著一團紅紅的東西。","小孫女最會想辦法。她綁著兩個小髮包，就站在紅磚屋旁邊。"],
+71:["燈謎長廊前面有一位老先生，白鬍子、戴眼鏡，手上拿著扇子。他也許猜得到。","搖元宵的阿姨也許知道。她戴著紅色的點點帽、端著湯圓，旁邊有一個大竹篩。"],
+72:["賣冰的老闆留著鬍子，手上端著一碗冰，就在屋頂像貝殼的粉紅色冰店前面。","有個小妹妹戴著黃帽子，坐在小船上幫海龜刷臉。她說不定看到了。"],
+73:["茶屋奶奶一頭白髮，別著一朵紅花，手上端著茶壺。","看瞭望塔的小哥戴著紅帽子、拿著望遠鏡，就在茶屋旁邊。他也許看得懂。"],
+74:["爺爺戴著草帽、留著長長的白鬍子，身邊圍著一圈一圈的竹籬笆。","有個小弟弟戴著潛水鏡、提著籃子，在亮亮的潮池旁邊撈東西。他也許有好辦法。"],
+75:["老闆一頭白髮、戴著眼鏡，手上抱著一個鐘。","點燈的爺爺最晚睡。他戴著綠帽子、留著白鬍子，扛著一根長長的點燈桿。"],
+76:["睡帽先生留著鬍子，戴著藍色的星星睡帽，站在一排臥鋪前面。","餐車廚師最會看東西的方向。他戴著高高的廚師帽，旁邊就是吃飯的座位。"],
+77:["爺爺戴著眼鏡、拄著拐杖，就在壁爐和老鐘前面。","打掃阿姨每個角落都擦過。她拿著雞毛撢子，就在長長的紅地毯旁邊。"],
+78:["那位客人戴著眼鏡，頭髮翹翹的，手上一直舉著號碼牌。","寄物間姊姊最會指路。她戴著紅色的小帽子，後面掛著一整排外套。"],
+79:["那位鄰居紅紅的、方方的，一直站在山坡上，從來沒有動過。","搬家公司工頭什麼都搬過。他紅紅的臉、頭上一支角，就在疊得高高的棉被中間。"],
+80:["有人頭上亮亮的，圍著紅圍巾，一個人站在大石頭旁邊。","提燈婆婆什麼妖怪都認得。她包著紫色的點點頭巾，提著小燈籠，就在帳篷旁邊。"],
+81:["上課鐘掛在木頭校舍的屋頂上，旁邊插著一面小紅旗。","狸貓小弟最會學聲音。他頭上頂著一片葉子，就在菜園旁邊。"],
+82:["撿石爺爺包著紅頭巾、留著白鬍子，在黑黑的沙灘上。","編葉子的姊姊也許有辦法。她頭上別著一朵白花，手上拿著大葉子。"],
+83:["守瓜大叔綁著白色的頭帶、拿著木棍，就站在瓜田裡。","挖木瓜的小弟也許有好東西。他頭髮刺刺的，拿著一支比臉還大的木湯匙。"],
+84:["火山的臉在冒岩漿的大岩壁上，有兩道綠綠的眉毛。","有個小鼓手，頭上插著彩色的羽毛、抱著小鼓，站在一根一根的石柱旁邊。"],
+85:["那張紙鋪在藍白格子的桌布上，比房子還大。","大茶壺的蓋子上有一位瞭望員。站得那麼高，也許看得懂。"],
+86:["雪橇隊長戴著草莓帽子，就站在高高的雪山上。","磨冰大叔從小就認識他們兩個。他戴著藍色的瓶蓋帽、拿著刷子，在彩色的溜冰場上。"],
+87:["火柴盒公寓有一位老奶奶，戴著眼鏡，頭髮上插著一根火柴棒。","有一隻好大好大的舊布熊，打著紅領結，肚子上縫著補丁。也許舊布熊記得。"],
+88:["舊布熊好大好大，打著紅領結，坐在疊起來的書上面。","失物店老闆有話要說。他戴著高高的線軸帽，手上端著一杯熱茶。"],
+89:["聽說寄居蟹現在住在一個粉紅色的尖海螺裡，旁邊有一面紅色大鼓。","貝殼屋老闆娘也許有大一點的。她手上抱著一個粉紅色的海螺，就站在扇貝屋旁邊。"],
+90:["有人看到一隻螃蟹，身上披著紅紅亮亮的衣服，在市集裡走來走去。","布莊老師傅最會做衣服。他戴著藍帽子、留著白鬍子，拿著一把好大的剪刀。"],
+91:["麵攤老闆頭上有一盞小燈，眼睛圓圓的，圍著白圍裙，就在麵攤前面。","小烏賊粉紅粉紅的，手上拿著一張紙，也許有好辦法。"],
+92:["螃蟹爺爺留著白鬍子，手上舉著一張紅凳子。","錘頭鯊木匠最會想辦法。他圍著橘色的圍裙，手上拿著鋸子，旁邊堆著好多禮物。"],
+93:["磨墨爺爺留著白鬍子，肩膀上扛著一枝好大的毛筆。","瀑布那邊有個小童，梳著兩個小髮包，肩膀上挑著兩桶水。"],
+94:["琴師背著長長的琴囊，好像躲在一棵大松樹後面。","小畫童也許知道原因。他抱著一枝比自己還高的毛筆，就在石拱橋附近。"],
+95:["師傅留著長長的白鬍子，頭上插著一枝毛筆，手上端著調色碟。","江邊有一位釣魚老翁，戴著斗笠、拿著釣竿。他最會留人聊天。"],
+101:[0,"游泳選手在白沙灘上，抱著一塊蘆葦做的浮板。"],
+201:["鸚鵡一害怕，就會鑽進有洞洞、一格一格的東西裡。","船艙裡有一位水手抱著手風琴，正在拉歌。"],
+202:["小火精靈最怕冷，應該躲在還有一點溫溫的灰裡面。","有一位老幫廚守著大風箱，吹起來呼呼響。"]};
+/* 目標的名字：台詞開頭「名字：」抓得到就不用寫；抓不到的寫這裡，或 STORIES[n].tname */
+const SNAME={"1": "小白貓","2": "小豬","3": "小猴子","4": "橘貓","5": "小海豹","6": "小柴犬","7": "小水獺","8": "小狸貓","9": "小刺蝟","10": "小松鼠","11": "小駱駝","12": "小跳鼠","13": "小貓","14": "小鹿","17": "信鴿","18": "小白兔","19": "逗點","20": "小白鼠","39": "面紗","85": "大字條","101": "小雛鳥","102": "小狗","103": "咕咕"};
+const stName=s=>{const m=/^([^：「」（）\n]{1,14})：/.exec(s||'');return m?m[1]:''};
+const stTarget=(S,n)=>(S&&S.tname)||SNAME[n]||stName(S&&S.need)||'對方',stHelper=S=>stName(S&&S.got)||'幫手';
+const stClue=(S,n,i,text)=>{const c=((S&&S.clue)||SCLUE[n]||[])[i];if(!c)return text;const b=String(text).replace(/\s*（[^（）]*）\s*$/,'');return (b&&!/：$/.test(b)?b:text)+`（${c}）`};
+const stAsk=(S,n)=>stClue(S,n,0,S.ask),stNeed=(S,n)=>stClue(S,n,1,S.need);
 const SEQ=['giver','target','helper','target','giver'];
 let story=null,storySp={giver:null,target:null,helper:null};
 function placeStory(sc){storySp={giver:null,target:null,helper:null};const S=STORIES[sc];if(!S)return;
@@ -437,16 +504,17 @@ function onSpriteTap(sp){const S=STORIES[scene];
  const role=sp===storySp.giver?'giver':sp===storySp.target?'target':sp===storySp.helper?'helper':null;
  if(S&&story&&role){
   if(story.busy)return true;
-  if(story.done){toast(role==='giver'?`${S.who}：謝謝你幫忙！`:'牠現在很開心～',1600,false,role==='giver'?{face:sp.svg}:null);return true}
+  if(story.done){toast(role==='giver'?`${S.who}：謝謝你幫忙！`:role==='target'&&(scene===39||scene===85)?`${stTarget(S,scene)}已經沒事了～`:`${role==='target'?stTarget(S,scene):stHelper(S)}現在很開心～`,1600,false,{face:sp.svg});return true}
   const want=SEQ[story.step];
-  if(role===want){const msg=[S.ask,S.need,S.got,S.ok][story.step];story.step++;
+  if(role===want){const msg=[stAsk(S,scene),stNeed(S,scene),S.got,S.ok][story.step];story.step++;
    if(story.step>=SEQ.length){finishStory();return true}
    toastStay(msg,{face:sp.svg});storyBubble();if(story.step===3)sfx.found();if(story.step===4&&S.reunion)reunion(S);return true}
-  // 順序不對：給提示，不扣分
-  const hint=role==='giver'?(story.step===0?S.ask:`${S.who}：拜託你了，${story.step>=4?'快帶回來給我！':'找到了嗎？'}`)
-   :role==='target'?(story.step===0?'這是誰家的寶貝？好像有人在找牠⋯':story.step===2?S.need:(story.step>=4&&S.reunion)?`牠已經回到${S.who}身邊了，去跟${S.who}說說話吧！`:'牠乖乖跟著你，快帶回去吧！')
-   :(story.step<2?'（看起來正在忙⋯也許之後會需要幫忙）':'已經幫過你囉！');
-  toastStay(hint,/^[（牠這已]/.test(hint)?null:{face:sp.svg});if(story.step===0&&role==='giver')story.step=1;return true}
+  // 順序不對：給提示，不扣分。同一個人可以再問一次，會把線索重講一遍
+  const T_=stTarget(S,scene),H_=stHelper(S);
+  const hint=role==='giver'?(story.step<=1?stAsk(S,scene):story.step===2?`${S.who}：還沒好嗎？再去看看${T_}怎麼了。`:`${S.who}：有幫手了？快回去找${T_}吧！`)
+   :role==='target'?(story.step===0?`（好像有人正在找${T_}⋯）`:story.step===2?stNeed(S,scene):S.reunion?`（${T_}已經到${S.who}身邊了，去跟${S.who}說說話吧！）`:`（${T_}準備好了，快去告訴${S.who}吧！）`)
+   :(story.step<2?'（看起來正在忙⋯也許之後會需要幫忙）':story.step===3?`${H_}：都交給你囉，快回去找${T_}吧！`:`${H_}：已經幫過你囉！`);
+  toastStay(hint,hint[0]==='（'?null:{face:sp.svg});if(story.step===0&&role==='giver')story.step=1;return true}
  for(const c of [clovers.story,clovers.bonus]){if(c&&!c.revealed&&!c.found&&sp===c.host){if(c.kind==='story'&&!(story&&story.done))return false;revealClover(c);return true}}
  if(sp.say){toast(sp.say,1800,false,{talk:1});talkTick();return true} /* 看板不寫字，點了才跳出名稱（2026-11-11） */
  return false}
@@ -454,7 +522,10 @@ function onSpriteTap(sp){const S=STORIES[scene];
    第 4 步（點目標第二次）之後：目標從原地沿路走／飛回提問的人身邊（畫面跟著，走路會留腳印）→ 到了冒愛心 → 跳出「團聚小卡」特寫（約 2.6 秒，可點掉）
    → 目標留在提問的人旁邊，再點提問的人說謝謝（第 5 步）。沒設 reunion 的關卡維持原樣。 */
 function reunion(S){const R=S.reunion||{},g=storySp.giver,tg=storySp.target;if(!g||!tg)return;
- const el=document.querySelector(`#bg [data-n="${tg.n}"]`);story.busy=true;const my=story;
+ story.busy=true;const my=story;
+ /* 2027-01-02 reunion.call：目標走過去之前，提問的人先喊一句（例：師傅！可以過來看了！）。等玩家看完上一句才喊，喊完才走 */
+ if(R.call&&!R._c){R._c=1;const w8=fn=>{const iv=setInterval(()=>{if(story!==my){clearInterval(iv);R._c=0;return}if(!toastS){clearInterval(iv);fn()}},120)};w8(()=>{toastStay(R.call,{face:g.svg});w8(()=>{reunion(S);R._c=0})});return}
+ const el=document.querySelector(`#bg [data-n="${tg.n}"]`);
  if(el&&!tg._home)tg._home={x:tg.x,y:tg.y,tr:el.getAttribute('transform'),w:tg.w,html:el.innerHTML,dx:el.dataset.x,dy:el.dataset.y,next:el.nextSibling,par:el.parentNode};
  const side=tg.x<g.x?-1:1,ex=g.x+side*(R.gap||34),ey=g.y+4,sx=tg.x,sy=tg.y,PT=[[sx,sy],...(R.path||[]),[ex,ey]],SG=PT.slice(1).map((q,i)=>Math.hypot(q[0]-PT[i][0],q[1]-PT[i][1])),D=SG.reduce((a,b)=>a+b,0),
   /* 12-26c reunion.path：中途要經過的點（例：先走到樓梯口再上樓），沒設就直直走 */
@@ -578,7 +649,7 @@ const loc=e=>({x:e.clientX-rect.left,y:e.clientY-rect.top});
 const clearPts=()=>{if(GRAB){const S=SEC();if(S&&S.dragEnd)S.dragEnd(null);GRAB=null}pts.clear();pinch=null;tap=null};
 /* 2026-11-24k 室內小關卡：按住物件可以拖（控制器 grab／dragMove／dragEnd，座標是 stage 裡的位置）；拖的時候不移動畫面 */
 let GRAB=null;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zpill,#panoBar'))return;rect=stage.getBoundingClientRect();try{stage.setPointerCapture(e.pointerId)}catch(_){}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zpill,#panoBar,#tq'))return;rect=stage.getBoundingClientRect();try{stage.setPointerCapture(e.pointerId)}catch(_){}
  if(e.isPrimary&&pts.size)clearPts();
  pts.set(e.pointerId,loc(e));if(pts.size===1){const p=loc(e);tap={id:e.pointerId,x:p.x,y:p.y,t:performance.now(),moved:false};
   {const S=SEC();if(S&&S.grab&&st.running&&!PANO&&S.grab((p.x-view.tx)/view.s,(p.y-view.ty)/view.s,p.x,p.y)){GRAB={id:e.pointerId};tap=null}}}else{if(GRAB)return;tap=null;startPinch()}});
@@ -730,7 +801,8 @@ const DAYMSG='今天已經發現兩個新地方了，腳有點痠⋯<br>新的�
 const findAfter=n=>(LEVELS[n]&&LEVELS[n].find&&LEVELS[n].find.after)||10;
 /* 2026-12-02 使用者：第 21 關以後（主線編號 21～99）要先完成第 1～20 關（每關都過關過）才能發現、才能玩；測試模式不擋 */
 const first20=()=>{for(let k=1;k<=20;k++)if(!(bestOf(k)>0))return false;return true};
-const lock20=n=>n!==TESTN&&n>=21&&n<100&&!testMode&&!first20();
+const isMain=n=>!!LEVELS[n]&&!LEVELS[n].secret; /* 主線＝不是秘境也不是室內（室內也有 secret），不看編號 */
+const lock20=n=>n!==TESTN&&n>=21&&isMain(n)&&!testMode&&!first20();
 const canFind=n=>{const L=LEVELS[n];if(!L||!L.find||isFound(n)||lock20(n))return false;if(n===TESTN)return true;const a=findAfter(n);return (LEVELS[a]&&LEVELS[a].find?isFound(a):prog.unlocked>=a)&&starsOf(a)>=NEED_STARS}; /* after 可以是另一個 find 關卡（例如滑沙場：綠洲市集拿 2 星後） */
 const isOpen=n=>{const L=LEVELS[n];if(!L||L.secret)return false;if(lock20(n))return false;return L.find?isFound(n):n<=prog.unlocked};
 /* 玩家能去的主線關卡：先照順序的第 1～unlocked 關，再接發現的順序 */
@@ -783,7 +855,7 @@ function clockHold(){clearInterval(timer);if(st.running)$('#time').textContent=f
 function clockRun(reset){if(!st.running)return;if(reset)st.t0=performance.now();clearInterval(timer);timer=setInterval(tick,250);tick()}
 let testMode=false;try{testMode=localStorage.getItem('townhunt-test')==='1'}catch(_){}if(location.hash==='#test')testMode=true;
 function setHintUI(){const b=$('#hintBtn');$('#hintN').textContent=testMode?'∞':st.hintsLeft;b.disabled=(!testMode&&st.hintsLeft<=0)||hintLock||!!TYPES._g} /* 委託模式不能用提示（會透露東西在不在這一關） */
-function applyTestUI(){document.querySelectorAll('.tbtn').forEach(b=>b.style.display=testMode?'':'none');$('#testBadge').style.display=testMode?'':'none';$('#winBtn').style.display=testMode?'':'none';{const pb=$('#panoBtn');if(pb)pb.style.display=testMode?'':'none';if(!testMode&&PANO)panoSet(false)}$('#resetBtn').style.display=testMode?'':'none';setHintUI()}
+function applyTestUI(){document.body.classList.toggle('testHud',testMode);document.querySelectorAll('.tbtn').forEach(b=>b.style.display=testMode?'':'none');$('#testBadge').style.display=testMode?'':'none';$('#winBtn').style.display=testMode?'':'none';{const pb=$('#panoBtn');if(pb)pb.style.display=testMode?'':'none';if(!testMode&&PANO)panoSet(false)}$('#resetBtn').style.display=testMode?'':'none';setHintUI()}
 /* 2026-12-04 使用者：記住上次玩到哪一關，開遊戲時回到那裡（不是一律停在已解鎖的最後一關）。秘境、室內記它的出發地。
    存成文字 'lv12'（雲端合併時文字取新上傳那份；數字會取大的）。 */
 function rememberLv(n){try{if(testMode||window.TEST_LEVEL)return;const L=LEVELS[n];if(!L)return;const m=(L.secret||L.room)?L.home:n;if(m&&LEVELS[m]&&!LEVELS[m].secret&&!LEVELS[m].room)localStorage.setItem('townhunt-lastlv','lv'+m)}catch(_){}}
@@ -1276,17 +1348,21 @@ function colStory(n){if(!COL.s[n]){COL.s[n]=1;saveCol()}}
  const mb=document.createElement('button');mb.id='colBtn';mb.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg><span>收集冊</span>`;
  const mapB=document.getElementById('mapBtn');mapB.parentNode.insertBefore(mb,mapB.nextSibling);
  /* 測試模式專用：快速找到提問的人、目標物、幸運草 */
- [['tPano','🧪 全景（看整張、檢查破圖）'],['tBonus','🧪 找隱藏幸運草'],['tClover','🧪 找故事幸運草'],['tHelper','🧪 找幫手'],['tTarget','🧪 找走失的目標'],['tGiver','🧪 找提問的人']].forEach(([id,t])=>{const b=document.createElement('button');b.id=id;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>${t}</span>`;mb.parentNode.insertBefore(b,mb.nextSibling.nextSibling)})})();
+ [['tBonus','🧪 找隱藏幸運草'],['tClover','🧪 找故事幸運草'],['tHelper','🧪 找幫手'],['tTarget','🧪 找走失的目標'],['tGiver','🧪 找提問的人']].forEach(([id,t])=>{const b=document.createElement('button');b.id=id;b.className='tbtn';b.style.display='none';b.innerHTML=`<span>${t}</span>`;mb.parentNode.insertBefore(b,mb.nextSibling.nextSibling)})})();
+function testRing(p){const g=svgEl('g',{},fx),c=svgEl('circle',{cx:p[0],cy:p[1],r:10,fill:'none',stroke:'#d8413a','stroke-width':4},g);anim(1600,k=>{c.setAttribute('r',10+30*(k*3%1));g.setAttribute('opacity',1-k*.7)},()=>g.remove())}
 function testGo(p,label){closeMenu();if(!p){toast('這一關沒有'+label,1600);return}const s2=Math.max(view.s,base*1.5);tweenTo(s2,p[0],p[1],600);
- setTimeout(()=>{const g=svgEl('g',{},fx),c=svgEl('circle',{cx:p[0],cy:p[1],r:10,fill:'none',stroke:'#d8413a','stroke-width':4},g);anim(1600,k=>{c.setAttribute('r',10+30*(k*3%1));g.setAttribute('opacity',1-k*.7)},()=>g.remove())},620);toast('🧪 '+label,1400)}
-document.getElementById('tGiver').onclick=()=>{const g=storySp.giver;testGo(g&&[g.x,g.y-30],'提問的人')};
-document.getElementById('tHelper').onclick=()=>{const t=storySp.helper;testGo(t&&[t.x,t.y-30],'幫手')};
-document.getElementById('tTarget').onclick=()=>{const t=storySp.target;testGo(t&&[t.x,t.y-t.h*.4],'走失的目標')};
+ setTimeout(()=>testRing(p),620);toast('🧪 '+label,1400)}
+/* 秘境、室內關的故事角色和幸運草記在各自的引擎裡（secret.js、room.js 的 E.testSpot） */
+function secGo(k,label){const L=LEVELS[level],E=L&&(L.secret||L.room)&&SECRETS[level];if(!E||!E.testSpot)return false;closeMenu();const r=E.testSpot(k);
+ if(r.msg){toast('🧪 '+r.msg,1800);return true}
+ if(r.moved){testRing(r.p);toast('🧪 '+label+(r.note||''),1800)}else testGo(r.p,label+(r.note||''));return true}
+document.getElementById('tGiver').onclick=()=>{if(secGo('giver','提問的人'))return;const g=storySp.giver;testGo(g&&[g.x,g.y-30],'提問的人')};
+document.getElementById('tHelper').onclick=()=>{if(secGo('helper','幫手'))return;const t=storySp.helper;testGo(t&&[t.x,t.y-30],'幫手')};
+document.getElementById('tTarget').onclick=()=>{if(secGo('target','走失的目標'))return;const t=storySp.target;testGo(t&&[t.x,t.y-t.h*.4],'走失的目標')};
 const cloverGo=(c,nm)=>{if(!c){testGo(null,nm);return}if(c.found){toast(nm+'已經找到了',1400);return}const h=c.host;
  testGo(c.revealed?[c.x,c.y]:[h.x,h.y-h.h*.4],c.revealed?nm:nm+'藏在這個東西後面'+(c.kind==='story'&&!(story&&story.done)?'（要先完成小故事才點得出來）':'（點它）'))};
-document.getElementById('tPano').onclick=()=>{closeMenu();panoSet(!PANO)};
 /* ---- 測試模式：全景（2026-11-18 使用者要求，主線、找路關卡、秘境都能用） ----
-   上方 ✓ 旁的按鈕（#panoBtn）或選單「🧪 全景」開關。全景時：
+   上方 ✓ 旁的按鈕（#panoBtn）開關。全景時：
    - 解開「不能縮小超過開場」的限制，一開始縮到整張剛好放進畫面，可以拖曳、兩指縮放；點畫面不算找東西、計時暫停。
    - 藏起上方列和下方清單，只留上方小工具列（#panoBar）：標記開關、存成圖片、結束。
    - 標記（#panoL，畫在 fgSvg 最上層，大小跟著縮放換算成固定的螢幕大小）：
@@ -1348,8 +1424,8 @@ function panoShow(url){let ov=document.getElementById('panoImgOv');if(!ov){ov=do
  ov.innerHTML=`<div class="pcard"><p style="margin:4px 0 8px">iPhone：長按圖片 →「加入照片」<br>電腦：按下面的「下載」</p><img src="${url}" alt="全景圖"><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><a class="pbtn" style="text-decoration:none;display:inline-block;padding:10px 18px" href="${url}" download="${nm}">下載</a><button class="sbtn" id="panoImgClose">關閉</button></div></div>`;
  ov.classList.remove('hide');document.getElementById('panoImgClose').onclick=()=>{ov.classList.add('hide');URL.revokeObjectURL(url)}}
 
-document.getElementById('tClover').onclick=()=>cloverGo(clovers.story,'故事幸運草');
-document.getElementById('tBonus').onclick=()=>cloverGo(clovers.bonus,'隱藏幸運草');
+document.getElementById('tClover').onclick=()=>secGo('story','故事幸運草')||cloverGo(clovers.story,'故事幸運草');
+document.getElementById('tBonus').onclick=()=>secGo('bonus','隱藏幸運草')||cloverGo(clovers.bonus,'隱藏幸運草');
 let colUnder=[];
 function openCol(){if(BGBUSY){whenReady(openCol);return}let got=0,tot=0;const seen=new Set(),SEC=[],CNT=new Set();
  let ALL=false;try{ALL=!!(GHOOK.colAll&&GHOOK.colAll())}catch(_){} /* 2026-12-08f 使用者：委託模式的收集冊，每一關列出那一關有的全部東西（平常只列第一次出現的） */
@@ -1593,7 +1669,7 @@ if(!TL){try{const v=+String(localStorage.getItem('townhunt-lastlv')||'').replace
 window.TH={CHATSAY,MAPC,NSPOT,NLAKE,NPEAK,EDGELAND,ROADS,T,f,r,sr,pk,ri,rnd,shuffle,limb,shade,wob,OL,SNOW,SKIN,HAIR,SHIRT,PANTS,HATS,kid,chibi,act,wrapAn,heart,bubble,noteM,peekHead,faceHead,headOnly,
  cat,frog,owl,sheep,chicken,anyDog,dog,swan,pine,roundTree,bush,rock,barrel,crate,pot,lamp,bench,sign,fence,reeds,lily,well,tent,campfire,swirl,signpost,signIcon,stall,
  add,mark,canPlace,scatter,SCATREG,SCATOK,skyBirds,chaikin,bow,qBubble,qThink,qMark,QHEART,GC,GR,CELL,occ,mulberry32,DK,balloon,castle,fountain,house,kayak,lighthouse,mushHouse,rowboat,sailboat,tower,windmill,pig,barn,KIND,POOL,VPLAN:VPLANX,REG,SCREG,SCENES,LEVELS,ART,DECOY,BORROW,TARGET,MAPNODES,OCCK,DECOYSKIP,HEAVY,ANIM,ALWAYS,DUR,
- ENDS,ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,OCCR,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
+ ENDS,ANIMX,ALWAYSX,HEAVYX,SPOTS,BLEND,OCCX,OCCR,SCENE_IMPL,WATERFN,RIDES,MAPHOOKS,mapHook,mapRoute,TAPHOOKS,NGHOOKS,MAPTOP,NEXTINFO,HERE,HOSTK,HOSTN,ferry,OUTFITS,SECRETS,STORIES,SEQ,stTarget,stHelper,stAsk,stNeed,stClue,SKYC,SKYY,FOGFN,EDGEM,EDGED,EDGEDECO,EDGEMY,EDGEFILL,FRINGE,FRINGEX,RESERVE,ROADK,RESETKEYS,BEENF,canDiscover,dayLog,icon,starSvg,HATKIT,EXITS,FIND_IDS,isOpen,isFound,canFind,askExit:n=>askExit(n),drawExits:()=>drawExits(),prog:()=>prog,
  itemsNow:()=>items,fakesNow:()=>fakes,tapAt:(x,y)=>onTap(x*view.s+view.tx,y*view.s+view.ty),foundNow:it=>found(it), /* 測試用 */
  typeOf:id=>LEVELS.slice(1).flatMap(L_=>L_.types||[]).find(t=>t.id===id),colAdd,colClover,colBonus,colStory,reunionCard:(S,cb)=>reunionCard(S,cb),updateCounts,win:()=>win(),goLevel:(n,viaExit)=>goLevel(n,viaExit),level:()=>level,rodeHas,pads:()=>pads(),scr:()=>({w:SW,h:SH,base}),apply:()=>apply(),clampV:()=>clampV(),rezoom:()=>{measure();clampV();apply()},updAnim:()=>updateAnim(),tweenTo:(s,x,y,d,cb)=>tweenTo(s,x,y,d,cb),curtain,pickView,walkPose,DENS,sprites,ride,toast,clockHold,clockRun,burst,floatText,sfx,items:()=>items,game:()=>st,scene:()=>scene,view:()=>view,testOn:()=>testMode,GHOOK,colHas:id=>!!COL.i[id],starsOf,bestOf,openMap:()=>openMap(),first20,lock20,dbg:{clover:()=>clovers,pick:(x,y)=>{const i=pickSprite(x,y);return i===null?null:sprites[i]},sprites:()=>sprites,hint:()=>({sp:hintSp,msg:hintMsg}),step:()=>story&&story.step,storySp:()=>storySp,story:()=>story,center:(x,y)=>{view.s=base*1.4;view.tx=SW/2-x*view.s;view.ty=SH/2-y*view.s;clampV();apply();const r=stage.getBoundingClientRect();return [r.left+x*view.s+view.tx,r.top+y*view.s+view.ty]}},isWater:(x,y)=>isWater(x,y),tone,steamPuff,pineS,cabinSVG};
 /* 2026-12-10 使用者：流水帳的「模式」都是「一般」。原因之一：委託模式中關掉遊戲、再打開時，公會程式（guild.js）比第一局晚載入，
@@ -1616,22 +1692,39 @@ function testEnter(n){const from=testFrom(n);if(!from||!LEVELS[from])return;test
   const E=EXITS[n],A=TESTAT[n],p=A&&A[0]?A:E&&!A?[E.x,E.y-Math.min(60,(E.h||80)/2)]:null;
   setTimeout(()=>{if(TESTN!==n||scene!==from)return;if(p)tweenTo(base*1.35,p[0],p[1],500);toast('🧪 '+LEVELS[n].title+'的入口：'+(A?A[2]:'就在畫面中間，點點看'),4600)},700)},'前往'+LEVELS[from].title+'⋯')))}
 function testRide(n){testStop();toast('🧪 過場準備中⋯',1200);testLoad([testFrom(n),n],()=>ensureFull(n,()=>goLevel(n,1)))}
-/* 2026-12-26 使用者：測試模式可以直接填關卡數，按「前往」就到那一關（不播過場、不看星星；主線、秘境 101～、室內 201～ 都可以）。
-   三個地方都有：開始畫面下方、右上選單最上面、「測入口、看過場」面板上方。 */
-function testJump(v){const n=+String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,''),L=LEVELS[n];
- if(!n||!L){const A=LEVELS.map((l,i)=>l&&i).filter(Boolean),M=A.filter(i=>i<100),X_=A.filter(i=>i>=100);toast(`${n?'沒有第 '+n+' 關':'請先填關卡數'}（主線 1～${Math.max(...M)}）${X_.length?'\n也可以填 '+X_.join('、'):''}`,3600);return false}
- try{document.activeElement&&document.activeElement.blur()}catch(_){}
- testStop();toast('🧪 前往第 '+n+' 關：'+L.title,1600);testLoad([testFrom(n),n],()=>ensureFull(n,()=>{if(!LEVELS[n].types&&!SECRETS[n]){toast('第 '+n+' 關的檔案讀不到',2600);showStart();return}rodeAdd(n);goLevel(n,MAPNODES.some(m=>m.n===n)?0:1)}));return true}
-{const st_=document.createElement('style');st_.textContent=`#menu{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch}#menu>*{flex:none}.tjump{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px;white-space:nowrap}.tjump input{width:66px;height:44px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);font:700 18px/1 var(--ui,sans-serif);text-align:center;padding:0;-webkit-appearance:none;appearance:none}#menu .tjump{padding:4px 8px 6px}.tjump button.tj{flex:none;height:44px;min-height:44px;padding:0 13px;border:2px solid var(--ink)!important;border-radius:11px;background:#f5c842!important;color:var(--ink);font-size:15px;font-weight:700}`;document.head.appendChild(st_)}
-function jumpBox(){const f_=document.createElement('form');f_.className='tjump tbtn';f_.noValidate=true;f_.innerHTML='<span>🧪 第</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="go" aria-label="要直接測試的關卡數"><span>關</span><button type="submit" class="tj">前往</button>';
- f_.onsubmit=e=>{e.preventDefault();const i=f_.querySelector('input');if(testJump(i.value))i.value=''};f_.style.display=testMode?'':'none';return f_}
-function testPanel(){let d=$('#testOv');if(!d){d=document.createElement('div');d.className='overlay hide';d.id='testOv';d.style.zIndex=12;document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.x)){d.classList.add('hide');return}if(!b)return;b.dataset.in?testEnter(+b.dataset.in):b.dataset.ride&&testRide(+b.dataset.ride)}}
- const L_=LEVELS.map((L,n)=>L&&n).filter(n=>n>1&&(NEXTINFO[n]||LEVELS[n].secret)),bs='flex:none;min-height:44px;font-size:14px;padding:0 9px;border-width:2px;border-radius:11px';
- d.innerHTML=`<div class="pcard" style="padding:14px 12px 12px;display:flex;flex-direction:column;max-height:88vh;max-height:88dvh"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1"><b style="font-size:19px;display:block">🧪 測入口、看過場</b><span style="font-size:13px;opacity:.75">入口＝到出發的那一關自己點；過場＝直接播，播完進關</span></div><button class="sbtn" data-x="1" style="${bs}">關閉</button></div><div class="tlist" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1">`+
- L_.map(n=>{const L=LEVELS[n],F=testFrom(n);return `<div data-n="${n}" style="display:flex;align-items:center;gap:6px;padding:7px 6px;border-top:1.5px solid rgba(43,36,32,.14);${n===level?'background:#fbe9b8;border-radius:10px':''}"><div style="flex:1;min-width:0"><b style="font-size:15px;display:block">${n}　${L.title}</b><span style="font-size:12.5px;opacity:.75">${F&&LEVELS[F]?'入口在 '+F+' '+LEVELS[F].title:'照順序開放，沒有場景入口'}</span></div>${F&&LEVELS[F]?`<button class="sbtn" data-in="${n}" style="${bs}">🚪 入口</button>`:''}<button class="sbtn" data-ride="${n}" style="${bs}">🎬 過場</button></div>`}).join('')+'</div></div>';
- d.querySelector('.tlist').before(jumpBox());d.classList.remove('hide');const li=d.querySelector('.tlist'),me=li.querySelector(`[data-n="${level}"]`);if(me)li.scrollTop=me.offsetTop-li.offsetTop-90}
-{const b=document.createElement('button');b.id='tEnter';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 測入口、看過場</span>';b.onclick=()=>{closeMenu();testPanel()};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);
- const sb=document.createElement('button');sb.id='tEnterS';sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 測入口、看過場';sb.onclick=testPanel;const row=document.querySelector('#startOv .testrow');if(row){row.appendChild(sb);row.insertBefore(jumpBox(),row.firstChild)}const mn=$('#menu');if(mn)mn.insertBefore(jumpBox(),mn.firstChild)}
+/* 2027-01-01 使用者：填關卡數的欄位拿掉（不會記得編號），改在「🧪 選關卡」清單每一關按「▶ 進關」直接進去（不播過場、不看星星）。 */
+function testJump(n){const L=LEVELS[n];if(!L)return;
+ testStop();toast('🧪 前往第 '+n+' 關：'+L.title,1600);testLoad([testFrom(n),n],()=>ensureFull(n,()=>{if(!LEVELS[n].types&&!SECRETS[n]){toast('第 '+n+' 關的檔案讀不到',2600);showStart();return}rodeAdd(n);goLevel(n,MAPNODES.some(m=>m.n===n)?0:1)}))}
+{const st_=document.createElement('style');st_.textContent=`#menu{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch}#menu>*{flex:none}`;document.head.appendChild(st_)}
+function testPanel(){let d=$('#testOv');if(!d){d=document.createElement('div');d.className='overlay hide';d.id='testOv';d.style.zIndex=12;document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.x)){d.classList.add('hide');return}if(!b)return;if(b.dataset.go){d.classList.add('hide');testJump(+b.dataset.go)}else b.dataset.in?testEnter(+b.dataset.in):b.dataset.ride&&testRide(+b.dataset.ride)}}
+ const L_=LEVELS.map((L,n)=>L&&n).filter(Boolean),bs='flex:none;min-height:44px;font-size:14px;padding:0 7px;border-width:2px;border-radius:11px';
+ d.innerHTML=`<div class="pcard" style="padding:14px 12px 12px;display:flex;flex-direction:column;max-height:88vh;max-height:88dvh"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="flex:1"><b style="font-size:19px;display:block">🧪 選關卡</b><span style="font-size:13px;opacity:.75">進關＝直接進去；入口＝到出發的那一關自己點；過場＝播完進關</span></div><button class="sbtn" data-x="1" style="${bs}">關閉</button></div><div class="tlist" style="overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1">`+
+ L_.map(n=>{const L=LEVELS[n],F=testFrom(n);return `<div data-n="${n}" style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;padding:7px 6px;border-top:1.5px solid rgba(43,36,32,.14);${n===level?'background:#fbe9b8;border-radius:10px':''}"><div style="flex:1 0 100%;min-width:0"><b style="font-size:15px;display:block">${n}　${String(L.title).replace(/^第[^關]{1,4}關[\s．.・:：]*/,'')}</b><span style="font-size:12.5px;opacity:.75">${F&&LEVELS[F]?'入口在 '+F+' '+String(LEVELS[F].title).replace(/^第[^關]{1,4}關[\s．.・:：]*/,''):n===1?'第一關':'照順序開放，沒有場景入口'}</span></div>${F&&LEVELS[F]?`<button class="sbtn" data-in="${n}" style="${bs}">🚪入口</button>`:''}${n>1&&(NEXTINFO[n]||L.secret)?`<button class="sbtn" data-ride="${n}" style="${bs}">🎬過場</button>`:''}<button class="sbtn" data-go="${n}" style="${bs};background:#f5c842">▶進關</button></div>`}).join('')+'</div></div>';
+ d.classList.remove('hide');const li=d.querySelector('.tlist'),me=li.querySelector(`[data-n="${level}"]`);if(me)li.scrollTop=me.offsetTop-li.offsetTop-90}
+{const b=document.createElement('button');b.id='tEnter';b.className='tbtn';b.style.display='none';b.innerHTML='<span>🧪 選關卡</span>';b.onclick=()=>{closeMenu();testPanel()};const a=document.getElementById('tGiver');a.parentNode.insertBefore(b,a);
+ const sb=document.createElement('button');sb.id='tEnterS';sb.className='sbtn tbtn';sb.style.cssText='display:none;flex:none;margin-top:6px';sb.textContent='🧪 選關卡';sb.onclick=testPanel;const row=document.querySelector('#startOv .testrow');if(row)row.appendChild(sb)}
+/* 2026-12-30 使用者：測試模式左上角的快捷鈕（◀ 上一關、本關入口、下一關 ▶、ⓘ 編號和名稱、找提問的人／走失的目標／幫手、兩種幸運草，可收合）。
+   以目前所在關卡 ±1（主線、秘境、室內各自接續），停在出發地的入口旁；正停在某一關的入口時，以那一關起算。
+   沒有場景入口的（2～10 照順序開放）直接播過場進關。 */
+{const st_=document.createElement('style');st_.textContent=`#tq{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 86px);z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:6px;transition:opacity .45s}#tqRow,#tqRow2,#tqRow3{display:flex;gap:6px}#tqRow2 button,#tqRow3 button{white-space:nowrap}#tq button{height:40px;min-width:40px;padding:0 9px;border:2px solid #2b2420;border-radius:12px;background:rgba(255,250,240,.93);color:#2b2420;font-size:14px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.2)}#tq.min .tqx{display:none}#tqInfo{display:none;max-width:250px;background:#2b2420;color:#fffaf0;border-radius:12px;padding:7px 12px;font-size:14px;line-height:1.5;white-space:pre-line}body.riding #tq,body.cine #tq,body.panoOn #tq{opacity:0;pointer-events:none}`;document.head.appendChild(st_);
+ const d=document.createElement('div');d.id='tq';st_.textContent+='body.testHud #hud{gap:5px;padding:0 6px}body.testHud #hud .ring{display:none}body.testHud #hud .hb{width:40px;height:40px}';d.className='tbtn';d.style.display='none';
+ d.innerHTML='<div id="tqRow"><button data-a="min" aria-label="收合或打開快捷鈕">🧪</button><button class="tqx" data-a="prev" aria-label="上一關">◀</button><button class="tqx" data-a="here">本關入口</button><button class="tqx" data-a="next">下一關 ▶</button><button class="tqx" data-a="info" aria-label="關卡編號和名稱">ⓘ</button></div><div id="tqRow2" class="tqx"><button data-a="tGiver">找提問的人</button><button data-a="tTarget">找走失的</button><button data-a="tHelper">找幫手</button></div><div id="tqRow3" class="tqx"><button data-a="tClover" aria-label="找故事幸運草">🍀💬</button><button data-a="tBonus" aria-label="找隱藏幸運草">🍀🔍</button></div><div id="tqInfo"></div>';
+ /* 選單裡原本那幾顆收起來，改由這裡按（元素留著，其他測試按鈕靠它定位） */
+ const FIND=['tGiver','tTarget','tHelper','tClover','tBonus'].map(id=>document.getElementById(id));FIND.forEach(b=>{b.classList.remove('tbtn');b.style.display='none'});
+ try{if(localStorage.getItem('thtq-min')==='1')d.classList.add('min')}catch(_){}
+ stage.appendChild(d);let busy=0,tm=0;const info=d.querySelector('#tqInfo');
+ const atDoor=()=>TESTN&&scene===testFrom(TESTN)?TESTN:0;
+ const name=n=>'第 '+n+' 關・'+String(LEVELS[n].title).replace(/^第[^關]{1,4}關[\s．.・:：]*/,'');
+ const jump=dir=>{if(Date.now()-busy<1500)return;const cur=atDoor()||level,grp=n=>LEVELS[n].room?2:LEVELS[n].secret?1:0;
+  const A=LEVELS.map((L,n)=>L&&n).filter(n=>n&&grp(n)===grp(cur)),n=A[A.indexOf(cur)+dir];
+  if(!n){toast(dir>0?'這已經是最後一關了':'這已經是第一關了',1600);return}
+  busy=Date.now();info.style.display='none';const F=testFrom(n);
+  if(F&&LEVELS[F])testEnter(n);else if(NEXTINFO[n]){toast('🧪 第 '+n+' 關沒有場景入口，播過場進關',1800);testRide(n)}else testJump(n)};
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a==='min'){const m=d.classList.toggle('min');info.style.display='none';try{localStorage.setItem('thtq-min',m?'1':'0')}catch(_){}}
+  else if(a==='info'){clearTimeout(tm);const t=atDoor();info.textContent=name(level)+(t?'\n正在測入口：'+name(t):'');info.style.display='block';tm=setTimeout(()=>info.style.display='none',3500)}
+  else if(a.startsWith('t')){info.style.display='none';document.getElementById(a).onclick()}
+  else jump(a==='next'?1:a==='prev'?-1:0)}}
 applyTestUI();
 /* 2026-11-21w 開機讀取（見上面「遊戲讀取」）：第一段只載主線 1～已解鎖＋現在這一關的出口與秘境，第二段在背景載其他 */
 loadOv(true);

@@ -358,13 +358,14 @@ function make(C){
  /* ---- 連環小故事（5 步：提問的人 → 目標 → 幫手 → 目標 → 提問的人） ---- */
  const fc_=(S,k)=>{try{const e=ent[k],f=e&&e.face?e.face():e&&e.art?e.art():typeof S[k]==='function'?S[k]():'';return f?{face:f}:null}catch(_){return null}};   /* 對話卡片的頭像 */
  function roleTap(role){const S=STORIES[C.n];if(!S)return;
-  if(story.done){H.toast(role==='giver'?`${S.who}：謝謝你！`:C.story.thanks?.[role]||'牠現在很開心～',1800);return}
+  if(story.done){H.toast(role==='giver'?`${S.who}：謝謝你！`:C.story.thanks?.[role]||`${role==='target'?H.stTarget(S,C.n):H.stHelper(S)}現在很開心～`,1800);return}
   const want=SEQ[story.step];
-  if(role===want){const k=story.step,msg=[S.ask,S.need,S.got,S.ok][k];const go=()=>{story.step++;if(story.step>=SEQ.length){finish();return}H.toast(msg,4600,false,fc_(S,role));if(story.step===1)setBub('giver','…');if(story.step===3)H.sfx.found()};
+  if(role===want){const k=story.step,msg=[H.stAsk(S,C.n),H.stNeed(S,C.n),S.got,S.ok][k];const go=()=>{story.step++;if(story.step>=SEQ.length){finish();return}H.toast(msg,4600,false,fc_(S,role));if(story.step===1)setBub('giver','…');if(story.step===3)H.sfx.found()};
    const hook=C.story.on&&C.story.on[k];if(hook){cut++;pause();hook(E,()=>{cut--;resume();go()})}else go();return}
-  const hint=role==='giver'?(story.step===0?S.ask:`${S.who}：拜託你了，${story.step>=4?'快帶回來給我！':'找到了嗎？'}`)
-   :role==='target'?(story.step===0?(C.story.who0||'這是誰家的寶貝？好像有人在找牠⋯'):story.step===2?S.need:'牠乖乖跟著你，快帶回去吧！')
-   :(story.step<2?(C.story.busy||'（看起來正在忙⋯也許之後會需要幫忙）'):'已經幫過你囉！');
+  const T_=H.stTarget(S,C.n);
+  const hint=role==='giver'?(story.step<=1?H.stAsk(S,C.n):story.step===2?`${S.who}：還沒好嗎？再去看看${T_}怎麼了。`:`${S.who}：有幫手了？快回去找${T_}吧！`)
+   :role==='target'?(story.step===0?(C.story.who0||`（好像有人正在找${T_}⋯）`):story.step===2?H.stNeed(S,C.n):`（${T_}準備好了，快去告訴${S.who}吧！）`)
+   :(story.step<2?(C.story.busy||'（看起來正在忙⋯也許之後會需要幫忙）'):'（已經幫過你囉！）');
   H.toast(hint,3400,false,/^[（牠這已]/.test(hint)?null:fc_(S,role));if(story.step===0&&role==='giver'){story.step=1;setBub('giver','…')}}
  function setBub(id,t){const e=ent[id];if(e){e.bub=t;e.drawn=null}}
  E.setBub=setBub;
@@ -378,6 +379,19 @@ function make(C){
  E.syncItem=o=>{const el=document.querySelector(`#secI .sitem[data-k="${all.indexOf(o)}"]`);if(el)el.setAttribute('transform',`translate(${f(o.x)},${f(o.y)}) rotate(${f(o.rot)}) scale(${f(o.fl?-o.sc:o.sc)},${f(o.sc)})`)};
  E.storyState=()=>story;E.goalOn=()=>goalOn;E.goalDone=()=>{goalOn=false;arrowUntil=0};E.clovers=()=>clv;E.P=P;E.all=()=>all;E.flips=()=>FL;E.near=near;E.REACH=C.reach||REACH;
  E.cut=v=>{cut+=v};E.busy=busy;
+ /* 2026-12-30 測試模式快捷鈕：把主角移到故事角色／幸運草旁邊（k＝giver／target／helper／story／bonus） */
+ E.testSpot=k=>{let t,note='';
+  if(k==='story'||k==='bonus'){const c=clv[k];if(!c)return{msg:'這一局沒有這株幸運草'};if(c.found)return{msg:'這株幸運草已經找到了'};t=c.host;
+   note=k==='story'&&!story.done?'（要先完成小故事才翻得出來）':c.revealed?'':'（藏在這個東西底下，點它）'}
+  else{t=ent[k];if(!t||t.gone)return{msg:'現在場上沒有這個角色'}}
+  if(busy())return{msg:'等畫面演完再按'};
+  const R=C.reach||REACH,A=[90,60,120,30,150,0,180,-30,210,-60,240,-90].map(d=>d*Math.PI/180);let q=null,far=false;
+  const seek=(rs,ok)=>{for(const r of rs)for(const a of A){const x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r;if(walkable(x,y)&&ok(x,y))return{x,y}}return null};
+  q=seek([R*.7,R*.9,R*.5,R*.35],(x,y)=>!C.canReach||C.canReach(x,y,t.x,t.y));
+  if(!q){far=true;const rs=[];for(let r=R;r<900;r+=20)rs.push(r);q=seek(rs,()=>true)}
+  if(!q)return{msg:'附近沒有可以站的地方'};
+  P.x=q.x;P.y=q.y;P.walk=false;P.view='';cam(true);drawDyn();
+  return{p:[t.x,t.y-(t.h||30)*.5],moved:true,note:note+(far?'（旁邊站不了人，停在最近的地方）':'')}};
 
  /* 測試用 */
  H.dbg.secret=H.dbg.secret||{};H.dbg.secret[C.n]={E,P,all:()=>all,real:()=>real,flips:()=>FL,story:()=>story,clv:()=>clv,ent:()=>ent,
